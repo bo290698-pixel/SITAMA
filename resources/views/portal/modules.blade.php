@@ -51,23 +51,64 @@
         }
         .role-chip {
             border: 1.5px solid #dfe7e6;
-            border-radius: 999px;
-            padding: 7px 16px;
-            font-size: .8rem;
+            border-radius: 14px;
+            padding: 12px 16px;
+            font-size: .82rem;
             background: #fff;
             cursor: pointer;
-            transition: all .15s ease;
-            display: inline-flex;
+            transition: all .18s ease;
+            display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 12px;
+            width: 100%;
+            text-align: left;
+            box-shadow: 0 2px 8px rgba(0, 77, 64, 0.05);
         }
-        .role-chip:hover { border-color: var(--primary); color: var(--primary-dark); }
-        .role-chip.selected {
-            background: var(--primary);
+        .role-chip:hover {
             border-color: var(--primary);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(0, 150, 136, 0.15);
+        }
+        .role-chip.selected {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-color: var(--primary-dark);
             color: #fff;
             font-weight: 500;
         }
+        .role-chip .rc-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+        .role-chip.selected .rc-icon {
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
+        }
+        .role-chip .rc-title {
+            font-weight: 600;
+            font-size: .85rem;
+            line-height: 1.2;
+        }
+        .role-chip .rc-desc {
+            font-size: .7rem;
+            opacity: .65;
+            margin-top: 1px;
+        }
+        .role-chip .rc-check {
+            margin-left: auto;
+            font-size: 1rem;
+            color: var(--primary);
+            opacity: 0;
+            transition: opacity .18s ease;
+        }
+        .role-chip.selected .rc-check { opacity: 1; color: #fff; }
         .step-label {
             font-size: .72rem;
             font-weight: 600;
@@ -119,8 +160,10 @@
         </div>
 
         <div class="step-label">2. Pilih Peran</div>
-        <div id="roleArea">
-            <p class="text-muted mb-0" style="font-size:.8rem">Pilih modul terlebih dahulu untuk menampilkan peran.</p>
+        <div class="row g-2" id="roleArea">
+            <div class="col-12">
+                <p class="text-muted mb-0" style="font-size:.8rem">Pilih modul terlebih dahulu untuk menampilkan peran.</p>
+            </div>
         </div>
     </div>
 </div>
@@ -128,6 +171,16 @@
 <script>
     const rolesByModule = @json($rolesByModule);
     const entriesByModule = @json($entriesByModule);
+    const roleDesc = {
+        'Superadmin SDM': 'Akses penuh + pengaturan sistem',
+        'Admin SDM': 'Kelola data, validasi presensi & persetujuan',
+        'Pegawai SDM': 'Presensi, pengajuan izin & cuti pribadi',
+    };
+    const roleIcon = {
+        'Superadmin SDM': 'bi-shield-lock',
+        'Admin SDM': 'bi-person-gear',
+        'Pegawai SDM': 'bi-person',
+    };
 
     function selectModule(slug) {
         document.querySelectorAll('.portal-module').forEach(el => {
@@ -137,14 +190,27 @@
         const roles = rolesByModule[slug] || [];
         const area = document.getElementById('roleArea');
         if (!roles.length) {
-            area.innerHTML = '<p class="text-muted mb-0" style="font-size:.8rem">Tidak ada peran khusus di modul ini — langsung masuk.</p>' +
-                `<button type="button" class="btn btn-theme btn-sm rounded-3 mt-2" onclick="window.location.href='${entriesByModule[slug]}'">Masuk Modul <i class="bi bi-arrow-right"></i></button>`;
+            area.innerHTML = '<div class="col-12"><p class="text-muted mb-0" style="font-size:.8rem">Tidak ada peran khusus di modul ini — langsung masuk.</p>' +
+                `<button type="button" class="btn btn-theme btn-sm rounded-3 mt-2" onclick="window.location.href='${entriesByModule[slug]}'">Masuk Modul <i class="bi bi-arrow-right"></i></button></div>`;
         } else {
-            area.innerHTML = roles.map(r =>
-                `<button type="button" class="role-chip me-2 mb-2" onclick="this.classList.add('selected');window.location.href='${entriesByModule[slug]}'">
-                    <i class="bi bi-person-badge"></i> ${r.name}
-                </button>`).join('');
+            area.innerHTML = roles.map((r, i) =>
+                `<div class="col-12 col-sm-6 col-lg-4">
+                    <button type="button" class="role-chip" onclick="pickRole(this, '${slug}')">
+                        <span class="rc-icon"><i class="bi ${roleIcon[r.name] || 'bi-person-badge'}"></i></span>
+                        <span>
+                            <span class="rc-title d-block">${r.name}</span>
+                            <span class="rc-desc d-block">${roleDesc[r.name] || 'Masuk dengan peran ini'}</span>
+                        </span>
+                        <i class="bi bi-check-circle-fill rc-check"></i>
+                    </button>
+                </div>`).join('');
         }
+    }
+
+    function pickRole(el, slug) {
+        document.querySelectorAll('.role-chip').forEach(c => c.classList.remove('selected'));
+        el.classList.add('selected');
+        setTimeout(() => { window.location.href = entriesByModule[slug]; }, 250);
     }
 </script>
 </body>
