@@ -43,7 +43,7 @@ class UserController extends Controller
     {
         return view('admin.users.form', [
             'user' => new User(),
-            'roles' => Role::orderBy('name')->get(['id', 'name', 'slug']),
+            'roles' => Role::orderBy('module_slug')->orderBy('name')->get(['id', 'name', 'slug', 'module_slug']),
             'assignedRoleIds' => [],
         ]);
     }
@@ -76,7 +76,7 @@ class UserController extends Controller
     {
         return view('admin.users.form', [
             'user' => $user,
-            'roles' => Role::orderBy('name')->get(['id', 'name', 'slug']),
+            'roles' => Role::orderBy('module_slug')->orderBy('name')->get(['id', 'name', 'slug', 'module_slug']),
             'assignedRoleIds' => $user->roles->pluck('id')->all(),
         ]);
     }

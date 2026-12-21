@@ -1,6 +1,7 @@
 <?php
 
 use App\Core\Support\Modules;
+use App\Http\Controllers\Admin\ModuleAccessController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\LoginController;
@@ -39,12 +40,31 @@ Route::middleware('auth')->group(function () {
         Route::resource('roles', RoleController::class)
             ->only(['index', 'store', 'update', 'destroy'])
             ->parameters(['roles' => 'role']);
+
+        // Manajemen akses per modul (multi-role pengguna di tiap modul)
+        Route::get('/modules/{slug}', [ModuleAccessController::class, 'show'])->name('modules.access');
+        Route::post('/modules/{slug}/assign', [ModuleAccessController::class, 'assign'])->name('modules.assign');
+        Route::delete('/modules/{slug}/revoke/{user}/{role}', [ModuleAccessController::class, 'revoke'])->name('modules.revoke');
     });
 
-    // Entry point tiap modul dari registry.
-    // Halaman dalam modul akan didaftarkan oleh masing-masing modul nanti.
+    /*
+    | Route modul dari registry:
+    | - modul dengan file route sendiri (app/Modules/<Nama>/routes.php) dimuat dari situ
+    | - modul belum dibangun memakai halaman placeholder
+    */
+    $modulesPath = app_path('Modules');
     foreach (Modules::enabled() as $slug => $module) {
-        if (($module['guard'] ?? 'internal') === 'internal' && ($module['entry'] ?? null)) {
+        if (($module['guard'] ?? 'internal') !== 'internal') {
+            continue; // modul guard lain mendaftar route-nya sendiri nanti
+        }
+
+        $moduleRoutes = $modulesPath . '/' . ucfirst($slug) . '/routes.php';
+        if (is_file($moduleRoutes)) {
+            require $moduleRoutes;
+            continue;
+        }
+
+        if ($module['entry'] ?? null) {
             Route::get($module['entry'], fn () => view('modules.placeholder', ['module' => $module, 'slug' => $slug]))
                 ->middleware("module:{$slug}")
                 ->name("module.{$slug}");

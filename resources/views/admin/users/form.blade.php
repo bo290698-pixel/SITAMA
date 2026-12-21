@@ -59,15 +59,24 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label d-block">Role</label>
-                        @forelse ($roles as $role)
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="roles[]"
-                                       id="role-{{ $role->id }}" value="{{ $role->id }}"
-                                       @checked(in_array($role->id, old('roles', $assignedRoleIds)))>
-                                <label class="form-check-label" for="role-{{ $role->id }}">
-                                    {{ $role->name }} <span class="text-muted small">({{ $role->slug }})</span>
-                                </label>
+                        <label class="form-label d-block">Role (per modul — satu pengguna boleh punya role beda di tiap modul)</label>
+                        @forelse ($roles->groupBy('module_slug') as $moduleSlug => $moduleRoles)
+                            <div class="border rounded-2 p-2 mb-2">
+                                <div class="small fw-semibold text-muted text-uppercase mb-1">
+                                    <i class="bi bi-grid"></i> {{ $moduleSlug }}
+                                    <a href="{{ route('admin.modules.access', $moduleSlug) }}"
+                                       class="text-decoration-none fw-normal">(atur via modul)</a>
+                                </div>
+                                @foreach ($moduleRoles as $role)
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="roles[]"
+                                               id="role-{{ $role->id }}" value="{{ $role->id }}"
+                                               @checked(in_array($role->id, old('roles', $assignedRoleIds)))>
+                                        <label class="form-check-label" for="role-{{ $role->id }}">
+                                            {{ $role->name }} <span class="text-muted small">({{ $role->slug }})</span>
+                                        </label>
+                                    </div>
+                                @endforeach
                             </div>
                         @empty
                             <p class="text-muted small mb-0">Belum ada role. Buat dulu di halaman Role.</p>

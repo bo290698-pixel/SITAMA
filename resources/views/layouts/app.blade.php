@@ -10,6 +10,10 @@
     <style>
         :root { --stitma-primary: #0d6efd; }
         body { background: #f5f7fa; }
+        @media (max-width: 575.98px) {
+            body { font-size: .925rem; }
+            main.container { padding-left: .75rem; padding-right: .75rem; }
+        }
         .navbar-stitma { background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
         .module-card { transition: transform .12s ease, box-shadow .12s ease; }
         .module-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,.08); }
@@ -26,24 +30,33 @@
             <span>STITMA</span>
         </a>
         @auth
-            <div class="ms-auto d-flex align-items-center gap-3">
-                <span class="small text-muted d-none d-md-inline">
-                    <i class="bi bi-person-circle"></i> {{ auth()->user()->name }}
-                    @foreach(auth()->user()->roles as $role)
-                        <span class="badge text-bg-light border">{{ $role->name }}</span>
-                    @endforeach
-                </span>
-                @canany(['users.manage'])
-                    <a href="{{ route('admin.users.index') }}" class="btn btn-sm btn-outline-secondary">
-                        <i class="bi bi-gear"></i> Kelola Akun
-                    </a>
-                @endcanany
-                <form method="POST" action="{{ route('logout') }}" class="d-inline">
-                    @csrf
-                    <button type="submit" class="btn btn-sm btn-outline-danger">
-                        <i class="bi bi-box-arrow-right"></i> Keluar
-                    </button>
-                </form>
+            <button class="navbar-toggler border-0 p-1 ms-auto" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#navbarUser" aria-controls="navbarUser" aria-expanded="false"
+                    aria-label="Menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse mt-2 mt-lg-0" id="navbarUser">
+                <div class="ms-lg-auto d-flex flex-column flex-lg-row align-items-lg-center gap-2 gap-lg-3 w-100 w-lg-auto">
+                    <span class="small text-muted">
+                        <i class="bi bi-person-circle"></i> {{ auth()->user()->name }}
+                        <span class="d-none d-lg-inline">
+                            @foreach(auth()->user()->roles as $role)
+                                <span class="badge text-bg-light border">{{ $role->name }}</span>
+                            @endforeach
+                        </span>
+                    </span>
+                    @canany(['users.manage'])
+                        <a href="{{ route('admin.users.index') }}" class="btn btn-sm btn-outline-secondary">
+                            <i class="bi bi-gear"></i> Kelola Akun
+                        </a>
+                    @endcanany
+                    <form method="POST" action="{{ route('logout') }}" class="d-inline">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-outline-danger w-100">
+                            <i class="bi bi-box-arrow-right"></i> Keluar
+                        </button>
+                    </form>
+                </div>
             </div>
         @endauth
     </div>

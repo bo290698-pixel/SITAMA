@@ -24,6 +24,14 @@ class DatabaseSeeder extends Seeder
             }
         }
 
+        // Bersihkan permission modul yang tidak lagi terdaftar di registry
+        Permission::query()
+            ->whereNotIn('module_slug', array_merge(array_keys(Modules::enabled()), ['core']))
+            ->each(function (Permission $p) {
+                $p->roles()->detach();
+                $p->delete();
+            });
+
         // Permission manajemen akun
         foreach (['users.view' => 'Lihat pengguna', 'users.manage' => 'Kelola pengguna & role'] as $slug => $name) {
             Permission::firstOrCreate(['slug' => $slug], [
@@ -57,6 +65,17 @@ class DatabaseSeeder extends Seeder
         );
 
         $admin->roles()->syncWithoutDetaching([$superadmin->id]);
+
+        // Role bawaan modul SDM (admin + staf)
+        $sdmPerms = Permission::where('module_slug', 'sdm')->get()->keyBy('slug');
+        $sdmAdmin = Role::firstOrCreate(['slug' => 'sdm.admin'], [
+            'name' => 'Admin SDM', 'module_slug' => 'sdm',
+        ]);
+        $sdmAdmin->permissions()->sync($sdmPerms->pluck('id'));
+        $sdmStaff = Role::firstOrCreate(['slug' => 'sdm.staff'], [
+            'name' => 'Staf SDM', 'module_slug' => 'sdm',
+        ]);
+        $sdmStaff->permissions()->sync($sdmPerms->filter(fn ($p) => str_ends_with($p->slug, '.view'))->pluck('id'));
 
         $this->command?->info('Seed selesai. Login: admin@stitma.local / SEED_ADMIN_PASSWORD (default: GantiSandiInilah#2027)');
     }

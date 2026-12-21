@@ -13,28 +13,19 @@
  */
 return [
     'modules' => [
-        'masterdata' => [
-            'name' => 'Master Data',
-            'description' => 'Unit kerja, jabatan, bagian, lokasi, dan referensi bersama',
-            'icon' => 'bi-diagram-3',
-            'enabled' => true,
-            'guard' => 'internal',
-            'public' => false,
-            'roles' => [],
-            'entry' => '/masterdata',
-            'permissions' => ['masterdata.view', 'masterdata.manage'],
-        ],
-
         'sdm' => [
             'name' => 'SDM',
-            'description' => 'Data pegawai, riwayat jabatan, dan status kepegawaian',
+            'description' => 'Master data (unit kerja, jabatan, bagian, lokasi, referensi), data pegawai, dan status kepegawaian',
             'icon' => 'bi-people',
             'enabled' => true,
             'guard' => 'internal',
             'public' => false,
             'roles' => ['superadmin', 'sdm.admin', 'sdm.staff'],
             'entry' => '/sdm',
-            'permissions' => ['sdm.pegawai.view', 'sdm.pegawai.create', 'sdm.pegawai.edit', 'sdm.pegawai.delete'],
+            'permissions' => [
+                'sdm.masterdata.view', 'sdm.masterdata.manage',
+                'sdm.pegawai.view', 'sdm.pegawai.create', 'sdm.pegawai.edit', 'sdm.pegawai.delete',
+            ],
         ],
 
         'keuangan' => [
@@ -59,18 +50,6 @@ return [
             'roles' => ['superadmin', 'sarpras.admin', 'sarpras.petugas'],
             'entry' => '/sarpras',
             'permissions' => ['sarpras.aset.view', 'sarpras.aset.create', 'sarpras.peminjaman.approve'],
-        ],
-
-        'persuratan' => [
-            'name' => 'Persuratan',
-            'description' => 'Pencatatan surat, nomor surat, disposisi, dan arsip',
-            'icon' => 'bi-envelope-paper',
-            'enabled' => true,
-            'guard' => 'internal',
-            'public' => false,
-            'roles' => ['superadmin', 'surat.admin', 'surat.staff'],
-            'entry' => '/persuratan',
-            'permissions' => ['surat.view', 'surat.create', 'surat.disposisi'],
         ],
 
         'kontroling' => [
