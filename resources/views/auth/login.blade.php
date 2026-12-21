@@ -16,9 +16,9 @@
     <div class="login-card">
         <div class="text-center mb-4">
             <img src="{{ asset('images/logo-stitma.jpg') }}" alt="Logo STITMA"
-                 class="login-logo rounded-circle mx-auto d-block" width="72" height="72">
-            <h1 class="h5 mt-2 mb-1" style="color:var(--primary-dark)">Sistem Informasi</h1>
-            <p class="small mb-0" style="color:#889998">STITMA Terintegrasi — Masuk untuk melanjutkan</p>
+                 class="login-logo mx-auto d-block" width="80" height="80">
+            <h1 class="h5 mt-2 mb-1" style="color:var(--primary-dark)">Masuk ke Sistem</h1>
+            <p class="small mb-0" style="color:#889998">Gunakan akun terdaftar untuk mengakses dashboard operasional</p>
         </div>
 
             @if ($errors->any())

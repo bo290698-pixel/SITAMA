@@ -251,13 +251,10 @@ body {
 }
 
 .login-logo {
-    width: 72px;
-    height: 72px;
+    width: 80px;
+    height: 80px;
     object-fit: contain;
-    background: var(--white);
-    padding: 8px;
-    border-radius: 12px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
     max-width: 100%;
 }
 

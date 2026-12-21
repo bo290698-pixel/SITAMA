@@ -1,34 +1,151 @@
-@extends('layouts.app')
-
-@section('title', 'Pilih Modul')
-@section('header_title', 'Pilih Modul')
-@section('header_sub', 'Masuk ke modul sesuai tugas Anda')
-
-@section('content')
-<div class="mb-3">
-    <h1 class="page-title">Selamat datang, {{ auth()->user()->name }}</h1>
-    <p class="page-subtitle">Pilih modul yang ingin Anda kerjakan.</p>
-</div>
-
-<div class="row g-3">
-    @forelse ($modules as $slug => $module)
-        <div class="col-12 col-md-6 col-xl-4">
-            <a href="{{ route('portal.module', $slug) }}" class="module-card h-100 p-3 d-flex align-items-center gap-3">
-                <div class="mc-icon"><i class="bi {{ $module['icon'] ?? 'bi-grid' }}"></i></div>
-                <div class="flex-grow-1">
-                    <div class="fw-semibold" style="font-size:.9rem">{{ $module['name'] }}</div>
-                    <div class="text-muted" style="font-size:.75rem">{{ $module['description'] }}</div>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Pilih Modul & Peran — Sistem Informasi STITMA</title>
+    <link rel="shortcut icon" href="{{ asset('images/logo-stitma.jpg') }}" type="image/x-icon">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/stitma-theme.css') }}?v={{ filemtime(public_path('css/stitma-theme.css')) }}">
+    <style>
+        .portal-wrapper {
+            min-height: 100vh;
+            background: linear-gradient(160deg, rgba(0, 150, 136, 0.94) 0%, rgba(0, 121, 107, 0.97) 100%);
+            padding: 32px 16px;
+        }
+        .portal-card {
+            background: var(--white);
+            border-radius: 14px;
+            box-shadow: 0 15px 40px rgba(0, 77, 64, 0.25);
+            padding: 28px 24px;
+            max-width: 720px;
+            margin: 0 auto;
+        }
+        .portal-module {
+            border: 2px solid #edf2f2;
+            border-radius: 12px;
+            padding: 14px 16px;
+            cursor: pointer;
+            transition: all .15s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #fff;
+            width: 100%;
+            text-align: left;
+        }
+        .portal-module:hover { border-color: var(--primary-light); }
+        .portal-module.selected {
+            border-color: var(--primary);
+            background: rgba(0, 150, 136, 0.06);
+            box-shadow: 0 4px 14px rgba(0, 150, 136, 0.15);
+        }
+        .portal-module .mc-icon {
+            width: 44px; height: 44px; border-radius: 10px;
+            background: var(--primary-light); color: var(--primary-dark);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; flex-shrink: 0;
+        }
+        .role-chip {
+            border: 1.5px solid #dfe7e6;
+            border-radius: 999px;
+            padding: 7px 16px;
+            font-size: .8rem;
+            background: #fff;
+            cursor: pointer;
+            transition: all .15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .role-chip:hover { border-color: var(--primary); color: var(--primary-dark); }
+        .role-chip.selected {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+            font-weight: 500;
+        }
+        .step-label {
+            font-size: .72rem;
+            font-weight: 600;
+            letter-spacing: .8px;
+            text-transform: uppercase;
+            color: #889998;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="portal-wrapper">
+    <div class="portal-card">
+        <div class="d-flex justify-content-between align-items-start mb-4">
+            <div class="d-flex align-items-center gap-3">
+                <img src="{{ asset('images/logo-stitma.jpg') }}" alt="Logo" width="48" height="48"
+                     style="object-fit:contain;border-radius:10px">
+                <div>
+                    <div class="fw-semibold" style="font-size:.95rem">Assalamualaikum, {{ auth()->user()->name }}</div>
+                    <div class="text-muted" style="font-size:.75rem">Pilih modul & peran untuk masuk dashboard</div>
                 </div>
-                <i class="bi bi-chevron-right text-muted"></i>
-            </a>
-        </div>
-    @empty
-        <div class="col-12">
-            <div class="card-theme p-5 text-center text-muted">
-                <i class="bi bi-slash-circle" style="font-size:2rem"></i>
-                <p class="mt-2 mb-0">Anda belum diberi akses ke modul mana pun.<br>Silakan hubungi administrator.</p>
             </div>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="btn btn-link btn-sm text-decoration-none text-danger p-0"
+                        style="font-size:.78rem">Keluar</button>
+            </form>
         </div>
-    @endforelse
+
+        <div class="step-label">1. Pilih Modul</div>
+        <div class="row g-2 mb-4">
+            @forelse ($modules as $slug => $module)
+                <div class="col-12 col-sm-6">
+                    <button type="button" class="portal-module" data-module="{{ $slug }}"
+                            onclick="selectModule('{{ $slug }}')">
+                        <div class="mc-icon"><i class="bi {{ $module['icon'] ?? 'bi-grid' }}"></i></div>
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold" style="font-size:.85rem">{{ $module['name'] }}</div>
+                            <div class="text-muted" style="font-size:.72rem">Pilih untuk melihat peran</div>
+                        </div>
+                    </button>
+                </div>
+            @empty
+                <div class="col-12 text-center text-muted py-4">
+                    <i class="bi bi-slash-circle" style="font-size:1.6rem"></i>
+                    <p class="mt-2 mb-0" style="font-size:.85rem">Anda belum diberi akses ke modul mana pun.</p>
+                </div>
+            @endforelse
+        </div>
+
+        <div class="step-label">2. Pilih Peran</div>
+        <div id="roleArea">
+            <p class="text-muted mb-0" style="font-size:.8rem">Pilih modul terlebih dahulu untuk menampilkan peran.</p>
+        </div>
+    </div>
 </div>
-@endsection
+
+<script>
+    const rolesByModule = @json($rolesByModule);
+    const entriesByModule = @json($entriesByModule);
+
+    function selectModule(slug) {
+        document.querySelectorAll('.portal-module').forEach(el => {
+            el.classList.toggle('selected', el.dataset.module === slug);
+        });
+
+        const roles = rolesByModule[slug] || [];
+        const area = document.getElementById('roleArea');
+        if (!roles.length) {
+            area.innerHTML = '<p class="text-muted mb-0" style="font-size:.8rem">Tidak ada peran khusus di modul ini — langsung masuk.</p>' +
+                `<button type="button" class="btn btn-theme btn-sm rounded-3 mt-2" onclick="window.location.href='${entriesByModule[slug]}'">Masuk Modul <i class="bi bi-arrow-right"></i></button>`;
+        } else {
+            area.innerHTML = roles.map(r =>
+                `<button type="button" class="role-chip me-2 mb-2" onclick="this.classList.add('selected');window.location.href='${entriesByModule[slug]}'">
+                    <i class="bi bi-person-badge"></i> ${r.name}
+                </button>`).join('');
+        }
+    }
+</script>
+</body>
+</html>

@@ -12,9 +12,26 @@ class ModulePortalController extends Controller
 {
     public function index()
     {
-        $modules = Modules::accessibleFor(auth()->user());
+        $user = auth()->user();
+        $modules = Modules::accessibleFor($user);
 
-        return view('portal.modules', ['modules' => $modules]);
+        // Role pengguna dikelompokkan per modul untuk halaman pemilihan modul & peran
+        $rolesByModule = [];
+        foreach ($user->roles as $role) {
+            $rolesByModule[$role->module_slug][] = ['id' => $role->id, 'name' => $role->name];
+        }
+
+        // Superadmin: tampilkan peran modul dari registry walau belum punya role spesifik
+        $entriesByModule = [];
+        foreach ($modules as $slug => $module) {
+            $entriesByModule[$slug] = $module['entry'];
+        }
+
+        return view('portal.modules', [
+            'modules' => $modules,
+            'rolesByModule' => $rolesByModule,
+            'entriesByModule' => $entriesByModule,
+        ]);
     }
 
     public function show(string $slug)
