@@ -25,7 +25,7 @@ class DashboardController extends Controller
                 return;
             }
             // Jika tidak ada, tendang balik ke Portal Login Lokal
-            redirect('auth');
+            legacy_redirect('auth');
             exit;
         }
 
@@ -138,7 +138,7 @@ class DashboardController extends Controller
     {
         // Redirect non-admin & non-viewer to their specific dashboard
         if (!$this->isAdminOrViewer()) {
-            redirect('dashboard/user');
+            legacy_redirect('dashboard/user');
             exit;
         }
         $role = $this->getUserRole();
@@ -764,7 +764,7 @@ class DashboardController extends Controller
     public function user()
     {
         if ($this->isAdminOrViewer()) {
-            redirect('dashboard');
+            legacy_redirect('dashboard');
             exit;
         }
         $role = $this->getUserRole();

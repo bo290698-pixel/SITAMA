@@ -74,8 +74,19 @@ class SdmBridgeController extends Controller
 
         $status = http_response_code() ?: 200;
 
-        return response($output !== '' ? $output : ' ', $status)->header(
-            'Content-Type', 'text/html; charset=UTF-8'
-        );
+        // Teruskan header legacy (Location untuk redirect antar halaman, JSON, dll.)
+        $response = response($output !== '' ? $output : ' ', $status)
+            ->header('Content-Type', 'text/html; charset=UTF-8');
+        foreach (headers_list() as $header) {
+            [$name, $value] = array_pad(explode(':', $header, 2), 2, '');
+            $response->headers->set(trim($name), trim($value));
+        }
+
+        // redirect() legacy tidak set status kode → paksa 302 bila ada Location
+        if ($response->headers->has('Location') && $status === 200) {
+            return $response->setStatusCode(302);
+        }
+
+        return $response;
     }
 }

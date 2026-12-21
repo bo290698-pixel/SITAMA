@@ -18,7 +18,7 @@ class AuthController extends Controller
     {
         // Jika sudah login, lempar ke dashboard
         if (isset($_SESSION['user_id'])) {
-            redirect('dashboard');
+            legacy_redirect('dashboard');
         }
 
         $data = [
@@ -41,7 +41,7 @@ class AuthController extends Controller
         if ($attempts['count'] >= 5) {
             $waitMin = ceil((300 - ($now - $attempts['first_at'])) / 60);
             $_SESSION['flash'] = "Terlalu banyak percobaan login gagal. Silakan coba lagi dalam {$waitMin} menit.";
-            redirect('auth');
+            legacy_redirect('auth');
         }
 
         $email = $_POST['email'] ?? '';
@@ -49,7 +49,7 @@ class AuthController extends Controller
 
         if (empty($email) || empty($password)) {
             $_SESSION['flash'] = "Email dan Password wajib diisi.";
-            redirect('auth');
+            legacy_redirect('auth');
         }
 
         $user = $this->sdmModel->getUserByEmailForLogin($email);
@@ -59,14 +59,14 @@ class AuthController extends Controller
             if (password_verify($password, $user['password'])) {
                 unset($_SESSION['login_attempts']);
                 $this->setSession($user);
-                redirect('dashboard');
+                legacy_redirect('dashboard');
             }
         }
 
         $attempts['count']++;
         $_SESSION['login_attempts'] = $attempts;
         $_SESSION['flash'] = "Email atau Password salah.";
-        redirect('auth');
+        legacy_redirect('auth');
     }
 
     private function getGoogleClient()
@@ -102,7 +102,7 @@ class AuthController extends Controller
             unset($_SESSION['oauth_state']);
             if (empty($sessionState) || empty($getState) || !hash_equals($sessionState, $getState)) {
                 $_SESSION['flash'] = "Sesi autentikasi Google tidak valid. Silakan coba lagi.";
-                redirect('auth');
+                legacy_redirect('auth');
             }
             try {
                 $token = $client->fetchAccessTokenWithAuthCode($_GET['code']);
@@ -131,18 +131,18 @@ class AuthController extends Controller
 
                 if ($user) {
                     $this->setSession($user);
-                    redirect('dashboard');
+                    legacy_redirect('dashboard');
                 } else {
                     $_SESSION['flash'] = "Email Google ($email) tidak terdaftar di Sistem SDM.";
-                    redirect('auth');
+                    legacy_redirect('auth');
                 }
 
             } catch (\Exception $e) {
                 $_SESSION['flash'] = "Google Auth Error: " . $e->getMessage();
-                redirect('auth');
+                legacy_redirect('auth');
             }
         } else {
-            redirect('auth');
+            legacy_redirect('auth');
         }
     }
 
@@ -157,7 +157,7 @@ class AuthController extends Controller
         session_start(); // Start new session to show message
         session_regenerate_id(true);
         $_SESSION['success'] = "Anda telah berhasil logout.";
-        redirect('auth');
+        legacy_redirect('auth');
     }
 
     private function setSession($user)

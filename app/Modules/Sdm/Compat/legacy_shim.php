@@ -46,6 +46,18 @@ if (!function_exists('redirect')) {
     }
 }
 
+if (!function_exists('legacy_redirect')) {
+    /**
+     * Redirect legacy: header + exit (tidak bisa memakai redirect() bawaan
+     * Laravel karena nama helper sudah terpakai).
+     */
+    function legacy_redirect(string $path): void
+    {
+        header('Location: ' . legacy_sdm_url($path));
+        exit;
+    }
+}
+
 if (!function_exists('legacy_sdm_boot_session')) {
     /**
      * Mulai sesi PHP native legacy (nama cookie sendiri, tidak bentrok Laravel).
