@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mockup — Modul Kontroling | Sistem Informasi STITMA</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/sdm/css/global-sdm.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .stat-card { background: white; border-radius: 12px; padding: 18px 20px; box-shadow: var(--card-shadow); display: flex; align-items: center; justify-content: space-between; }
+    .stat-info h3 { margin: 0; font-size: 1.5rem; font-weight: 700; color: var(--text-dark); }
+    .stat-info p { margin: 2px 0 0; font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.8px; color: #889998; font-weight: 600; }
+    .stat-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1rem; }
+    .card { background: white; border-radius: 12px; box-shadow: var(--card-shadow); padding: 18px 20px; margin-bottom: 20px; }
+    .card h4 { margin: 0 0 14px; font-size: 0.85rem; font-weight: 600; color: var(--primary-dark); display: flex; align-items: center; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 992px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    .modul-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px dashed #edf2f2; }
+    .modul-row:last-child { border-bottom: none; }
+    .modul-badge { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 0.85rem; }
+    .progress { height: 8px; background: #edf2f2; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .progress > div { height: 100%; border-radius: 999px; }
+    .table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    .table th { text-align: left; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.6px; color: #889998; padding: 10px 12px; border-bottom: 2px solid #edf2f2; background: #f8faf9; }
+    .table td { padding: 12px; border-bottom: 1px solid #f0f5f4; }
+    .badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 0.66rem; font-weight: 600; }
+    .b-hijau { background: #dcfce7; color: #15803d; }
+    .b-kuning { background: #fef9c3; color: #a16207; }
+    .b-biru { background: #dbeafe; color: #1d4ed8; }
+    .b-merah { background: #fee2e2; color: #b91c1c; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+    .toolbar select, .toolbar input { padding: 9px 14px; border: 1.5px solid #e2e8f0; border-radius: 8px; font-family: inherit; font-size: 0.78rem; }
+    .btn { padding: 9px 16px; border: none; border-radius: 8px; font-family: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-outline { background: white; color: var(--primary-dark); border: 1.5px solid var(--primary); }
+</style>
+</head>
+<body>
+<div class="app-container">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <img src="/assets/sdm/img/logo.png" alt="Logo">
+            <div class="brand-text">
+                <span class="main-title">Sistem Informasi</span>
+                <span class="sub-title">Kontroling</span>
+            </div>
+        </div>
+        <nav class="sidebar-menu">
+            <div class="menu-label">Menu Utama</div>
+            <div class="nav-item active"><i class="fas fa-chart-line"></i> <span>Dashboard</span></div>
+            <div class="nav-item"><i class="fas fa-table-cells-large"></i> <span>Pilih Modul</span></div>
+            <div class="menu-label">Pemantauan</div>
+            <div class="nav-item"><i class="fas fa-list-check"></i> <span>Tugas &amp; Tindak Lanjut</span></div>
+            <div class="nav-item"><i class="fas fa-chart-pie"></i> <span>Rekap Modul</span></div>
+            <div class="menu-label">Laporan</div>
+            <div class="nav-item"><i class="fas fa-file-invoice"></i> <span>Laporan Terpadu</span></div>
+        </nav>
+    </aside>
+    <div class="main-content">
+        <header class="top-header">
+            <div class="header-left d-flex align-items-center gap-3">
+                <i class="fas fa-bars" style="color:var(--primary-dark)"></i>
+                <div class="header-page-info">
+                    <div style="font-weight:600; font-size:.85rem">Dashboard Kontroling</div>
+                    <div class="header-date">Ringkasan Lintas Modul</div>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <span class="header-date">Administrator STITMA</span>
+                <span class="header-clock">09:20</span>
+            </div>
+        </header>
+
+        <div class="content-body page-content">
+            <h2 class="page-title">Dashboard Overview</h2>
+            <p class="page-subtitle">Ringkasan data dari modul SDM, Keuangan, dan Sarpras.</p>
+
+            <!-- Statistik utama -->
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <div class="stat-info"><h3>34</h3><p>Pegawai Aktif (SDM)</p></div>
+                    <div class="stat-icon" style="background:linear-gradient(135deg,#38bdf8,#0284c7)"><i class="fas fa-users"></i></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info"><h3>92%</h3><p>Kehadiran Hari Ini</p></div>
+                    <div class="stat-icon" style="background:linear-gradient(135deg,#66bb6a,#43a047)"><i class="fas fa-user-check"></i></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info"><h3>248</h3><p>Total Aset (Sarpras)</p></div>
+                    <div class="stat-icon" style="background:linear-gradient(135deg,#c084fc,#7c3aed)"><i class="fas fa-boxes-stacked"></i></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info"><h3>78%</h3><p>Serapan Anggaran</p></div>
+                    <div class="stat-icon" style="background:linear-gradient(135deg,#ffa726,#fb8c00)"><i class="fas fa-coins"></i></div>
+                </div>
+            </div>
+
+            <!-- Grafik + status modul -->
+            <div class="grid-2">
+                <div class="card">
+                    <h4><i class="fas fa-chart-line"></i> Tren Kehadiran 7 Hari Terakhir</h4>
+                    <canvas id="chartKehadiran" height="130"></canvas>
+                </div>
+                <div class="card">
+                    <h4><i class="fas fa-layer-group"></i> Status Modul</h4>
+                    <div class="modul-row">
+                        <div style="display:flex; align-items:center; gap:10px">
+                            <div class="modul-badge" style="background:linear-gradient(135deg,#38bdf8,#0284c7)"><i class="fas fa-users"></i></div>
+                            <div><div style="font-weight:600; font-size:.8rem">SDM</div><div style="font-size:.68rem; color:#889998">Aktif</div></div>
+                        </div>
+                        <span class="badge b-hijau">Normal</span>
+                    </div>
+                    <div class="modul-row">
+                        <div style="display:flex; align-items:center; gap:10px">
+                            <div class="modul-badge" style="background:linear-gradient(135deg,#ffa726,#fb8c00)"><i class="fas fa-coins"></i></div>
+                            <div><div style="font-weight:600; font-size:.8rem">Keuangan</div><div style="font-size:.68rem; color:#889998">Aktif</div></div>
+                        </div>
+                        <span class="badge b-hijau">Normal</span>
+                    </div>
+                    <div class="modul-row">
+                        <div style="display:flex; align-items:center; gap:10px">
+                            <div class="modul-badge" style="background:linear-gradient(135deg,#c084fc,#7c3aed)"><i class="fas fa-boxes-stacked"></i></div>
+                            <div><div style="font-weight:600; font-size:.8rem">Sarpras</div><div style="font-size:.68rem; color:#889998">Aktif</div></div>
+                        </div>
+                        <span class="badge b-kuning">27 Perbaikan</span>
+                    </div>
+                    <div style="margin-top:16px">
+                        <div style="display:flex; justify-content:space-between; font-size:.72rem; color:#475569"><span>Kesiapan Sistem</span><span><strong>92%</strong></span></div>
+                        <div class="progress"><div style="width:92%; background:linear-gradient(90deg,var(--primary),var(--primary-dark))"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3 mini panel -->
+            <div class="grid-3">
+                <div class="card">
+                    <h4><i class="fas fa-users"></i> Ringkasan SDM</h4>
+                    <div class="modul-row"><span style="font-size:.78rem">Dosen</span><strong style="font-size:.8rem">6</strong></div>
+                    <div class="modul-row"><span style="font-size:.78rem">Tendik</span><strong style="font-size:.8rem">26</strong></div>
+                    <div class="modul-row"><span style="font-size:.78rem">Izin Menunggu</span><span class="badge b-kuning">3</span></div>
+                    <div class="modul-row"><span style="font-size:.78rem">Cuti Menunggu</span><span class="badge b-kuning">1</span></div>
+                </div>
+                <div class="card">
+                    <h4><i class="fas fa-coins"></i> Ringkasan Keuangan</h4>
+                    <div class="modul-row"><span style="font-size:.78rem">Anggaran Tahunan</span><strong style="font-size:.8rem">Rp 2,4 M</strong></div>
+                    <div class="modul-row"><span style="font-size:.78rem">Realisasi</span><strong style="font-size:.8rem">Rp 1,87 M</strong></div>
+                    <div class="modul-row"><span style="font-size:.78rem">Pengajuan Baru</span><span class="badge b-biru">5</span></div>
+                    <div class="modul-row"><span style="font-size:.78rem">Menunggu Persetujuan</span><span class="badge b-kuning">2</span></div>
+                </div>
+                <div class="card">
+                    <h4><i class="fas fa-boxes-stacked"></i> Ringkasan Sarpras</h4>
+                    <div class="modul-row"><span style="font-size:.78rem">Aset Kondisi Baik</span><span class="badge b-hijau">212</span></div>
+                    <div class="modul-row"><span style="font-size:.78rem">Perlu Perbaikan</span><span class="badge b-kuning">27</span></div>
+                    <div class="modul-row"><span style="font-size:.78rem">Peminjaman Aktif</span><span class="badge b-biru">9</span></div>
+                    <div class="modul-row"><span style="font-size:.78rem">Mutasi Bulan Ini</span><span class="badge b-abu">4</span></div>
+                </div>
+            </div>
+
+            <!-- Tugas & tindak lanjut -->
+            <div class="card">
+                <h4><i class="fas fa-list-check"></i> Tugas &amp; Tindak Lanjut</h4>
+                <div class="toolbar">
+                    <select><option>Semua Status</option><option>Belum Selesai</option><option>Proses</option><option>Selesai</option></select>
+                    <select><option>Semua Modul</option><option>SDM</option><option>Keuangan</option><option>Sarpras</option></select>
+                    <input type="text" placeholder="Cari tugas..." style="flex:1; min-width:160px">
+                    <button class="btn btn-outline"><i class="fas fa-file-export"></i> Ekspor</button>
+                    <button class="btn btn-primary"><i class="fas fa-plus"></i> Tambah Tugas</button>
+                </div>
+                <table class="table">
+                    <thead><tr><th>Tugas</th><th>Modul</th><th>PIC</th><th>Tenggat</th><th>Status</th></tr></thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Verifikasi data 27 aset rusak</strong></td>
+                            <td><span class="badge b-merah">Sarpras</span></td>
+                            <td>Amrin Mustofa</td><td>24 Des 2026</td>
+                            <td><span class="badge b-kuning">Proses</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Rekap realisasi anggaran triwulan IV</strong></td>
+                            <td><span class="badge b-kuning">Keuangan</span></td>
+                            <td>Faiz Naufal</td><td>27 Des 2026</td>
+                            <td><span class="badge b-biru">Belum Selesai</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Lengkapi data pendidikan 12 pegawai</strong></td>
+                            <td><span class="badge b-biru">SDM</span></td>
+                            <td>Eko Haironi</td><td>29 Des 2026</td>
+                            <td><span class="badge b-biru">Belum Selesai</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Perbaikan AC Perpustakaan</strong></td>
+                            <td><span class="badge b-merah">Sarpras</span></td>
+                            <td>Faiz Naufal</td><td>20 Des 2026</td>
+                            <td><span class="badge b-hijau">Selesai</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Grafik demo (data contoh)
+new Chart(document.getElementById('chartKehadiran'), {
+    type: 'line',
+    data: {
+        labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'],
+        datasets: [
+            { label: 'Hadir', data: [30, 32, 31, 33, 32, 12, 0], borderColor: '#009688', tension: 0.35, fill: false },
+            { label: 'Izin', data: [2, 1, 2, 0, 1, 0, 0], borderColor: '#fb8c00', borderDash: [6, 4], tension: 0.35, fill: false }
+        ]
+    },
+    options: { plugins: { legend: { position: 'top', labels: { font: { family: 'Poppins', size: 10 } } } },
+        scales: { y: { beginAtZero: true, ticks: { font: { size: 10 } } }, x: { ticks: { font: { size: 10 } } } } }
+});
+</script>
+</body>
+</html>

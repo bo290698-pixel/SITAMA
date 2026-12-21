@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mockup — Modul Sarpras | Sistem Informasi STITMA</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/sdm/css/global-sdm.css">
+<style>
+    /* Tambahan khusus mockup Sarpras */
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .stat-card { background: white; border-radius: 12px; padding: 18px 20px; box-shadow: var(--card-shadow); display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+    .stat-info { min-width: 0; }
+    .stat-info h3 { margin: 0; font-size: 1.6rem; font-weight: 700; color: var(--text-dark); }
+    .stat-info p { margin: 2px 0 0; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.8px; color: #889998; font-weight: 600; }
+    .stat-icon { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.1rem; }
+    .card { background: white; border-radius: 12px; box-shadow: var(--card-shadow); padding: 18px 20px; margin-bottom: 20px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+    .toolbar input[type=text], .toolbar select { padding: 9px 14px; border: 1.5px solid #e2e8f0; border-radius: 8px; font-family: inherit; font-size: 0.78rem; }
+    .btn { padding: 9px 16px; border: none; border-radius: 8px; font-family: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-outline { background: white; color: var(--primary-dark); border: 1.5px solid var(--primary); }
+    .table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    .table th { text-align: left; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.6px; color: #889998; padding: 10px 12px; border-bottom: 2px solid #edf2f2; background: #f8faf9; }
+    .table td { padding: 12px; border-bottom: 1px solid #f0f5f4; color: var(--text-dark); }
+    .badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 0.66rem; font-weight: 600; }
+    .b-hijau { background: #dcfce7; color: #15803d; }
+    .b-kuning { background: #fef9c3; color: #a16207; }
+    .b-merah { background: #fee2e2; color: #b91c1c; }
+    .b-biru { background: #dbeafe; color: #1d4ed8; }
+    .b-abu { background: #f1f5f9; color: #475569; }
+    .aksi-btn { width: 30px; height: 30px; border: none; border-radius: 8px; cursor: pointer; margin-right: 4px; color: white; }
+    .a-edit { background: #f59e0b; } .a-lihat { background: var(--primary); } .a-hapus { background: #ef4444; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn { padding: 8px 18px; border-radius: 999px; border: 1.5px solid #e2e8f0; background: white; font-family: inherit; font-size: 0.75rem; font-weight: 600; color: #64748b; cursor: pointer; }
+    .tab-btn.active { background: var(--primary); border-color: var(--primary); color: white; }
+    .avatar-pj { width: 30px; height: 30px; border-radius: 50%; background: var(--primary-light); color: var(--primary-dark); display: inline-flex; align-items: center; justify-content: center; font-size: 0.68rem; font-weight: 700; margin-right: 8px; }
+</style>
+</head>
+<body>
+<div class="app-container">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <img src="/assets/sdm/img/logo.png" alt="Logo">
+            <div class="brand-text">
+                <span class="main-title">Sistem Informasi</span>
+                <span class="sub-title">Sarana &amp; Prasarana</span>
+            </div>
+        </div>
+        <nav class="sidebar-menu">
+            <div class="menu-label">Menu Utama</div>
+            <div class="nav-item"><i class="fas fa-table-cells-large"></i> <span>Pilih Modul</span></div>
+            <div class="menu-label">Inventaris</div>
+            <div class="nav-item active"><i class="fas fa-boxes-stacked"></i> <span>Data Aset</span></div>
+            <div class="menu-label">Transaksi</div>
+            <div class="nav-item"><i class="fas fa-calendar-check"></i> <span>Peminjaman</span></div>
+            <div class="nav-item"><i class="fas fa-screwdriver-wrench"></i> <span>Pemeliharaan</span></div>
+            <div class="nav-item"><i class="fas fa-right-left"></i> <span>Mutasi Aset</span></div>
+            <div class="menu-label">Laporan</div>
+            <div class="nav-item"><i class="fas fa-file-invoice"></i> <span>Laporan Sarpras</span></div>
+        </nav>
+    </aside>
+    <div class="main-content">
+        <header class="top-header">
+            <div class="header-left d-flex align-items-center gap-3">
+                <i class="fas fa-bars" style="color:var(--primary-dark)"></i>
+                <div class="header-page-info">
+                    <div style="font-weight:600; font-size:.85rem">Data Aset</div>
+                    <div class="header-date">Modul Sarana &amp; Prasarana</div>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <span class="header-date">Administrator STITMA</span>
+                <span class="header-clock">09:15</span>
+            </div>
+        </header>
+
+        <div class="content-body page-content">
+            <h2 class="page-title">Inventaris Sarana &amp; Prasarana</h2>
+            <p class="page-subtitle">Kelola aset, kondisi, dan penanggung jawabnya.</p>
+
+            <!-- Statistik -->
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <div class="stat-info"><h3>248</h3><p>Total Aset</p></div>
+                    <div class="stat-icon" style="background:linear-gradient(135deg,#38bdf8,#0284c7)"><i class="fas fa-boxes-stacked"></i></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info"><h3>212</h3><p>Kondisi Baik</p></div>
+                    <div class="stat-icon" style="background:linear-gradient(135deg,#66bb6a,#43a047)"><i class="fas fa-circle-check"></i></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info"><h3>27</h3><p>Perlu Perbaikan</p></div>
+                    <div class="stat-icon" style="background:linear-gradient(135deg,#ffa726,#fb8c00)"><i class="fas fa-triangle-exclamation"></i></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info"><h3>9</h3><p>Peminjaman Aktif</p></div>
+                    <div class="stat-icon" style="background:linear-gradient(135deg,#c084fc,#7c3aed)"><i class="fas fa-calendar-check"></i></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <!-- Tabs -->
+                <div class="tabs">
+                    <button class="tab-btn active">Semua Aset</button>
+                    <button class="tab-btn">Elektronik</button>
+                    <button class="tab-btn">Furnitur</button>
+                    <button class="tab-btn">Kendaraan</button>
+                    <button class="tab-btn">Ruang &amp; Bangunan</button>
+                </div>
+
+                <!-- Toolbar -->
+                <div class="toolbar">
+                    <input type="text" placeholder="Cari kode / nama aset..." style="flex:1; min-width:180px">
+                    <select><option>Semua Kondisi</option><option>Baik</option><option>Rusak Ringan</option><option>Rusak Berat</option></select>
+                    <select><option>Semua Lokasi</option><option>Ruang Kelas</option><option>Lab Komputer</option><option>Perpustakaan</option></select>
+                    <button class="btn btn-outline"><i class="fas fa-file-export"></i> Ekspor</button>
+                    <button class="btn btn-primary"><i class="fas fa-plus"></i> Tambah Aset</button>
+                </div>
+
+                <!-- Tabel -->
+                <table class="table">
+                    <thead>
+                        <tr><th>Kode</th><th>Nama Aset</th><th>Kategori</th><th>Lokasi</th><th>Kondisi</th><th>Penanggung Jawab</th><th>Status</th><th style="text-align:right">Aksi</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="color:var(--primary-dark); font-weight:600">SPT-001</td>
+                            <td><strong>Laptop Acer Aspire 5</strong></td>
+                            <td>Elektronik</td><td>Lab Komputer</td>
+                            <td><span class="badge b-hijau">Baik</span></td>
+                            <td><span class="avatar-pj">AM</span>Amrin Mustofa</td>
+                            <td><span class="badge b-biru">Dipinjam</span></td>
+                            <td style="text-align:right"><button class="aksi-btn a-lihat"><i class="fas fa-eye"></i></button><button class="aksi-btn a-edit"><i class="fas fa-pen"></i></button></td>
+                        </tr>
+                        <tr>
+                            <td style="color:var(--primary-dark); font-weight:600">SPT-014</td>
+                            <td><strong>Proyektor Epson EB-X500</strong></td>
+                            <td>Elektronik</td><td>Ruang Kelas 3</td>
+                            <td><span class="badge b-kuning">Rusak Ringan</span></td>
+                            <td><span class="avatar-pj">EH</span>Eko Haironi</td>
+                            <td><span class="badge b-abu">Tersedia</span></td>
+                            <td style="text-align:right"><button class="aksi-btn a-lihat"><i class="fas fa-eye"></i></button><button class="aksi-btn a-edit"><i class="fas fa-pen"></i></button></td>
+                        </tr>
+                        <tr>
+                            <td style="color:var(--primary-dark); font-weight:600">SPT-023</td>
+                            <td><strong>Kursi Plastik Cream</strong></td>
+                            <td>Furnitur</td><td>Aula</td>
+                            <td><span class="badge b-hijau">Baik</span></td>
+                            <td><span class="avatar-pj">FN</span>Faiz Naufal</td>
+                            <td><span class="badge b-abu">Tersedia</span></td>
+                            <td style="text-align:right"><button class="aksi-btn a-lihat"><i class="fas fa-eye"></i></button><button class="aksi-btn a-edit"><i class="fas fa-pen"></i></button></td>
+                        </tr>
+                        <tr>
+                            <td style="color:var(--primary-dark); font-weight:600">SPT-031</td>
+                            <td><strong>AC Split 1.5 PK</strong></td>
+                            <td>Elektronik</td><td>Perpustakaan</td>
+                            <td><span class="badge b-merah">Rusak Berat</span></td>
+                            <td><span class="avatar-pj">AM</span>Amrin Mustofa</td>
+                            <td><span class="badge b-kuning">Diperbaiki</span></td>
+                            <td style="text-align:right"><button class="aksi-btn a-lihat"><i class="fas fa-eye"></i></button><button class="aksi-btn a-edit"><i class="fas fa-pen"></i></button></td>
+                        </tr>
+                        <tr>
+                            <td style="color:var(--primary-dark); font-weight:600">SPT-040</td>
+                            <td><strong>Motor Operasional Honda</strong></td>
+                            <td>Kendaraan</td><td>Garage Kampus</td>
+                            <td><span class="badge b-hijau">Baik</span></td>
+                            <td><span class="avatar-pj">FN</span>Faiz Naufal</td>
+                            <td><span class="badge b-abu">Tersedia</span></td>
+                            <td style="text-align:right"><button class="aksi-btn a-lihat"><i class="fas fa-eye"></i></button><button class="aksi-btn a-edit"><i class="fas fa-pen"></i></button></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p style="font-size:0.7rem; color:#889998; margin:12px 0 0; text-align:right">Menampilkan 5 dari 248 aset</p>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
