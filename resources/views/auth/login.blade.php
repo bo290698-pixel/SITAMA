@@ -13,16 +13,13 @@
 </head>
 <body>
 <div class="login-wrapper">
-    <div>
-        <div class="text-center mb-3">
+    <div class="login-card">
+        <div class="text-center mb-4">
             <img src="{{ asset('images/logo-stitma.jpg') }}" alt="Logo STITMA"
-                 class="login-logo rounded-circle" width="72" height="72">
+                 class="login-logo rounded-circle mx-auto d-block" width="72" height="72">
+            <h1 class="h5 mt-2 mb-1" style="color:var(--primary-dark)">Sistem Informasi</h1>
+            <p class="small mb-0" style="color:#889998">STITMA Terintegrasi — Masuk untuk melanjutkan</p>
         </div>
-        <div class="login-card">
-            <div class="text-center mb-4">
-                <h1 class="h5 mb-1" style="color:var(--primary-dark)">Sistem Informasi</h1>
-                <p class="small mb-0" style="color:#889998">STITMA Terintegrasi — Masuk untuk melanjutkan</p>
-            </div>
 
             @if ($errors->any())
                 <div class="alert alert-danger py-2" style="font-size:.8rem">
@@ -56,7 +53,6 @@
             <p class="text-center text-muted mt-4 mb-0" style="font-size:.72rem">
                 Masalah akses? Hubungi administrator kampus.
             </p>
-        </div>
     </div>
 </div>
 </body>
