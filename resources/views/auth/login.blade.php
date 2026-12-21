@@ -8,8 +8,9 @@
         <div class="card border-0 shadow-sm">
             <div class="card-body p-4">
                 <div class="text-center mb-4">
-                    <i class="bi bi-mortarboard-fill text-primary" style="font-size:2.5rem"></i>
-                    <h1 class="h5 mt-2 mb-0">STITMA</h1>
+                    <img src="{{ asset('images/logo-stitma.jpg') }}" alt="Logo STITMA"
+                         width="72" height="72" class="rounded-circle mb-2" style="object-fit:cover">
+                    <h1 class="h5 mt-1 mb-0">STITMA</h1>
                     <p class="text-muted small mb-0">Sistem Administrasi Terintegrasi</p>
                 </div>
 

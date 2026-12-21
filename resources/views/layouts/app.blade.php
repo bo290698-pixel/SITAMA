@@ -20,8 +20,10 @@
 <body>
 <nav class="navbar navbar-expand-lg navbar-stitma sticky-top">
     <div class="container">
-        <a class="navbar-brand fw-semibold" href="{{ route('portal') }}">
-            <i class="bi bi-mortarboard-fill text-primary"></i> STITMA
+        <a class="navbar-brand fw-semibold d-flex align-items-center gap-2" href="{{ route('portal') }}">
+            <img src="{{ asset('images/logo-stitma.jpg') }}" alt="Logo STITMA" width="32" height="32"
+                 class="rounded" style="object-fit:cover">
+            <span>STITMA</span>
         </a>
         @auth
             <div class="ms-auto d-flex align-items-center gap-3">
