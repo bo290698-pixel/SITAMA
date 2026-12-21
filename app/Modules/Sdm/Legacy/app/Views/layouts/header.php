@@ -196,6 +196,9 @@
                         <a href="javascript:void(0)" class="menu-item" onclick="openGlobalAccountModal()">
                             <i class="fas fa-user-gear"></i> Setting Akun
                         </a>
+                        <a href="/portal" class="menu-item">
+                            <i class="fas fa-table-cells-large"></i> Pilih Modul
+                        </a>
                         <div style="border-top: 1px solid #eee; margin: 5px 0;"></div>
                         <a href="<?= legacy_sdm_url('auth/logout'); ?>" class="menu-item logout" onclick="confirmLogout(event)">
                             <i class="fas fa-right-from-bracket"></i> Log Out
