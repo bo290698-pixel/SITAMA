@@ -105,6 +105,11 @@ class ModulePortalController extends Controller
         $entriesByModule = [];
         foreach ($modules as $slug => $module) {
             $entriesByModule[$slug] = $module['entry'];
+
+            // Modul dengan registry roles kosong = semua user internal masuk sebagai Admin
+            if (empty($module['roles']) && empty($rolesByModule[$slug])) {
+                $rolesByModule[$slug] = [['key' => 'admin', 'name' => 'Admin']];
+            }
         }
 
         return view('portal.modules', [

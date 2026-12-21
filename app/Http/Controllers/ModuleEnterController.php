@@ -61,6 +61,11 @@ class ModuleEnterController extends Controller
                 }
 
                 abort_unless($allowed, 403, 'Peran ini tidak tersedia untuk akun Anda.');
+            } elseif (empty($module['roles'])) {
+                // Registry roles kosong: semua user internal = admin di modul ini
+                if ($role !== 'admin') {
+                    $role = 'admin';
+                }
             } elseif (!$user->isSuperadmin()) {
                 // Modul lain: perlu assignment di sdm_user_module_roles ATAU role core
                 $pdo = \App\Modules\Sdm\Compat\LegacyDb::pdo();
