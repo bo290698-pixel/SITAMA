@@ -1,0 +1,336 @@
+/*
+ * STITMA Theme — diadaptasi dari tampilan Sistem SDM (global-sdm.css)
+ * Token warna, tipografi, dan layout sidebar sama persis dengan aplikasi SDM.
+ */
+
+:root {
+    --primary: #009688;
+    --primary-dark: #00796b;
+    --primary-light: #b2dfdb;
+    --accent: #ffc107;
+    --text-dark: #333;
+    --text-light: #f5f5f5;
+    --bg-light: #f4f7f6;
+    --white: #ffffff;
+    --primary-shadow: rgba(0, 77, 64, 0.15);
+    --card-shadow: 0 5px 15px rgba(0, 0, 0, 0.04);
+    --sidebar-width: 260px;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--bg-light);
+    margin: 0;
+    overflow-x: hidden;
+    color: var(--text-dark);
+}
+
+/* ===== Sidebar ===== */
+.app-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: var(--sidebar-width);
+    background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: var(--white);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    height: 100vh;
+    z-index: 100;
+    box-shadow: 4px 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.sidebar-header {
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.sidebar-header img {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+    background: #ffffff;
+    padding: 6px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.sidebar-header .brand-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.sidebar-header .main-title {
+    font-weight: 700;
+    font-size: 0.8rem;
+    color: #ffffff;
+    letter-spacing: 0.5px;
+    line-height: 1.2;
+}
+
+.sidebar-header .sub-title {
+    font-size: 0.55rem;
+    font-weight: 500;
+    color: #ffffff;
+    line-height: 1.3;
+    letter-spacing: 0.2px;
+}
+
+.sidebar-menu {
+    padding: 0;
+    flex: 1;
+    overflow-y: auto;
+}
+
+.menu-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.6);
+    padding: 10px 25px 5px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    padding: 10px 25px;
+    color: rgba(255, 255, 255, 0.9);
+    text-decoration: none;
+    transition: all 0.3s;
+    cursor: pointer;
+    border-left: 4px solid transparent;
+    font-size: 0.8rem;
+}
+
+.nav-item:hover,
+.nav-item.active {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--white);
+    border-left-color: var(--accent);
+}
+
+.nav-item i {
+    width: 25px;
+    font-size: 0.9rem;
+}
+
+.nav-badge {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ff3b30;
+    margin-left: 8px;
+    box-shadow: 0 0 0 2px rgba(255, 59, 48, 0.28);
+    flex-shrink: 0;
+}
+
+/* ===== Konten utama ===== */
+.main-content {
+    margin-left: var(--sidebar-width);
+    width: calc(100% - var(--sidebar-width));
+    min-height: 100vh;
+    background: var(--bg-light);
+    position: relative;
+}
+
+.top-header {
+    background: var(--white);
+    padding: 12px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    border-bottom: 1px solid #edf2f2;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.header-date {
+    font-size: 0.72rem;
+    color: #888;
+    font-weight: 500;
+}
+
+.header-clock {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+}
+
+.page-content {
+    padding: 20px 30px;
+}
+
+/* ===== Kartu & elemen umum ===== */
+.card-theme {
+    background: var(--white);
+    border-radius: 10px;
+    box-shadow: var(--card-shadow);
+    border: none;
+}
+
+.btn-theme {
+    background: var(--primary);
+    color: var(--white);
+    border: none;
+}
+
+.btn-theme:hover {
+    background: var(--primary-dark);
+    color: var(--white);
+}
+
+.page-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 4px;
+}
+
+.page-subtitle {
+    font-size: 0.78rem;
+    color: #888;
+    margin-bottom: 0;
+}
+
+/* ===== Modul card (portal) ===== */
+.module-card {
+    background: var(--white);
+    border-radius: 10px;
+    box-shadow: var(--card-shadow);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    display: block;
+    color: var(--text-dark);
+    text-decoration: none;
+}
+
+.module-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+    color: var(--text-dark);
+}
+
+.module-card .mc-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+}
+
+/* ===== Login ===== */
+.login-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    padding: 16px;
+}
+
+.login-card {
+    background: var(--white);
+    border-radius: 14px;
+    box-shadow: 0 15px 40px rgba(0, 77, 64, 0.25);
+    padding: 32px 28px;
+    width: 100%;
+    max-width: 400px;
+}
+
+.login-card .login-logo {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    background: var(--white);
+    padding: 8px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.login-card .form-control {
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 0.85rem;
+}
+
+.login-card .form-control:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 0.2rem rgba(0, 150, 136, 0.15);
+}
+
+/* ===== Tabel ===== */
+.table-theme thead th {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #889998;
+    background: #f8faf9;
+    border-bottom: 1px solid #edf2f2;
+}
+
+/* ===== Mobile (sama pola dengan aplikasi SDM) ===== */
+.hamburger-btn {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    color: var(--primary-dark);
+    padding: 4px 6px;
+}
+
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 95;
+    backdrop-filter: blur(2px);
+}
+
+@media (max-width: 992px) {
+    .sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+        width: 260px;
+        box-shadow: none;
+    }
+    .sidebar.active {
+        transform: translateX(0);
+        box-shadow: 10px 0 30px rgba(0, 0, 0, 0.2);
+    }
+    .sidebar-overlay.active {
+        display: block;
+    }
+    .main-content {
+        margin-left: 0;
+        width: 100%;
+    }
+    .top-header {
+        padding: 10px 15px;
+    }
+    .page-content {
+        padding: 15px;
+    }
+    .hamburger-btn {
+        display: inline-block;
+    }
+}
+
+@media (max-width: 576px) {
+    body { font-size: 0.925rem; }
+    .top-header { padding: 8px 12px; }
+    .page-content { padding: 12px; }
+}
