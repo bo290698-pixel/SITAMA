@@ -1,0 +1,53 @@
+<?php
+
+use App\Core\Support\Modules;
+use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\ModulePortalController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Area publik (tanpa login)
+|--------------------------------------------------------------------------
+*/
+Route::middleware('guest')->group(function () {
+    Route::get('/', fn () => redirect()->route('login'));
+
+    Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
+    Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:10,1')->name('login.attempt');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Area internal (wajib login) — default tolak
+|--------------------------------------------------------------------------
+*/
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+
+    // Portal pemilihan modul
+    Route::get('/portal', [ModulePortalController::class, 'index'])->name('portal');
+    Route::get('/portal/{slug}', [ModulePortalController::class, 'show'])->name('portal.module');
+
+    // Manajemen user & role (hanya yang berwenang)
+    Route::middleware('perm:users.manage')->prefix('admin')->name('admin.')->group(function () {
+        Route::resource('users', UserController::class)
+            ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])
+            ->parameters(['users' => 'user']);
+        Route::resource('roles', RoleController::class)
+            ->only(['index', 'store', 'update', 'destroy'])
+            ->parameters(['roles' => 'role']);
+    });
+
+    // Entry point tiap modul dari registry.
+    // Halaman dalam modul akan didaftarkan oleh masing-masing modul nanti.
+    foreach (Modules::enabled() as $slug => $module) {
+        if (($module['guard'] ?? 'internal') === 'internal' && ($module['entry'] ?? null)) {
+            Route::get($module['entry'], fn () => view('modules.placeholder', ['module' => $module, 'slug' => $slug]))
+                ->middleware("module:{$slug}")
+                ->name("module.{$slug}");
+        }
+    }
+});
