@@ -15,7 +15,8 @@
 <div class="login-wrapper">
     <div>
         <div class="text-center mb-3">
-            <img src="{{ asset('images/logo-stitma.jpg') }}" alt="Logo STITMA" class="login-logo rounded-circle">
+            <img src="{{ asset('images/logo-stitma.jpg') }}" alt="Logo STITMA"
+                 class="login-logo rounded-circle" width="72" height="72">
         </div>
         <div class="login-card">
             <div class="text-center mb-4">

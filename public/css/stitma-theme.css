@@ -250,7 +250,7 @@ body {
     max-width: 400px;
 }
 
-.login-card .login-logo {
+.login-logo {
     width: 72px;
     height: 72px;
     object-fit: contain;
@@ -258,6 +258,7 @@ body {
     padding: 8px;
     border-radius: 12px;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    max-width: 100%;
 }
 
 .login-card .form-control {
