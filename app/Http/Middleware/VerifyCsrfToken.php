@@ -12,6 +12,8 @@ class VerifyCsrfToken extends Middleware
      * @var array<int, string>
      */
     protected $except = [
-        //
+        // Modul SDM legacy memakai CSRF sesinya sendiri (verify_csrf legacy)
+        'sdm',
+        'sdm/*',
     ];
 }

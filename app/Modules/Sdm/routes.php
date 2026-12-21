@@ -3,14 +3,21 @@
 /**
  * Route modul SDM. Dimuat oleh core dari registry (config/modules.php).
  * Semua di dalam prefix /sdm, wajib modul sdm aktif + user berhak.
+ *
+ * Tampilan modul = aplikasi SDM legacy (disalin utuh), dijembatani ke
+ * auth Laravel via SdmBridgeController.
  */
+use App\Http\Controllers\Sdm\SdmBridgeController;
 use App\Modules\Sdm\Controllers\MasterDataController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('sdm')->name('sdm.')->middleware('module:sdm')->group(function () {
-    // Halaman utama modul = daftar master data (unit kerja dst.)
-    Route::redirect('/', '/sdm/master-data/unit-kerja')->name('home');
+    // ---- Aplikasi SDM legacy (shell + AJAX + rute lama) ----
+    Route::get('/', SdmBridgeController::class)->defaults('any', '')->name('home');
+    Route::any('index.php', SdmBridgeController::class)->defaults('any', 'index.php')->name('legacy.index');
+    Route::any('{any}', SdmBridgeController::class)->where('any', '.*')->name('legacy');
 
+    // ---- CRUD master data versi Laravel (masih dipakai perantara) ----
     Route::middleware('perm:sdm.masterdata.view')->group(function () {
         Route::get('/master-data/{type}', [MasterDataController::class, 'index'])->name('masterdata');
         Route::post('/master-data/{type}', [MasterDataController::class, 'store'])
@@ -21,3 +28,4 @@ Route::prefix('sdm')->name('sdm.')->middleware('module:sdm')->group(function () 
             ->middleware('perm:sdm.masterdata.manage')->name('masterdata.destroy');
     });
 });
+
