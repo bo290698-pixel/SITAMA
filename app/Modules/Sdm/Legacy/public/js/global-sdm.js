@@ -742,6 +742,26 @@ function openDetailModal(data = null, targetTab = null) {
                 document.getElementById('acc-email').value = p.email_institusi;
                 if (document.getElementById('acc-role')) document.getElementById('acc-role').value = p.role || 'user';
 
+                // Muat hak akses multi-modul (checkbox) dari sistem
+                if (document.getElementById('module-akses-box') && p.id_pegawai) {
+                    apiStandardCall('dashboard/get_module_akses/' + p.id_pegawai, {
+                        method: 'POST',
+                        successMsg: null,
+                        onSuccess: (res) => {
+                            const akses = res.akses || [];
+                            document.querySelectorAll('#module-akses-box input[type="checkbox"]').forEach(cb => {
+                                cb.checked = akses.some(a =>
+                                    a.module_slug === cb.name.replace('akses[', '').replace('][]', '') && a.role === cb.value
+                                );
+                                cb.closest('.chip-peran').style.borderColor = cb.checked ? 'var(--primary)' : '#e2e8f0';
+                                cb.addEventListener('change', () => {
+                                    cb.closest('.chip-peran').style.borderColor = cb.checked ? 'var(--primary)' : '#e2e8f0';
+                                });
+                            });
+                        }
+                    });
+                }
+
                 // Photo Handling
                 const previewFoto = document.getElementById('preview-foto');
                 const defaultIcon = document.getElementById('default-foto-icon');

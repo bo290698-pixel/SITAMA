@@ -59,6 +59,9 @@ class SdmBridgeController extends Controller
 
         // Router legacy bekerja relatif terhadap CWD: chdir ke public virtual
         chdir(dirname(__DIR__, 3) . '/Modules/Sdm/Legacy/public');
+        // Helper keamanan legacy (verify_csrf, csrf_token, dll.)
+        require_once dirname(__DIR__, 3) . '/Modules/Sdm/Legacy/app/Helpers/Security.php';
+
         // Router legacy: class dimuat sekali per-proses, eksekusi tiap request
         require_once dirname(__DIR__, 3) . '/Modules/Sdm/Legacy/app/Core/App.php';
 

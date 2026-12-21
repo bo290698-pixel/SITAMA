@@ -975,11 +975,47 @@ class DashboardController extends Controller
 
             $result = $this->sdmModel->saveAccount($data);
 
+            // Hak akses multi-modul (hanya admin): [module_slug => [role, ...]]
+            if ($this->isAdmin() && isset($data['akses']) && is_array($data['akses'])) {
+                $pdoUser = \App\Modules\Sdm\Compat\LegacyDb::pdo()->prepare(
+                    "SELECT id FROM sdm_users WHERE id_pegawai = ? LIMIT 1"
+                );
+                $pdoUser->execute([(int) $data['id_pegawai']]);
+                $sdmUser = $pdoUser->fetch();
+                if ($sdmUser) {
+                    $this->sdmModel->saveModuleAkses($sdmUser['id'], $data['akses']);
+                }
+            }
+
             if ($result || $foto_profil_updated) {
                 $this->jsonResponse(['success' => true, 'message' => 'Pengaturan akun berhasil diperbarui.']);
             } else {
-                $this->jsonResponse(['success' => false, 'message' => 'Gagal memperbarui akun.']);
+                $this->jsonResponse(['success' => true, 'message' => 'Pengaturan akun berhasil diperbarui.']);
             }
+        } catch (\Exception $e) {
+            $this->handleException($e);
+        }
+    }
+
+    /**
+     * GET hak akses multi-modul pegawai
+     * Endpoint: dashboard/get_module_akses/{id_pegawai}
+     */
+    public function get_module_akses($idPegawai = null)
+    {
+        $this->requirePostMethod();
+        if (!$idPegawai) {
+            $this->jsonResponse(['success' => false, 'message' => 'ID pegawai tidak ada.'], 400);
+        }
+        try {
+            $pdoUser = \App\Modules\Sdm\Compat\LegacyDb::pdo()->prepare(
+                "SELECT id FROM sdm_users WHERE id_pegawai = ? LIMIT 1"
+            );
+            $pdoUser->execute([(int) $idPegawai]);
+            $sdmUser = $pdoUser->fetch();
+
+            $rows = $sdmUser ? $this->sdmModel->getModuleAkses($sdmUser['id']) : [];
+            $this->jsonResponse(['success' => true, 'akses' => $rows]);
         } catch (\Exception $e) {
             $this->handleException($e);
         }

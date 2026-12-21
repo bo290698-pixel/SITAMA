@@ -42,21 +42,63 @@ class ModulePortalController extends Controller
                 $isSuper = (int) $legacy['is_superadmin'] === 1;
                 $role = $legacy['role'];
 
-                if ($isSuper || $role === 'admin') {
-                    $sdmRoleChips[] = ['key' => 'admin', 'name' => 'Admin SDM'];
+                // Akses multi-modul yang di-set admin di modul SDM
+                $aksesRows = $pdo->prepare(
+                    'SELECT id FROM sdm_users WHERE id_pegawai = ? LIMIT 1'
+                );
+                $aksesRows->execute([(int) ($legacy['id_pegawai'] ?? 0)]);
+                $sdmUser = $aksesRows->fetch();
+
+                $assignments = [];
+                if ($sdmUser) {
+                    $get = $pdo->prepare('SELECT module_slug, role FROM sdm_user_module_roles WHERE id_user = ?');
+                    $get->execute([(int) $sdmUser['id']]);
+                    foreach ($get->fetchAll() as $a) {
+                        $assignments[$a['module_slug']][] = $a['role'];
+                    }
                 }
-                if ($isSuper || $role === 'admin' || $role === 'user') {
-                    $sdmRoleChips[] = ['key' => 'user', 'name' => 'Pegawai SDM'];
+
+                // Chip per modul: SDM dari role bawaan + assignment; modul lain dari assignment
+                foreach (['sdm' => true, 'keuangan' => false, 'sarpras' => false, 'kontroling' => false] as $mSlug => $isSdm) {
+                    if ($mSlug !== 'sdm' && !isset($modules[$mSlug])) {
+                        continue;
+                    }
+
+                    $chips = $assignments[$mSlug] ?? [];
+                    if ($isSdm) {
+                        if ($isSuper || $role === 'admin') {
+                            array_unshift($chips, 'admin');
+                        }
+                        if ($isSuper || in_array($role, ['admin', 'user'], true)) {
+                            $chips[] = 'user';
+                        }
+                        if ($isSuper || $role === 'viewer') {
+                            $chips[] = 'viewer';
+                        }
+                    }
+
+                    $chips = array_values(array_unique($chips));
+                    if ($chips !== []) {
+                        $rolesByModule[$mSlug] = array_map(
+                            fn ($r) => ['key' => $r, 'name' => match ($r) {
+                                'admin' => 'Admin', 'user' => 'Pegawai', 'viewer' => 'Pimpinan',
+                                default => ucfirst($r),
+                            }],
+                            $chips,
+                        );
+                    }
                 }
-                if ($isSuper || $role === 'viewer') {
-                    $sdmRoleChips[] = ['key' => 'viewer', 'name' => 'Pimpinan SDM'];
+
+                // Modul lain yang diakses lewat assignment SDM: pastikan tampil di daftar
+                foreach (array_keys($rolesByModule) as $mSlug) {
+                    if ($mSlug === 'core' || isset($modules[$mSlug])) {
+                        continue;
+                    }
+                    if ($extra = Modules::find($mSlug)) {
+                        $modules[$mSlug] = $extra;
+                    }
                 }
             }
-
-            $rolesByModule['sdm'] = array_merge(
-                $rolesByModule['sdm'] ?? [],
-                $sdmRoleChips,
-            );
         }
 
         // Superadmin: tampilkan peran modul dari registry walau belum punya role spesifik

@@ -444,15 +444,43 @@
 
                             <div class="form-group" style="margin-bottom: 20px;">
                                 <label>Hak Akses / Peran Lokal <span class="text-danger">*</span></label>
-                                <div style="position: relative;">
-                                    <i class="fas fa-user-shield" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8;"></i>
-                                    <select class="form-control" name="role" id="acc-role" style="padding-left: 40px; border-radius: 8px; font-weight: 600;">
-                                        <option value="admin">Admin (Full Access)</option>
-                                        <option value="user" selected>User (Standard Access)</option>
-                                        <option value="viewer">Viewer (Read Only)</option>
-                                    </select>
+                                <input type="hidden" name="role" id="acc-role" value="user">
+                                <div id="module-akses-box" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px;">
+                                    <p style="font-size:0.68rem; color:#64748b; margin:0 0 10px;">
+                                        <i class="fas fa-layer-group"></i> Centang modul & peran yang boleh diakses akun ini (boleh lebih dari satu).
+                                    </p>
+                                    <?php
+                                    $sdm_modules_akses = [
+                                        'sdm'       => ['nama' => 'SDM', 'ikon' => 'fa-users'],
+                                        'keuangan'  => ['nama' => 'Keuangan', 'ikon' => 'fa-coins'],
+                                        'sarpras'   => ['nama' => 'Sarana & Prasarana', 'ikon' => 'fa-building'],
+                                        'kontroling'=> ['nama' => 'Kontroling', 'ikon' => 'fa-chart-line'],
+                                    ];
+                                    $sdm_peran = [
+                                        'admin'  => ['Admin', 'fa-user-gear'],
+                                        'user'   => ['Pegawai', 'fa-user'],
+                                        'viewer' => ['Pimpinan', 'fa-eye'],
+                                    ];
+                                    ?>
+                                    <div style="display:flex; flex-direction:column; gap:8px;">
+                                        <?php foreach ($sdm_modules_akses as $slug => $mod): ?>
+                                        <div style="background:white; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px;">
+                                            <div style="font-size:0.72rem; font-weight:700; color:#0f766e; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px;">
+                                                <i class="fas <?= $mod['ikon'] ?>"></i> <?= $mod['nama'] ?>
+                                            </div>
+                                            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                                                <?php foreach ($sdm_peran as $pkey => $prow): ?>
+                                                <label style="display:inline-flex; align-items:center; gap:6px; border:1.5px solid #e2e8f0; border-radius:999px; padding:5px 12px; font-size:0.72rem; cursor:pointer; transition:all .15s; background:#fff;" class="chip-peran">
+                                                    <input type="checkbox" name="akses[<?= $slug ?>][]" value="<?= $pkey ?>" style="accent-color:#009688; margin:0;">
+                                                    <i class="fas <?= $prow[1] ?>" style="font-size:0.7rem; color:#64748b;"></i> <?= $prow[0] ?>
+                                                </label>
+                                                <?php endforeach; ?>
+                                            </div>
+                                        </div>
+                                        <?php endforeach; ?>
+                                    </div>
                                 </div>
-                                <small style="font-size: 0.65rem; color: #64748b; display: block; margin-top: 5px;">Menentukan tingkat akses pengguna di sistem ini.</small>
+                                <small style="font-size: 0.65rem; color: #64748b; display: block; margin-top: 5px;">Peran menentukan menu & aksi yang tersedia di tiap modul.</small>
                             </div>
 
                             <div class="form-group" style="margin-bottom: 20px;">

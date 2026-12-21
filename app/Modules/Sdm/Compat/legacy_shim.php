@@ -66,6 +66,13 @@ if (!function_exists('legacy_sdm_boot_session')) {
     {
         if (session_status() === PHP_SESSION_NONE) {
             session_name('SDM_SESSION_ID');
+
+            // Buang session ID yang rusak/ilegal (mis. cookie sisa Laravel)
+            if (isset($_COOKIE['SDM_SESSION_ID'])
+                && !preg_match('/^[A-Za-z0-9,-]{1,128}$/', $_COOKIE['SDM_SESSION_ID'])) {
+                unset($_COOKIE['SDM_SESSION_ID']);
+            }
+
             session_set_cookie_params([
                 'lifetime' => 0,
                 'path'     => '/',

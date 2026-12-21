@@ -1575,7 +1575,6 @@ class SDMModel
                         throw new \Exception("Password lama yang Anda masukkan salah.");
                     }
                 }
-
                 $sqlUser = "UPDATE sdm_users SET email = :new_email, role = :role";
                 $paramsUser = ['new_email' => $newEmail, 'id' => $idPegawai, 'role' => !empty($data['role']) ? $data['role'] : ($user['role'] ?? 'user')];
                 if (!empty($data['new_password'])) {
@@ -2577,5 +2576,38 @@ class SDMModel
                 'status'  => $finalStatus
             ];
         }
+    }
+
+    /**
+     * Hak akses multi-modul: ambil semua (module_slug, role) milik akun.
+     */
+    public function getModuleAkses($idUser)
+    {
+        $stmt = $this->db->prepare(
+            "SELECT module_slug, role FROM sdm_user_module_roles WHERE id_user = ? ORDER BY module_slug, role"
+        );
+        $stmt->execute([(int) $idUser]);
+        return $stmt->fetchAll();
+    }
+
+    /**
+     * Simpan hak akses multi-modul (replace semua baris akun).
+     * $akses = [module_slug => [role, ...]]
+     */
+    public function saveModuleAkses($idUser, array $akses)
+    {
+        $this->db->prepare("DELETE FROM sdm_user_module_roles WHERE id_user = ?")->execute([(int) $idUser]);
+
+        $stmt = $this->db->prepare(
+            "INSERT IGNORE INTO sdm_user_module_roles (id_user, module_slug, role) VALUES (?, ?, ?)"
+        );
+        foreach ($akses as $moduleSlug => $roles) {
+            if (!is_array($roles)) continue;
+            foreach ($roles as $role) {
+                if (!in_array($role, ['admin', 'user', 'viewer'], true)) continue;
+                $stmt->execute([(int) $idUser, (string) $moduleSlug, $role]);
+            }
+        }
+        return true;
     }
 }

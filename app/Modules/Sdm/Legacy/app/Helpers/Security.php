@@ -24,7 +24,18 @@ if (!function_exists('verify_csrf')) {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $sessionToken = $_SESSION['csrf_token'] ?? '';
             $requestToken = $_POST['csrf_token'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
-            if (empty($sessionToken) || !is_string($requestToken) || !hash_equals($sessionToken, $requestToken)) {
+
+            // Terima juga token Laravel (meta csrf-token di-render oleh helper Laravel)
+            $valid = false;
+            if (is_string($requestToken) && $requestToken !== '') {
+                if ($sessionToken !== '' && hash_equals($sessionToken, $requestToken)) {
+                    $valid = true;
+                } elseif (function_exists('csrf_token') && csrf_token() && hash_equals(csrf_token(), $requestToken)) {
+                    $valid = true;
+                }
+            }
+
+            if (!$valid) {
                 $isAjax = (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && $_SERVER['HTTP_X_REQUESTED_WITH'] === 'XMLHttpRequest')
                     || (isset($_SERVER['HTTP_ACCEPT']) && strpos($_SERVER['HTTP_ACCEPT'], 'application/json') !== false)
                     || isset($_SERVER['HTTP_X_CSRF_TOKEN']);
