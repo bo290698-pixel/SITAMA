@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\ModuleAccessController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\ModuleEnterController;
 use App\Http\Controllers\ModulePortalController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +31,7 @@ Route::middleware('auth')->group(function () {
 
     // Portal pemilihan modul
     Route::get('/portal', [ModulePortalController::class, 'index'])->name('portal');
+    Route::get('/portal/enter/{slug}', [ModuleEnterController::class, 'enter'])->name('portal.enter');
     Route::get('/portal/{slug}', [ModulePortalController::class, 'show'])->name('portal.module');
 
     // Manajemen user & role (hanya yang berwenang)

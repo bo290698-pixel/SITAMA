@@ -22,6 +22,8 @@ class ModulePortalController extends Controller
         }
 
         // Role asli dari sistem SDM legacy (sdm_users.role + is_superadmin).
+        // Superadmin = peran global lintas modul, DISEMBUNYIKAN dari pilihan;
+        // ia boleh masuk sebagai: Admin, Pegawai (user), atau Pimpinan (viewer).
         // Fallback sama dengan bridge: superadmin core memakai akun superadmin legacy.
         if (isset($modules['sdm'])) {
             $pdo = \App\Modules\Sdm\Compat\LegacyDb::pdo();
@@ -37,13 +39,18 @@ class ModulePortalController extends Controller
 
             $sdmRoleChips = [];
             if ($legacy) {
-                if ((int) $legacy['is_superadmin'] === 1) {
-                    $sdmRoleChips[] = ['id' => 'sdm.superadmin', 'name' => 'Superadmin SDM'];
+                $isSuper = (int) $legacy['is_superadmin'] === 1;
+                $role = $legacy['role'];
+
+                if ($isSuper || $role === 'admin') {
+                    $sdmRoleChips[] = ['key' => 'admin', 'name' => 'Admin SDM'];
                 }
-                if ($legacy['role'] === 'admin') {
-                    $sdmRoleChips[] = ['id' => 'sdm.admin', 'name' => 'Admin SDM'];
+                if ($isSuper || $role === 'admin' || $role === 'user') {
+                    $sdmRoleChips[] = ['key' => 'user', 'name' => 'Pegawai SDM'];
                 }
-                $sdmRoleChips[] = ['id' => 'sdm.user', 'name' => 'Pegawai SDM'];
+                if ($isSuper || $role === 'viewer') {
+                    $sdmRoleChips[] = ['key' => 'viewer', 'name' => 'Pimpinan SDM'];
+                }
             }
 
             $rolesByModule['sdm'] = array_merge(

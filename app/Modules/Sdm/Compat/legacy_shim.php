@@ -91,9 +91,17 @@ if (!function_exists('legacy_sdm_sync_user')) {
             exit('Akun Anda belum terhubung dengan data SDM. Hubungi administrator.');
         }
 
+        // Peran efektif: pilihan user di portal (masuk sebagai Admin/Pegawai/Pimpinan)
+        // menimpa role asli akun. Non-superadmin tidak bisa memilih peran di atasnya
+        // (dibatasi di ModuleEnterController).
+        $effectiveRole = session('module_role_sdm');
+        $role = in_array($effectiveRole, ['admin', 'user', 'viewer'], true)
+            ? $effectiveRole
+            : $row['role'];
+
         $_SESSION['user_id'] = (int) $row['id'];
         $_SESSION['id_pegawai'] = $row['id_pegawai'] !== null ? (int) $row['id_pegawai'] : null;
-        $_SESSION['user_role'] = $row['role'];
+        $_SESSION['user_role'] = $role;
         $_SESSION['user_email'] = $user->email;
         $_SESSION['user_name'] = $user->name;
         $_SESSION['is_superadmin'] = (int) $row['is_superadmin'];

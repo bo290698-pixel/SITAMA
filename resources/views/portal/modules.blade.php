@@ -172,14 +172,14 @@
     const rolesByModule = @json($rolesByModule);
     const entriesByModule = @json($entriesByModule);
     const roleDesc = {
-        'Superadmin SDM': 'Akses penuh + pengaturan sistem',
-        'Admin SDM': 'Kelola data, validasi presensi & persetujuan',
-        'Pegawai SDM': 'Presensi, pengajuan izin & cuti pribadi',
+        'admin': 'Kelola data, validasi presensi & persetujuan',
+        'user': 'Presensi, pengajuan izin & cuti pribadi',
+        'viewer': 'Pantau laporan & rekap (lihat saja)',
     };
     const roleIcon = {
-        'Superadmin SDM': 'bi-shield-lock',
-        'Admin SDM': 'bi-person-gear',
-        'Pegawai SDM': 'bi-person',
+        'admin': 'bi-person-gear',
+        'user': 'bi-person',
+        'viewer': 'bi-eye',
     };
 
     function selectModule(slug) {
@@ -195,11 +195,11 @@
         } else {
             area.innerHTML = roles.map((r, i) =>
                 `<div class="col-12 col-sm-6 col-lg-4">
-                    <button type="button" class="role-chip" onclick="pickRole(this, '${slug}')">
-                        <span class="rc-icon"><i class="bi ${roleIcon[r.name] || 'bi-person-badge'}"></i></span>
+                    <button type="button" class="role-chip" onclick="pickRole(this, '${slug}', '${r.key}')">
+                        <span class="rc-icon"><i class="bi ${roleIcon[r.key] || 'bi-person-badge'}"></i></span>
                         <span>
                             <span class="rc-title d-block">${r.name}</span>
-                            <span class="rc-desc d-block">${roleDesc[r.name] || 'Masuk dengan peran ini'}</span>
+                            <span class="rc-desc d-block">${roleDesc[r.key] || 'Masuk dengan peran ini'}</span>
                         </span>
                         <i class="bi bi-check-circle-fill rc-check"></i>
                     </button>
@@ -207,10 +207,12 @@
         }
     }
 
-    function pickRole(el, slug) {
+    function pickRole(el, slug, roleKey) {
         document.querySelectorAll('.role-chip').forEach(c => c.classList.remove('selected'));
         el.classList.add('selected');
-        setTimeout(() => { window.location.href = entriesByModule[slug]; }, 250);
+        setTimeout(() => {
+            window.location.href = `/portal/enter/${slug}?role=${encodeURIComponent(roleKey)}`;
+        }, 250);
     }
 </script>
 </body>
