@@ -16,6 +16,8 @@ use Illuminate\Http\Request;
  */
 class SdmBridgeController extends Controller
 {
+    private static bool $autoloaderRegistered = false;
+
     public function __invoke(Request $request, ?string $any = null)
     {
         // Hanya pengguna internal berhak modul SDM (middleware module:sdm sudah
@@ -31,13 +33,16 @@ class SdmBridgeController extends Controller
         legacy_sdm_boot_session();
         legacy_sdm_sync_user($user);
 
-        // Bridge autoloader kelas legacy (Controllers\, Models\, Core\, Config\)
-        spl_autoload_register(function ($class) {
-            $file = dirname(__DIR__, 3) . '/Modules/Sdm/Legacy/app/' . str_replace('\\', '/', $class) . '.php';
-            if (is_file($file)) {
-                require_once $file;
-            }
-        }, true, true);
+        // Bridge autoloader kelas legacy (didaftarkan sekali per proses)
+        if (!self::$autoloaderRegistered) {
+            spl_autoload_register(function ($class) {
+                $file = dirname(__DIR__, 3) . '/Modules/Sdm/Legacy/app/' . str_replace('\\', '/', $class) . '.php';
+                if (is_file($file)) {
+                    require_once $file;
+                }
+            }, true, true);
+            self::$autoloaderRegistered = true;
+        }
 
         // Nyalakan Config legacy (kredensial DB dari .env aplikasi)
         if (!class_exists(\Config\Database::class, false)) {
@@ -57,22 +62,39 @@ class SdmBridgeController extends Controller
         }
         $_GET['url'] = $legacyUrl;
 
-        // Router legacy bekerja relatif terhadap CWD: chdir ke public virtual
-        chdir(dirname(__DIR__, 3) . '/Modules/Sdm/Legacy/public');
-        // Helper keamanan legacy (verify_csrf, csrf_token, dll.)
-        require_once dirname(__DIR__, 3) . '/Modules/Sdm/Legacy/app/Helpers/Security.php';
+        // Router legacy bekerja relatif terhadap CWD: chdir ke public virtual & pulihkan di finally
+        $previousCwd = getcwd();
+        $failed = false;
+        $output = '';
+        $obLevel = ob_get_level();
 
-        // Router legacy: class dimuat sekali per-proses, eksekusi tiap request
-        require_once dirname(__DIR__, 3) . '/Modules/Sdm/Legacy/app/Core/App.php';
-
-        // Tangkap output legacy (echo) sebagai response Laravel
-        ob_start();
         try {
+            chdir(dirname(__DIR__, 3) . '/Modules/Sdm/Legacy/public');
+            // Helper keamanan legacy (verify_csrf, csrf_token, dll.)
+            require_once dirname(__DIR__, 3) . '/Modules/Sdm/Legacy/app/Helpers/Security.php';
+
+            // Router legacy: class dimuat sekali per-proses, eksekusi tiap request
+            require_once dirname(__DIR__, 3) . '/Modules/Sdm/Legacy/app/Core/App.php';
+
+            // Tangkap output legacy (echo) sebagai response Laravel
+            ob_start();
             new \Core\App();
-            $output = ob_get_clean();
+            $output = (string) ob_get_clean();
         } catch (\Throwable $e) {
-            $output = ob_get_clean();
+            while (ob_get_level() > $obLevel) {
+                ob_end_clean();
+            }
             report($e);
+            $failed = true;
+        } finally {
+            if ($previousCwd !== false) {
+                chdir($previousCwd);
+            }
+        }
+
+        if ($failed) {
+            return response('Terjadi kesalahan pada modul SDM. Silakan coba lagi atau hubungi administrator.', 500)
+                ->header('Content-Type', 'text/plain; charset=UTF-8');
         }
 
         $status = http_response_code() ?: 200;

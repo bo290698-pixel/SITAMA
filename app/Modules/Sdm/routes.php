@@ -12,12 +12,7 @@ use App\Modules\Sdm\Controllers\MasterDataController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('sdm')->name('sdm.')->middleware('module:sdm')->group(function () {
-    // ---- Aplikasi SDM legacy (shell + AJAX + rute lama) ----
-    Route::get('/', SdmBridgeController::class)->defaults('any', '')->name('home');
-    Route::any('index.php', SdmBridgeController::class)->defaults('any', 'index.php')->name('legacy.index');
-    Route::any('{any}', SdmBridgeController::class)->where('any', '.*')->name('legacy');
-
-    // ---- CRUD master data versi Laravel (masih dipakai perantara) ----
+    // ---- CRUD master data versi Laravel (harus di atas wildcard {any}) ----
     Route::middleware('perm:sdm.masterdata.view')->group(function () {
         Route::get('/master-data/{type}', [MasterDataController::class, 'index'])->name('masterdata');
         Route::post('/master-data/{type}', [MasterDataController::class, 'store'])
@@ -27,5 +22,10 @@ Route::prefix('sdm')->name('sdm.')->middleware('module:sdm')->group(function () 
         Route::delete('/master-data/{type}/{id}', [MasterDataController::class, 'destroy'])
             ->middleware('perm:sdm.masterdata.manage')->name('masterdata.destroy');
     });
+
+    // ---- Aplikasi SDM legacy (shell + AJAX + rute lama) ----
+    Route::get('/', SdmBridgeController::class)->defaults('any', '')->name('home');
+    Route::any('index.php', SdmBridgeController::class)->defaults('any', 'index.php')->name('legacy.index');
+    Route::any('{any}', SdmBridgeController::class)->where('any', '.*')->name('legacy');
 });
 

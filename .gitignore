@@ -5,15 +5,43 @@
 /public/storage
 /storage/*.key
 /vendor
+
+# Environment & kredensial (termasuk di dalam modul legacy)
 .env
-.env.backup
-.env.production
+.env.*
+!.env.example
+/app/Modules/Sdm/Legacy/.env
+/app/Modules/Sdm/Legacy/.env.*
+auth.json
+*.pem
+*.key
+
+# Folder lokal, scratch, dan arsip/backup
+/LOKAL/
+LOKAL/
+/local/
+/scratch/
+*.sql
+*.sqlite
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.bak
+*.backup
+
+# Cache & log
 .phpunit.result.cache
 Homestead.json
 Homestead.yaml
-auth.json
 npm-debug.log
 yarn-error.log
+*.log
+
+# IDE & OS
 /.fleet
 /.idea
 /.vscode
+.DS_Store
+Thumbs.db
+desktop.ini

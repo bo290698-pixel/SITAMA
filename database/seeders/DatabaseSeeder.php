@@ -77,6 +77,17 @@ class DatabaseSeeder extends Seeder
         ]);
         $sdmStaff->permissions()->sync($sdmPerms->filter(fn ($p) => str_ends_with($p->slug, '.view'))->pluck('id'));
 
+        // Role bawaan modul Sarpras & Kontroling
+        $sarprasAdmin = Role::firstOrCreate(['slug' => 'sarpras.admin'], [
+            'name' => 'Admin Sarpras', 'module_slug' => 'sarpras',
+        ]);
+        $sarprasAdmin->permissions()->sync(Permission::where('module_slug', 'sarpras')->pluck('id'));
+
+        $kontrolingAdmin = Role::firstOrCreate(['slug' => 'kontroling.admin'], [
+            'name' => 'Admin Kontroling', 'module_slug' => 'kontroling',
+        ]);
+        $kontrolingAdmin->permissions()->sync(Permission::where('module_slug', 'kontroling')->pluck('id'));
+
         $this->command?->info('Seed selesai. Login: admin@stitma.local / SEED_ADMIN_PASSWORD (default: GantiSandiInilah#2027)');
     }
 }

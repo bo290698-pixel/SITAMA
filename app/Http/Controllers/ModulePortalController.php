@@ -27,32 +27,25 @@ class ModulePortalController extends Controller
         // Fallback sama dengan bridge: superadmin core memakai akun superadmin legacy.
         if (isset($modules['sdm'])) {
             $pdo = \App\Modules\Sdm\Compat\LegacyDb::pdo();
-            $sdmRoles = $pdo->prepare('SELECT role, is_superadmin FROM sdm_users WHERE email = ? LIMIT 1');
+            $sdmRoles = $pdo->prepare('SELECT id, id_pegawai, role, is_superadmin FROM sdm_users WHERE email = ? LIMIT 1');
             $sdmRoles->execute([$user->email]);
             $legacy = $sdmRoles->fetch();
 
             if (!$legacy && $user->isSuperadmin()) {
-                $sdmRoles = $pdo->prepare('SELECT role, is_superadmin FROM sdm_users WHERE is_superadmin = 1 ORDER BY id LIMIT 1');
+                $sdmRoles = $pdo->prepare('SELECT id, id_pegawai, role, is_superadmin FROM sdm_users WHERE is_superadmin = 1 ORDER BY id LIMIT 1');
                 $sdmRoles->execute();
                 $legacy = $sdmRoles->fetch();
             }
 
-            $sdmRoleChips = [];
             if ($legacy) {
                 $isSuper = (int) $legacy['is_superadmin'] === 1;
                 $role = $legacy['role'];
 
                 // Akses multi-modul yang di-set admin di modul SDM
-                $aksesRows = $pdo->prepare(
-                    'SELECT id FROM sdm_users WHERE id_pegawai = ? LIMIT 1'
-                );
-                $aksesRows->execute([(int) ($legacy['id_pegawai'] ?? 0)]);
-                $sdmUser = $aksesRows->fetch();
-
                 $assignments = [];
-                if ($sdmUser) {
+                if (!empty($legacy['id'])) {
                     $get = $pdo->prepare('SELECT module_slug, role FROM sdm_user_module_roles WHERE id_user = ?');
-                    $get->execute([(int) $sdmUser['id']]);
+                    $get->execute([(int) $legacy['id']]);
                     foreach ($get->fetchAll() as $a) {
                         $assignments[$a['module_slug']][] = $a['role'];
                     }

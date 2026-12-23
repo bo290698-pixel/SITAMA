@@ -4,7 +4,7 @@ namespace App\Modules\Sdm\Compat;
 
 /**
  * Koneksi PDO ke database legacy SDM (sdm_stitmadani).
- * Dibaca dari .env aplikasi (kredensial tidak di-hardcode).
+ * Dibaca dari config('sdm.db.*') agar tetap bekerja saat config:cache aktif.
  */
 class LegacyDb
 {
@@ -15,15 +15,20 @@ class LegacyDb
         if (self::$pdo === null) {
             $dsn = sprintf(
                 'mysql:host=%s;dbname=%s;charset=utf8mb4',
-                env('SDM_DB_HOST', '127.0.0.1'),
-                env('SDM_DB_NAME', 'sdm_stitmadani'),
+                config('sdm.db.host', '127.0.0.1'),
+                config('sdm.db.name', 'sdm_stitmadani'),
             );
 
-            self::$pdo = new \PDO($dsn, env('SDM_DB_USER', 'sdmapp'), env('SDM_DB_PASS', ''), [
-                \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
-                \PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC,
-                \PDO::ATTR_EMULATE_PREPARES => true,
-            ]);
+            self::$pdo = new \PDO(
+                $dsn,
+                (string) config('sdm.db.user', 'sdmapp'),
+                (string) config('sdm.db.pass', ''),
+                [
+                    \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
+                    \PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC,
+                    \PDO::ATTR_EMULATE_PREPARES => false,
+                ],
+            );
         }
 
         return self::$pdo;

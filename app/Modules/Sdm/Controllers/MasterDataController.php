@@ -63,7 +63,8 @@ class MasterDataController extends Controller
         $items = $model::query()
             ->when($config['has_unit'], fn ($q) => $q->with('unitKerja:id,nama'))
             ->when($request->q, function ($q, $search) use ($config) {
-                $q->where(fn ($w) => collect(array_merge($config['fields'], ['nama']))
+                $fields = array_unique(array_merge($config['fields'], ['nama']));
+                $q->where(fn ($w) => collect($fields)
                     ->each(fn ($f) => $w->orWhere($f, 'like', "%{$search}%")));
             })
             ->orderBy($type === 'referensi' ? 'urutan' : 'nama')
@@ -81,7 +82,7 @@ class MasterDataController extends Controller
             'units' => $units,
             'q' => $request->q,
             'editing' => $request->filled('edit') ? $model::findOrFail($request->edit) : null,
-            'canManage' => $request->user()->isSuperadmin() || $request->user()->hasRole('sdm.admin'),
+            'canManage' => $request->user()->hasPermission('sdm.masterdata.manage'),
         ]);
     }
 
@@ -148,7 +149,12 @@ class MasterDataController extends Controller
         $data = $request->validate($rules);
 
         // Allowlist field sesuai tipe (PRD §10.8: jangan mass assignment mentah)
-        $allowed = array_merge($config['fields'], $config['has_unit'] ? ['unit_kerja_id'] : []);
+        $allowed = array_merge(
+            $config['fields'],
+            $config['has_unit'] ? ['unit_kerja_id'] : [],
+            $config['has_alamat'] ? ['alamat'] : [],
+            $config['model'] === Referensi::class ? ['urutan'] : [],
+        );
         $data = array_intersect_key($data, array_flip($allowed));
         $data['is_active'] = true;
 

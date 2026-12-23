@@ -49,6 +49,7 @@ class DashboardController extends Controller
     public function simpanTugas(Request $request): RedirectResponse
     {
         $data = $request->validate([
+            'edit' => ['nullable', 'integer', 'exists:ctrl_tugas,id'],
             'judul' => ['required', 'string', 'max:200'],
             'modul' => ['required', Rule::in(array_keys(Tugas::MODUL))],
             'pic' => ['required', 'string', 'max:120'],
@@ -56,13 +57,30 @@ class DashboardController extends Controller
             'status' => ['required', Rule::in(array_keys(Tugas::STATUS))],
         ]);
 
-        $tugas = Tugas::updateOrCreate(
-            ['id' => $request->edit],
-            $data + ['user_id' => $request->user()->id],
-        );
+        $editId = $data['edit'] ?? null;
+        unset($data['edit']);
 
-        Audit::log($request->edit ? 'kontroling.tugas.update' : 'kontroling.tugas.create',
-            subject: $tugas, properties: ['data' => $data], moduleSlug: 'kontroling');
+        if ($editId !== null) {
+            $tugas = Tugas::findOrFail($editId);
+            $user = $request->user();
+
+            // Cegah IDOR: hanya pembuat tugas atau superadmin yang boleh mengubah
+            if (! $user->isSuperadmin() && $tugas->user_id !== null && (int) $tugas->user_id !== (int) $user->id) {
+                Audit::log('access.denied', subject: $tugas, properties: [
+                    'action' => 'kontroling.tugas.update',
+                ], moduleSlug: 'kontroling');
+
+                abort(403, 'Anda tidak berwenang mengubah tugas ini.');
+            }
+
+            $tugas->update($data);
+            $action = 'kontroling.tugas.update';
+        } else {
+            $tugas = Tugas::create($data + ['user_id' => $request->user()->id]);
+            $action = 'kontroling.tugas.create';
+        }
+
+        Audit::log($action, subject: $tugas, properties: ['data' => $data], moduleSlug: 'kontroling');
 
         return redirect()->route('kontroling.dashboard')->with('ok', 'Tugas berhasil disimpan.');
     }
@@ -105,11 +123,11 @@ class DashboardController extends Controller
     private function keuanganStats(): array
     {
         return [
-            'tersedia' => false, // modul keuangan belum dibangun — degradasi halus
-            'anggaran' => 2400000000,
-            'realisasi' => 1870000000,
-            'pengajuan_baru' => 5,
-            'menunggu_persetujuan' => 2,
+            'tersedia' => false, // modul keuangan belum dibangun — degradasi halus (tanpa angka dummy)
+            'anggaran' => 0,
+            'realisasi' => 0,
+            'pengajuan_baru' => 0,
+            'menunggu_persetujuan' => 0,
         ];
     }
 

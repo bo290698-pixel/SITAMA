@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Core\Audit\Audit;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -20,15 +21,14 @@ class EnsurePermission
             abort(403, 'Akun tidak aktif atau belum login.');
         }
 
-        if ($user->isSuperadmin()) {
-            return $next($request);
+        if (! $user->hasPermission($permissionSlug)) {
+            Audit::log('access.denied', subject: null, properties: [
+                'permission' => $permissionSlug,
+                'path' => $request->path(),
+            ]);
+
+            abort(403, 'Anda tidak memiliki izin untuk aksi ini.');
         }
-
-        $has = $user->roles->load('permissions')
-            ->flatMap(fn ($role) => $role->permissions->pluck('slug'))
-            ->contains($permissionSlug);
-
-        abort_unless($has, 403, 'Anda tidak memiliki izin untuk aksi ini.');
 
         return $next($request);
     }

@@ -40,9 +40,17 @@ class RoleController extends Controller
             'permissions.*' => ['integer', 'exists:permissions,id'],
         ]);
 
+        $slug = Str::slug($validated['name'], '.');
+
+        if (Role::where('slug', $slug)->exists()) {
+            return back()->withInput()->withErrors([
+                'name' => "Role dengan slug '{$slug}' sudah terdaftar.",
+            ]);
+        }
+
         $role = Role::create([
             'name' => $validated['name'],
-            'slug' => Str::slug($validated['name'], '.'),
+            'slug' => $slug,
             'module_slug' => $validated['module_slug'],
         ]);
 
@@ -57,6 +65,8 @@ class RoleController extends Controller
 
     public function update(Request $request, Role $role): RedirectResponse
     {
+        abort_if($role->is_superadmin, 403, 'Role superadmin tidak dapat diubah.');
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:96'],
             'permissions' => ['array'],

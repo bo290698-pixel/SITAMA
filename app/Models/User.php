@@ -51,6 +51,37 @@ class User extends Authenticatable
     }
 
     /**
+     * Cek apakah user memiliki role di suatu modul (berdasarkan prefix slug
+     * atau module_slug), mis. 'sdm' cocok dengan 'sdm.admin' atau 'sdm.staff'.
+     */
+    public function hasModuleRole(string $moduleSlug): bool
+    {
+        if ($this->isSuperadmin()) {
+            return true;
+        }
+
+        $prefix = $moduleSlug . '.';
+
+        return $this->roles->contains(fn ($role) =>
+            $role->module_slug === $moduleSlug || str_starts_with($role->slug, $prefix)
+        );
+    }
+
+    /**
+     * Cek permission granular (server-side, PRD §10.3).
+     */
+    public function hasPermission(string $permissionSlug): bool
+    {
+        if ($this->isSuperadmin()) {
+            return true;
+        }
+
+        return $this->roles->loadMissing('permissions')
+            ->flatMap(fn ($role) => $role->permissions->pluck('slug'))
+            ->contains($permissionSlug);
+    }
+
+    /**
      * PRD §5.4: status akun diperiksa pada setiap autentikasi.
      */
     public function isActive(): bool

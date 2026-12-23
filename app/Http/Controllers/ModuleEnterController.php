@@ -78,7 +78,7 @@ class ModuleEnterController extends Controller
                 $a->execute([$user->id, $slug]);
                 $hasAssignment = (int) $a->fetchColumn() > 0;
 
-                abort_unless($hasAssignment || $user->hasRole($slug . '.*'),
+                abort_unless($hasAssignment || $user->hasModuleRole($slug),
                     403, 'Peran ini tidak tersedia untuk akun Anda.');
             }
 
