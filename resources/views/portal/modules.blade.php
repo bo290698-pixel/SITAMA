@@ -410,9 +410,11 @@
             check.className = 'spinner-border spinner-border-sm ms-auto text-white';
         }
         setTimeout(() => {
+            if (window.sitamaShowLoading) window.sitamaShowLoading();
             window.location.href = `/portal/enter/${slug}?role=${encodeURIComponent(roleKey)}`;
         }, 220);
     }
 </script>
+@include('partials.loading-screen')
 </body>
 </html>

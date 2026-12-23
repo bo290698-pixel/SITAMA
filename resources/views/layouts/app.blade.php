@@ -130,5 +130,6 @@
     setInterval(tickClock, 15000);
 </script>
 @stack('scripts')
+@include('partials.loading-screen')
 </body>
 </html>

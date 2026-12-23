@@ -298,5 +298,6 @@
         }
     })();
 </script>
+@include('partials.loading-screen')
 </body>
 </html>

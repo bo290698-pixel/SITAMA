@@ -1,7 +1,23 @@
 
+<?php
+    $displayRoleLabel = match ($user_role ?? 'user') {
+        'admin' => 'Admin',
+        'user' => 'Pegawai',
+        'viewer' => 'Pimpinan',
+        'superadmin' => 'Superadmin',
+        default => ucfirst((string) ($user_role ?? 'User')),
+    };
+    $displayName = htmlspecialchars((string) ($user_name ?? ($_SESSION['user_name'] ?? 'Pengguna')), ENT_QUOTES, 'UTF-8');
+    $displaySubtitle = match ($user_role ?? 'user') {
+        'admin', 'superadmin' => 'Berikut dashboard Anda untuk memantau dan mengelola operasional SDM STIT Madani.',
+        'viewer' => 'Berikut dashboard Anda untuk memantau ringkasan kehadiran dan statistik pegawai.',
+        default => 'Berikut dashboard Anda untuk presensi, pengajuan izin/cuti, dan layanan kepegawaian.',
+    };
+?>
 <!-- SECTION 1: DASHBOARD ANALYTIC -->
 <div id="section-dashboard" class="view-section">
-    <h2 class="page-title">Dashboard Overview</h2>
+    <h2 class="page-title" style="margin-bottom: 4px;">Assalamualaikum, <?= $displayName; ?> <span style="font-weight: 500; font-size: 0.95rem; color: var(--text-muted);"> (<?= htmlspecialchars($displayRoleLabel, ENT_QUOTES, 'UTF-8'); ?>)</span></h2>
+    <p style="margin: 0 0 20px; font-size: 0.84rem; color: var(--text-muted); line-height: 1.55;"><?= htmlspecialchars($displaySubtitle, ENT_QUOTES, 'UTF-8'); ?></p>
     
     <?php if (in_array($user_role, ['admin', 'superadmin', 'viewer'])): ?>
     <!-- Top Stats -->

@@ -9,10 +9,9 @@
         <div style="position: relative; display: flex; justify-content: center; align-items: center;">
             <div class="spinner"></div>
             <img src="<?= legacy_sdm_url('img/logo.png'); ?>" 
-                 style="position: absolute; width: 25px; height: 25px; object-fit: contain;" 
+                 style="position: absolute; width: 64px; height: 64px; object-fit: contain;" 
                  alt="Logo">
         </div>
-        <div class="loading-text">Memproses...</div>
     </div>
 
     <!-- Modal Statistik Detail (Drilldown) -->

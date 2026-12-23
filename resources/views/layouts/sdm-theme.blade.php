@@ -82,5 +82,6 @@
     </div>
 </div>
 @stack('scripts')
+@include('partials.loading-screen')
 </body>
 </html>
