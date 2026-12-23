@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -166,9 +166,9 @@
                                     <p style="font-size: 0.74rem; margin: 5px 0 0; color: #795548;">Diharapkan seluruh dosen segera melengkapi data penelitian di sistem SDM.</p>
                                     <small style="font-size: 0.65rem; color: #a1887f; display: block; margin-top: 5px;">Diposting: 2 jam yang lalu</small>
                                 </div>
-                                <div style="padding: 12px; border-radius: 8px; background: #e3f2fd; border-left: 4px solid #1e88e5;">
-                                    <div style="font-weight: 600; font-size: 0.82rem; color: #1565c0;">Update Fitur Presensi Mobile</div>
-                                    <p style="font-size: 0.74rem; margin: 5px 0 0; color: #1976d2;">Kini Anda dapat melakukan presensi melalui smartphone saat berada di area kampus.</p>
+                                <div style="padding: 12px; border-radius: 8px; background: #e4f1ef; border-left: 4px solid #1d7068;">
+                                    <div style="font-weight: 600; font-size: 0.82rem; color: #0d3b38;">Update Fitur Presensi Mobile</div>
+                                    <p style="font-size: 0.74rem; margin: 5px 0 0; color: #14544f;">Kini Anda dapat melakukan presensi melalui smartphone saat berada di area kampus.</p>
                                     <small style="font-size: 0.65rem; color: #64b5f6; display: block; margin-top: 5px;">Diposting: Kemarin</small>
                                 </div>
                             <?php endif; ?>

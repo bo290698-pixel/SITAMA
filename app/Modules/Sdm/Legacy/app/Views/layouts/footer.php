@@ -1,4 +1,9 @@
             </main>
+            <footer class="sdm-footer">
+                <span>&copy; 2026 <strong>IT Support STITMA</strong></span>
+                <span class="sdm-footer-dot">&middot;</span>
+                <span>Developed by <strong>Nopal</strong></span>
+            </footer>
         </div>
     </div>
     <!-- Container untuk Toast Notification -->

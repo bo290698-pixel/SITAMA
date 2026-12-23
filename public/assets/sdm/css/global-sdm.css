@@ -72,8 +72,9 @@ body {
 .sidebar-header img {
     width: 44px;
     height: 44px;
-    object-fit: cover;
+    object-fit: contain;
     background: #ffffff;
+    padding: 6px;
     border: 2px solid rgba(255, 255, 255, 0.25);
     border-radius: 12px;
     box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
@@ -1976,4 +1977,370 @@ body,
 
 .stat-card:hover {
     box-shadow: 0 10px 24px rgba(15, 50, 48, 0.085) !important;
+}
+
+
+/* =====================================================================
+   Full Menu Component Overhaul — Selaras Tema Sidebar (#0d3b38 - #14544f)
+   ===================================================================== */
+
+/* Tabs & Segmented Controls (Data Master, Presensi, Izin, Cuti, dll.) */
+.tab-container,
+.tabs-header,
+.nav-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border-bottom: 1.5px solid #e2ebe9 !important;
+    padding-bottom: 10px;
+    margin-bottom: 18px;
+}
+
+.tab-btn,
+.nav-tabs .nav-link {
+    border-radius: 10px !important;
+    border: 1px solid transparent !important;
+    padding: 8px 15px !important;
+    font-size: 0.82rem !important;
+    font-weight: 500 !important;
+    color: #5b7371 !important;
+    background: transparent !important;
+    transition: all .18s ease !important;
+}
+
+.tab-btn:hover,
+.nav-tabs .nav-link:hover {
+    background: #e4f1ef !important;
+    color: var(--primary-dark) !important;
+}
+
+.tab-btn.active,
+.nav-tabs .nav-link.active {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%) !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    box-shadow: 0 6px 14px rgba(13, 59, 56, 0.2) !important;
+}
+
+/* Filter Bar & Search Box */
+.filter-bar,
+.toolbar,
+.search-box-wrapper {
+    background: #ffffff;
+    border: 1px solid #e4eeec;
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: 0 3px 12px rgba(15, 50, 48, 0.035);
+}
+
+/* Seluruh Tombol Primer & Sekunder di dalam Menu */
+.btn-add,
+.btn-save,
+.btn-submit,
+.btn-export,
+.btn-filter,
+.btn-simpan,
+button[class*="btn-primary"],
+a[class*="btn-primary"] {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    box-shadow: 0 6px 14px rgba(13, 59, 56, 0.18) !important;
+    transition: transform .15s ease, box-shadow .15s ease !important;
+}
+
+.btn-add:hover,
+.btn-save:hover,
+.btn-submit:hover,
+.btn-export:hover,
+.btn-filter:hover,
+.btn-simpan:hover,
+button[class*="btn-primary"]:hover,
+a[class*="btn-primary"]:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 20px rgba(13, 59, 56, 0.24) !important;
+}
+
+.btn-cancel,
+.btn-secondary,
+.btn-reset {
+    background: #f3f7f6 !important;
+    color: var(--primary-dark) !important;
+    border: 1px solid #d9e4e2 !important;
+    border-radius: 10px !important;
+    font-weight: 500 !important;
+}
+
+.btn-cancel:hover,
+.btn-secondary:hover,
+.btn-reset:hover {
+    background: #e4f1ef !important;
+}
+
+/* Modal Header Selaras Sidebar */
+.modal-header {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%) !important;
+    color: #ffffff !important;
+    border-bottom: none !important;
+}
+
+.modal-header h3,
+.modal-header h4,
+.modal-header .modal-title {
+    color: #ffffff !important;
+}
+
+/* Pagination Pills */
+.pagination,
+.pagination-container {
+    gap: 4px;
+}
+
+.pagination a,
+.pagination span,
+.pagination-container button {
+    border-radius: 9px !important;
+    border: 1px solid #dbe6e4 !important;
+    color: var(--primary-dark);
+}
+
+.pagination .active,
+.pagination-container button.active {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%) !important;
+    color: #ffffff !important;
+    border-color: var(--primary-dark) !important;
+}
+
+/* Toggle Switch & Checkbox Accent */
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: var(--primary);
+}
+
+
+/* =====================================================================
+   Hero Banner, KPI Cards, Progress Bars & Global Menu Controls
+   ===================================================================== */
+.sdm-hero-banner {
+    position: relative;
+    background: linear-gradient(135deg, #0d3b38 0%, #14544f 55%, #1d7068 100%);
+    color: #ffffff;
+    border-radius: 20px;
+    padding: 24px 28px;
+    min-height: 132px;
+    margin-bottom: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    overflow: hidden;
+    box-shadow: 0 16px 36px rgba(13, 59, 56, 0.18);
+}
+
+.sdm-hero-banner::before {
+    content: '';
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    top: -120px;
+    right: -60px;
+    pointer-events: none;
+}
+
+.sdm-hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.sdm-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: #d9efec;
+    margin-bottom: 10px;
+}
+
+.sdm-hero-title {
+    margin: 0 0 4px;
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: -0.3px;
+}
+
+.sdm-hero-subtitle {
+    margin: 0;
+    font-size: 0.84rem;
+    color: #cce5e2;
+    line-height: 1.5;
+}
+
+.sdm-hero-actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.sdm-hero-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 15px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .18s ease;
+}
+
+.sdm-hero-btn:hover {
+    background: rgba(255, 255, 255, 0.22);
+    transform: translateY(-1px);
+}
+
+.sdm-hero-btn-solid {
+    background: #ffffff;
+    color: #0d3b38;
+    border-color: #ffffff;
+    font-weight: 600;
+}
+
+.sdm-hero-btn-solid:hover {
+    background: #e4f1ef;
+    color: #0d3b38;
+}
+
+/* KPI Cards */
+.sdm-kpi-card {
+    position: relative;
+    padding: 20px 22px !important;
+}
+
+.sdm-kpi-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+
+.sdm-kpi-card h3 {
+    margin: 0 0 6px !important;
+    font-size: 1.85rem !important;
+    line-height: 1.1;
+}
+
+.sdm-kpi-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--primary);
+}
+
+.sdm-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eef3f2;
+}
+
+.sdm-chip-muted {
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #f0f6f5;
+    color: var(--text-muted);
+}
+
+.sdm-mini-bar {
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background: #e6f0ee;
+    overflow: hidden;
+    margin: 6px 0 8px;
+}
+
+.sdm-mini-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--primary-dark), var(--primary-accent));
+}
+
+/* Override inline border-radius:6px pada input/tombol di seluruh sub-menu */
+.view-section .page-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid #e2ebe9;
+    margin-bottom: 18px;
+}
+
+.view-section input[type="text"],
+.view-section input[type="search"],
+.view-section input[type="date"],
+.view-section select {
+    border-radius: 10px !important;
+    border: 1.5px solid #dbe6e4 !important;
+}
+
+
+/* Tanggal Masehi · Hijriah & Jam stabil (tidak lompat/wrap) */
+.header-date {
+    white-space: nowrap;
+}
+
+.header-clock {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* Footer Kecil Modern (bawah tengah, tidak fixed, samar) */
+.sdm-footer {
+    margin-top: auto;
+    padding: 14px 24px 18px;
+    border: none;
+    background: transparent;
+    color: rgba(20, 56, 54, 0.42);
+    font-size: 0.7rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    letter-spacing: 0.1px;
+}
+
+.sdm-footer strong {
+    color: rgba(13, 59, 56, 0.48);
+    font-weight: 600;
+}
+
+.sdm-footer-dot {
+    opacity: 0.45;
 }

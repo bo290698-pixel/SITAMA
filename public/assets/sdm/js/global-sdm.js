@@ -367,11 +367,27 @@ function updateClock() {
     }
 }
 
-const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+const dateOptions = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
 function initDate() {
     const dateEl = document.getElementById('current-date');
     if (dateEl) {
-        dateEl.innerText = new Date().toLocaleDateString('id-ID', dateOptions);
+        const now = new Date();
+        const masehi = now.toLocaleDateString('id-ID', dateOptions);
+        let hijri = '';
+        try {
+            const parts = new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            }).formatToParts(now);
+            const d = parts.find(p => p.type === 'day')?.value || '';
+            const m = parts.find(p => p.type === 'month')?.value || '';
+            const y = parts.find(p => p.type === 'year')?.value || '';
+            if (d && m && y) hijri = `${d} ${m} ${y} H`;
+        } catch (e) {
+            hijri = '';
+        }
+        dateEl.innerText = hijri ? `${masehi}  ·  ${hijri}` : masehi;
     }
 }
 
@@ -1666,7 +1682,7 @@ function initOrUpdateCalibrationMap(lat, lng, radius) {
 
         // Lingkaran visualisasi batas radius toleransi
         calibrationCircle = L.circle([defaultLat, defaultLng], {
-            color: '#00796b',
+            color: '#0d3b38',
             fillColor: '#80cbc4',
             fillOpacity: 0.35,
             radius: defaultRad
@@ -2114,7 +2130,7 @@ function openFamilyActionModal(type, data = null) {
         famPegawaiId.value = idPegawaiField.value;
     }
 
-    // Tampilkan modal — gunakan style.display langsung sebagai fallback
+    // Tampilkan modal â€” gunakan style.display langsung sebagai fallback
     modal.classList.add('active');
     modal.style.display = 'flex';
 }
@@ -2344,23 +2360,64 @@ document.addEventListener('DOMContentLoaded', () => {
                         datasets: [{
                             label: 'Hadir',
                             data: trend.hadir,
-                            borderColor: '#009688',
-                            backgroundColor: 'rgba(0, 150, 136, 0.1)',
+                            borderColor: '#14544f',
+                            backgroundColor: 'rgba(20, 84, 79, 0.12)',
+                            borderWidth: 2.5,
+                            pointRadius: 3.5,
+                            pointHoverRadius: 5,
+                            pointBackgroundColor: '#14544f',
                             fill: true,
                             tension: 0.4
                         }, {
                             label: 'Izin',
                             data: trend.izin,
-                            borderColor: '#ffa726',
-                            borderDash: [5, 5],
+                            borderColor: '#8ca5a2',
+                            backgroundColor: 'transparent',
+                            borderWidth: 2,
+                            borderDash: [4, 4],
+                            pointRadius: 3,
+                            pointHoverRadius: 4.5,
+                            pointBackgroundColor: '#8ca5a2',
                             fill: false,
                             tension: 0.4
                         }]
                     },
                     options: {
                         responsive: true,
-                        plugins: { legend: { position: 'top' } },
-                        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                align: 'end',
+                                labels: {
+                                    usePointStyle: true,
+                                    pointStyle: 'circle',
+                                    boxWidth: 8,
+                                    boxHeight: 8,
+                                    padding: 16,
+                                    color: '#5b7371',
+                                    font: { family: 'Poppins', size: 12, weight: '500' }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                border: { display: false },
+                                ticks: { color: '#6c8280', font: { family: 'Poppins', size: 11 } }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                suggestedMax: 5,
+                                border: { display: false },
+                                grid: { color: '#edf3f2' },
+                                ticks: {
+                                    stepSize: 1,
+                                    color: '#6c8280',
+                                    font: { family: 'Poppins', size: 11 }
+                                }
+                            }
+                        }
                     }
                 });
             })
@@ -2418,42 +2475,251 @@ function switchAccountSubTab(targetId, btn) {
 /**
  * Filter Pegawai List
  */
-function filterPegawaiTable() {
-    const input = document.getElementById("searchPegawaiInput");
-    if (!input) return;
-    const filter = input.value.toLowerCase();
-    const tbody = document.getElementById("employee-list");
-    if (!tbody) return;
-    const tr = tbody.getElementsByTagName("tr");
-    let visibleCount = 0;
+let pegawaiCurrentPage = 1;
+let pegawaiPageSize = 10;
+let pegawaiSortCol = null;
+let pegawaiSortDir = 'asc';
 
-    // Remove existing not-found row
-    const notFoundRow = document.getElementById("row-not-found");
-    if (notFoundRow) {
-        notFoundRow.remove();
+function getPegawaiRows() {
+    const tbody = document.getElementById('employee-list');
+    if (!tbody) return [];
+    return Array.from(tbody.querySelectorAll('tr')).filter(tr => tr.children.length >= 6 && tr.id !== 'row-not-found');
+}
+
+function renderPegawaiTable() {
+    const input = document.getElementById('searchPegawaiInput');
+    const katSelect = document.getElementById('filterKategoriPegawai');
+    const tbody = document.getElementById('employee-list');
+    if (!tbody) return;
+
+    const filter = input ? input.value.toLowerCase().trim() : '';
+    const kategoriFilter = katSelect ? katSelect.value.toLowerCase().trim() : '';
+
+    const existingNotFound = document.getElementById('row-not-found');
+    if (existingNotFound) existingNotFound.remove();
+
+    const rows = getPegawaiRows();
+    const matched = rows.filter(tr => {
+        const txtNip = (tr.cells[1]?.textContent || '').toLowerCase();
+        const txtNama = (tr.cells[2]?.textContent || '').toLowerCase();
+        const txtKat = (tr.cells[3]?.textContent || '').toLowerCase();
+        const matchSearch = filter === '' || txtNip.includes(filter) || txtNama.includes(filter);
+        const matchKat = kategoriFilter === '' || txtKat.includes(kategoriFilter);
+        return matchSearch && matchKat;
+    });
+
+    const total = matched.length;
+    const size = pegawaiPageSize === 'all' ? Math.max(total, 1) : parseInt(pegawaiPageSize, 10) || 10;
+    const totalPages = Math.max(1, Math.ceil(total / size));
+    if (pegawaiCurrentPage > totalPages) pegawaiCurrentPage = totalPages;
+    if (pegawaiCurrentPage < 1) pegawaiCurrentPage = 1;
+
+    const start = (pegawaiCurrentPage - 1) * size;
+    const end = start + size;
+
+    rows.forEach(tr => { tr.style.display = 'none'; });
+    matched.slice(start, end).forEach(tr => { tr.style.display = ''; });
+
+    if (total === 0 && (filter !== '' || kategoriFilter !== '')) {
+        const newRow = document.createElement('tr');
+        newRow.id = 'row-not-found';
+        newRow.innerHTML = `<td colspan="7" class="text-center" style="padding: 20px; color: #a32929; font-weight: 500;">
+            Data tidak ditemukan di dalam sistem.
+        </td>`;
+        tbody.appendChild(newRow);
     }
 
-    for (let i = 0; i < tr.length; i++) {
-        // Skip purely informative rows like "Belum ada data pegawai"
-        if (tr[i].children.length < 3) continue;
+    const info = document.getElementById('pegawaiPageInfo');
+    if (info) {
+        info.textContent = total === 0
+            ? 'Menampilkan 0 dari 0 data'
+            : `Menampilkan ${start + 1}–${Math.min(end, total)} dari ${total} data`;
+    }
 
-        const tdNip = tr[i].getElementsByTagName("td")[0];
-        const tdNama = tr[i].getElementsByTagName("td")[1];
+    const btnWrap = document.getElementById('pegawaiPageButtons');
+    if (btnWrap) {
+        let html = '';
+        html += `<button type="button" ${pegawaiCurrentPage === 1 ? 'disabled' : ''} onclick="goPegawaiPage(${pegawaiCurrentPage - 1})" style="padding:4px 10px;background:#fff;cursor:pointer;">&laquo;</button>`;
+        for (let p = 1; p <= totalPages; p++) {
+            const active = p === pegawaiCurrentPage ? 'active' : '';
+            html += `<button type="button" class="${active}" onclick="goPegawaiPage(${p})" style="padding:4px 10px;background:#fff;cursor:pointer;">${p}</button>`;
+        }
+        html += `<button type="button" ${pegawaiCurrentPage === totalPages ? 'disabled' : ''} onclick="goPegawaiPage(${pegawaiCurrentPage + 1})" style="padding:4px 10px;background:#fff;cursor:pointer;">&raquo;</button>`;
+        btnWrap.innerHTML = html;
+    }
 
-        if (tdNip && tdNama) {
-            const txtNip = tdNip.textContent || tdNip.innerText;
-            const txtNama = tdNama.textContent || tdNama.innerText;
+    updateBulkDeleteState();
+}
 
-            if (txtNip.toLowerCase().indexOf(filter) > -1 || txtNama.toLowerCase().indexOf(filter) > -1) {
-                tr[i].style.display = "";
-                visibleCount++;
-            } else {
-                tr[i].style.display = "none";
-            }
+function filterPegawaiTable() {
+    pegawaiCurrentPage = 1;
+    renderPegawaiTable();
+}
+
+function changePegawaiPageSize() {
+    const sel = document.getElementById('pegawaiPageSize');
+    pegawaiPageSize = sel ? sel.value : '10';
+    pegawaiCurrentPage = 1;
+    renderPegawaiTable();
+}
+
+function goPegawaiPage(page) {
+    pegawaiCurrentPage = page;
+    renderPegawaiTable();
+}
+
+function sortPegawaiTable(colIdx) {
+    const tbody = document.getElementById('employee-list');
+    if (!tbody) return;
+    if (pegawaiSortCol === colIdx) {
+        pegawaiSortDir = pegawaiSortDir === 'asc' ? 'desc' : 'asc';
+    } else {
+        pegawaiSortCol = colIdx;
+        pegawaiSortDir = 'asc';
+    }
+
+    const rows = getPegawaiRows();
+    rows.sort((a, b) => {
+        const av = (a.cells[colIdx]?.textContent || '').trim().toLowerCase();
+        const bv = (b.cells[colIdx]?.textContent || '').trim().toLowerCase();
+        return pegawaiSortDir === 'asc'
+            ? av.localeCompare(bv, 'id')
+            : bv.localeCompare(av, 'id');
+    });
+    rows.forEach(tr => tbody.appendChild(tr));
+
+    document.querySelectorAll('#pegawaiTable .sort-icon').forEach(icon => {
+        const c = parseInt(icon.dataset.col, 10);
+        if (c === colIdx) {
+            icon.className = pegawaiSortDir === 'asc'
+                ? 'fas fa-sort-up sort-icon'
+                : 'fas fa-sort-down sort-icon';
+            icon.style.opacity = '1';
+        } else {
+            icon.className = 'fas fa-sort sort-icon';
+            icon.style.opacity = '0.45';
+        }
+    });
+
+    pegawaiCurrentPage = 1;
+    renderPegawaiTable();
+}
+
+function toggleSelectAllPegawai(master) {
+    getPegawaiRows().forEach(tr => {
+        if (tr.style.display !== 'none') {
+            const cb = tr.querySelector('.pegawai-row-check');
+            if (cb) cb.checked = master.checked;
+        }
+    });
+    updateBulkDeleteState();
+}
+
+let pegawaiBulkMode = false;
+
+function enterBulkDeleteMode() {
+    pegawaiBulkMode = true;
+    document.querySelectorAll('.pegawai-check-col').forEach(el => { el.style.display = ''; });
+    const cancelBtn = document.getElementById('btnCancelBulkDelete');
+    if (cancelBtn) cancelBtn.style.display = 'inline-flex';
+    updateBulkDeleteState();
+}
+
+function exitBulkDeleteMode() {
+    pegawaiBulkMode = false;
+    document.querySelectorAll('.pegawai-check-col').forEach(el => { el.style.display = 'none'; });
+    document.querySelectorAll('.pegawai-row-check').forEach(cb => { cb.checked = false; });
+    const master = document.getElementById('checkAllPegawai');
+    if (master) master.checked = false;
+    const cancelBtn = document.getElementById('btnCancelBulkDelete');
+    if (cancelBtn) cancelBtn.style.display = 'none';
+    const label = document.getElementById('bulkDeleteLabel');
+    if (label) label.textContent = 'Hapus';
+    const btn = document.getElementById('btnBulkDeletePegawai');
+    if (btn) { btn.style.opacity = '1'; btn.style.cursor = 'pointer'; }
+}
+
+function handleBulkDeleteClick() {
+    if (!pegawaiBulkMode) {
+        enterBulkDeleteMode();
+        return;
+    }
+    const selected = Array.from(document.querySelectorAll('.pegawai-row-check:checked'));
+    if (selected.length === 0) {
+        if (typeof showToast === 'function') showToast('Pilih minimal satu pegawai terlebih dahulu.', 'warning');
+        return;
+    }
+    confirmBulkDeletePegawai();
+}
+
+function updateBulkDeleteState() {
+    const checks = Array.from(document.querySelectorAll('.pegawai-row-check:checked'));
+    const btn = document.getElementById('btnBulkDeletePegawai');
+    const label = document.getElementById('bulkDeleteLabel');
+    if (btn && label) {
+        const count = checks.length;
+        if (pegawaiBulkMode) {
+            btn.style.opacity = count === 0 ? '0.65' : '1';
+            btn.style.cursor = 'pointer';
+            label.textContent = count > 0 ? `Hapus (${count})` : 'Hapus Terpilih';
+        } else {
+            btn.style.opacity = '1';
+            btn.style.cursor = 'pointer';
+            label.textContent = 'Hapus';
         }
     }
+    const master = document.getElementById('checkAllPegawai');
+    if (master) {
+        const visibleChecks = getPegawaiRows()
+            .filter(tr => tr.style.display !== 'none')
+            .map(tr => tr.querySelector('.pegawai-row-check'))
+            .filter(Boolean);
+        master.checked = visibleChecks.length > 0 && visibleChecks.every(cb => cb.checked);
+    }
+}
 
-    if (visibleCount === 0 && filter.trim() !== "") {
+function confirmBulkDeletePegawai() {
+    const selected = Array.from(document.querySelectorAll('.pegawai-row-check:checked')).map(cb => cb.value);
+    if (selected.length === 0) return;
+
+    const modal = document.getElementById('deletePegawaiChoiceModal');
+    if (!modal) return;
+
+    document.getElementById('deleteChoiceMessage').innerHTML =
+        `Anda memilih <strong>${selected.length} pegawai</strong>. Pilih metode penghapusan:`;
+
+    const runBulk = async (endpoint, successMsg) => {
+        closeDeleteChoice();
+        for (const nip of selected) {
+            await new Promise(resolve => {
+                apiStandardCall(endpoint + nip, {
+                    method: 'POST',
+                    onSuccess: () => resolve(),
+                    onError: () => resolve()
+                });
+            });
+        }
+        if (typeof showToast === 'function') showToast(successMsg, 'success');
+        setTimeout(() => window.location.reload(), 900);
+    };
+
+    document.getElementById('btnSoftDelete').onclick = () =>
+        runBulk('dashboard/archive_pegawai/', `${selected.length} data pegawai berhasil diarsipkan.`);
+    document.getElementById('btnHardDelete').onclick = () =>
+        runBulk('dashboard/delete_pegawai/', `${selected.length} data pegawai berhasil dihapus permanen.`);
+
+    modal.style.display = 'flex';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    if (document.getElementById('employee-list')) {
+        renderPegawaiTable();
+    }
+});
+
+// Placeholder filterPegawaiTable Lama Diganti Di Atas
+function _unusedFilterPegawaiMarker() {
+    if (false) {
         const newRow = document.createElement("tr");
         newRow.id = "row-not-found";
         newRow.innerHTML = `<td colspan="6" class="text-center" style="padding: 20px; color: #ef5350; font-weight: 500;">
@@ -2873,7 +3139,7 @@ function renderAdminCutiTable(data) {
                     <div style="font-size: 0.7rem; color: #7b1fa2; font-weight: 600;"><i class="fas fa-calendar-day"></i> ${diffDays}</div>
                 </td>
                 <td class="text-center">
-                    <span style="font-size: 0.85rem; font-weight: 700; color: #00796b;">${currentSaldo}</span> <span style="font-size: 0.72rem; color: #888;">/ 12 Hari</span>
+                    <span style="font-size: 0.85rem; font-weight: 700; color: #0d3b38;">${currentSaldo}</span> <span style="font-size: 0.72rem; color: #888;">/ 12 Hari</span>
                     ${saldoNote}
                 </td>
                 <td class="text-center"><span class="badge ${statusBadge}">${item.status}</span></td>

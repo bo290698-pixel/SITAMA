@@ -1,4 +1,4 @@
-
+﻿
 <!-- Modal Setting Akun Global -->
 <div id="globalAccountModal" class="modal-overlay" style="z-index: 2000; display: none;">
     <div class="modal-content" style="max-width: 450px; border-radius: 16px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);">
@@ -181,8 +181,8 @@ function validateGlobalPassword(pass) {
     for (const [id, met] of Object.entries(rules)) {
         const el = document.getElementById('g-rule-' + id);
         if (met) {
-            el.style.color = '#2e7d32'; // text-success
-            el.querySelector('i').style.color = '#2e7d32';
+            el.style.color = '#14544f'; // text-success
+            el.querySelector('i').style.color = '#14544f';
         } else {
             el.style.color = '#94a3b8'; // muted
             el.querySelector('i').style.color = '#94a3b8';

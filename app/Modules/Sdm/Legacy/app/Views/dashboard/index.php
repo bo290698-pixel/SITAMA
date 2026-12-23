@@ -16,36 +16,50 @@
 ?>
 <!-- SECTION 1: DASHBOARD ANALYTIC -->
 <div id="section-dashboard" class="view-section">
-    <h2 class="page-title" style="margin-bottom: 4px;">Assalamualaikum, <?= $displayName; ?> <span style="font-weight: 500; font-size: 0.95rem; color: var(--text-muted);"> (<?= htmlspecialchars($displayRoleLabel, ENT_QUOTES, 'UTF-8'); ?>)</span></h2>
-    <p style="margin: 0 0 20px; font-size: 0.84rem; color: var(--text-muted); line-height: 1.55;"><?= htmlspecialchars($displaySubtitle, ENT_QUOTES, 'UTF-8'); ?></p>
+    <!-- Hero Welcome Banner (Selaras Header Portal & Sidebar) -->
+    <div class="sdm-hero-banner">
+        <div class="sdm-hero-content">
+            <h2 class="sdm-hero-title">Assalamualaikum, <?= $displayName; ?></h2>
+            <p class="sdm-hero-subtitle"><?= htmlspecialchars($displaySubtitle, ENT_QUOTES, 'UTF-8'); ?></p>
+        </div>
+        <div class="sdm-hero-actions">
+            <div class="sdm-hero-badge" style="margin-bottom: 0; font-size: 0.92rem; padding: 8px 16px; font-weight: 600; gap: 8px;">
+                <i class="fas fa-user"></i>
+                <span><?= htmlspecialchars($displayRoleLabel, ENT_QUOTES, 'UTF-8'); ?></span>
+            </div>
+        </div>
+    </div>
     
     <?php if (in_array($user_role, ['admin', 'superadmin', 'viewer'])): ?>
     <!-- Top Stats -->
     <div class="stat-grid">
-        <div class="stat-card" onclick="switchPage('presensi')" style="cursor: pointer;">
+        <div class="stat-card sdm-kpi-card" onclick="switchPage('presensi')" style="cursor: pointer;">
             <div class="stat-info">
+                <span class="sdm-kpi-label">Kehadiran Hari Ini</span>
                 <h3 id="count-hadir"><?= $stats['hadir']; ?></h3>
-                <p>Kehadiran Hari Ini</p>
+                <span class="sdm-kpi-link">Lihat rekap presensi <i class="fas fa-arrow-right"></i></span>
             </div>
-            <div class="stat-icon" style="background: linear-gradient(135deg, #66bb6a, #43a047);">
+            <div class="stat-icon">
                 <i class="fas fa-user-check"></i>
             </div>
         </div>
-        <div class="stat-card" onclick="switchPage('izin')" style="cursor: pointer;">
+        <div class="stat-card sdm-kpi-card" onclick="switchPage('izin')" style="cursor: pointer;">
             <div class="stat-info">
+                <span class="sdm-kpi-label">Antrean Izin / Cuti</span>
                 <h3 id="count-izin"><?= $stats['izin']; ?></h3>
-                <p>Antrean Izin / Cuti</p>
+                <span class="sdm-kpi-link">Tinjau pengajuan <i class="fas fa-arrow-right"></i></span>
             </div>
-            <div class="stat-icon" style="background: linear-gradient(135deg, #ffa726, #fb8c00);">
+            <div class="stat-icon">
                 <i class="fas fa-envelope-open-text"></i>
             </div>
         </div>
-        <div class="stat-card" <?= $user_role !== 'viewer' ? 'onclick="switchPage(\'master\')" style="cursor: pointer;"' : '' ?>>
+        <div class="stat-card sdm-kpi-card" <?= $user_role !== 'viewer' ? 'onclick="switchPage(\'master\')" style="cursor: pointer;"' : '' ?>>
             <div class="stat-info">
+                <span class="sdm-kpi-label">Total Pegawai Aktif</span>
                 <h3 id="count-pegawai"><?= $stats['pegawai_aktif_sdm']; ?></h3>
-                <p>Total Pegawai Aktif</p>
+                <span class="sdm-kpi-link">Kelola data SDM <i class="fas fa-arrow-right"></i></span>
             </div>
-            <div class="stat-icon" style="background: linear-gradient(135deg, #29b6f6, #0288d1);">
+            <div class="stat-icon">
                 <i class="fas fa-users"></i>
             </div>
         </div>
@@ -54,40 +68,56 @@
     <div class="dashboard-flex-row">
         <!-- Grafik Kehadiran -->
         <div class="card flex-2">
-            <h4 class="card-title-sm">Tren Kehadiran (7 Hari Terakhir)</h4>
-            <canvas id="attendanceChart" height="120"></canvas>
+            <div class="sdm-card-head">
+                <h4 class="card-title-sm" style="margin:0;">Tren Kehadiran (7 Hari Terakhir)</h4>
+                <span class="sdm-chip-muted">Mingguan</span>
+            </div>
+            <div style="position: relative; height: 260px; width: 100%;">
+                <canvas id="attendanceChart"></canvas>
+            </div>
         </div>
 
         <!-- Tabel Statistik Gender -->
         <div class="card flex-1">
-            <h4 class="card-title-sm">Statistik Gender</h4>
+            <div class="sdm-card-head">
+                <h4 class="card-title-sm" style="margin:0;">Statistik Gender</h4>
+                <span class="sdm-chip-muted">Komposisi</span>
+            </div>
             
             <h5 class="sub-header-flex">
                 <span>Dosen</span>
-                <span class="badge" style="background: #e1f5fe; color: #0288d1; font-size: 0.65rem;">Total: <?= $stats['dosen_total']; ?></span>
+                <span class="badge" style="font-size: 0.65rem;">Total: <?= $stats['dosen_total']; ?></span>
             </h5>
-            <table class="custom-table" style="margin-bottom: 20px;">
+            <?php $dosenPctL = ($stats['dosen_total'] ?? 0) > 0 ? round(($stats['dosen_l'] / $stats['dosen_total']) * 100) : 0; ?>
+            <div class="sdm-mini-bar" title="Laki-laki <?= $dosenPctL; ?>%">
+                <div class="sdm-mini-bar-fill" style="width: <?= $dosenPctL; ?>%;"></div>
+            </div>
+            <table class="custom-table" style="margin-bottom: 18px;">
                 <tr onclick="openStatDetail('Detail Dosen Laki-laki', 'Dosen Tetap (L)', 'dosen_l')" style="cursor: pointer;">
-                    <td><i class="fas fa-male" style="color: #1976d2"></i> Laki-laki</td>
+                    <td><i class="fas fa-male"></i> Laki-laki</td>
                     <td class="text-right" style="font-weight: bold; color: var(--primary);"><?= $stats['dosen_l']; ?></td>
                 </tr>
                 <tr onclick="openStatDetail('Detail Dosen Perempuan', 'Dosen Tetap (P)', 'dosen_p')" style="cursor: pointer;">
-                    <td><i class="fas fa-female" style="color: #e91e63"></i> Perempuan</td>
+                    <td><i class="fas fa-female"></i> Perempuan</td>
                     <td class="text-right" style="font-weight: bold; color: var(--primary);"><?= $stats['dosen_p']; ?></td>
                 </tr>
             </table>
 
             <h5 class="sub-header-flex">
                 <span>Tendik (Staff)</span>
-                <span class="badge" style="background: #e8f5e9; color: #2e7d32; font-size: 0.65rem;">Total: <?= $stats['tendik_total']; ?></span>
+                <span class="badge" style="font-size: 0.65rem;">Total: <?= $stats['tendik_total']; ?></span>
             </h5>
+            <?php $tendikPctL = ($stats['tendik_total'] ?? 0) > 0 ? round(($stats['tendik_l'] / $stats['tendik_total']) * 100) : 0; ?>
+            <div class="sdm-mini-bar" title="Laki-laki <?= $tendikPctL; ?>%">
+                <div class="sdm-mini-bar-fill" style="width: <?= $tendikPctL; ?>%;"></div>
+            </div>
             <table class="custom-table">
                 <tr onclick="openStatDetail('Detail Staff Laki-laki', 'Tenaga Kependidikan (L)', 'tendik_l')" style="cursor: pointer;">
-                    <td><i class="fas fa-male" style="color: #1976d2"></i> Laki-laki</td>
+                    <td><i class="fas fa-male"></i> Laki-laki</td>
                     <td class="text-right" style="font-weight: bold; color: var(--primary);"><?= $stats['tendik_l']; ?></td>
                 </tr>
                 <tr onclick="openStatDetail('Detail Staff Perempuan', 'Tenaga Kependidikan (P)', 'tendik_p')" style="cursor: pointer;">
-                    <td><i class="fas fa-female" style="color: #e91e63"></i> Perempuan</td>
+                    <td><i class="fas fa-female"></i> Perempuan</td>
                     <td class="text-right" style="font-weight: bold; color: var(--primary);"><?= $stats['tendik_p']; ?></td>
                 </tr>
             </table>
@@ -95,9 +125,12 @@
 
         <!-- Tabel Statistik Pendidikan -->
         <div class="card flex-1">
-            <h4 class="card-title-sm">Pendidikan Terakhir</h4>
+            <div class="sdm-card-head">
+                <h4 class="card-title-sm" style="margin:0;">Pendidikan Terakhir</h4>
+                <span class="sdm-chip-muted">Jenjang</span>
+            </div>
             
-            <table class="custom-table" style="margin-top: 10px;">
+            <table class="custom-table" style="margin-top: 4px;">
                 <thead>
                     <tr>
                         <th style="font-size: 0.7rem;">Jenjang</th>
@@ -106,30 +139,30 @@
                 </thead>
                 <tbody>
                     <tr onclick="openStatDetail('Pegawai Lulusan S3', 'Pendidikan: Doktoral', 'edu_s3')" style="cursor: pointer;">
-                        <td style="padding: 8px 12px;"><span class="badge bg-blue" style="font-size: 0.6rem; vertical-align: middle;">S3</span> &nbsp; Doktoral</td>
+                        <td style="padding: 8px 12px;"><span class="badge" style="font-size: 0.6rem; vertical-align: middle;">S3</span> &nbsp; Doktoral</td>
                         <td class="text-right" style="font-weight: bold; color: var(--primary);"><?= $stats['edu']['S3'] ?? 0; ?></td>
                     </tr>
                     <tr onclick="openStatDetail('Pegawai Lulusan S2', 'Pendidikan: Magister', 'edu_s2')" style="cursor: pointer;">
-                        <td style="padding: 8px 12px;"><span class="badge bg-green" style="font-size: 0.6rem; vertical-align: middle;">S2</span> &nbsp; Magister</td>
+                        <td style="padding: 8px 12px;"><span class="badge" style="font-size: 0.6rem; vertical-align: middle;">S2</span> &nbsp; Magister</td>
                         <td class="text-right" style="font-weight: bold; color: var(--primary);"><?= $stats['edu']['S2'] ?? 0; ?></td>
                     </tr>
                     <tr onclick="openStatDetail('Pegawai Lulusan S1', 'Pendidikan: Sarjana', 'edu_s1')" style="cursor: pointer;">
-                        <td style="padding: 8px 12px;"><span class="badge bg-blue" style="background:#e0f2f1; color:#00695c; font-size: 0.6rem; vertical-align: middle;">S1</span> &nbsp; Sarjana</td>
+                        <td style="padding: 8px 12px;"><span class="badge" style="font-size: 0.6rem; vertical-align: middle;">S1</span> &nbsp; Sarjana</td>
                         <td class="text-right" style="font-weight: bold; color: var(--primary);"><?= $stats['edu']['S1'] ?? 0; ?></td>
                     </tr>
                     <tr onclick="openStatDetail('Pegawai Lulusan D3', 'Pendidikan: Diploma', 'edu_d3')" style="cursor: pointer;">
-                        <td style="padding: 8px 12px;"><span class="badge" style="background:#f5f5f5; color:#666; font-size: 0.6rem; vertical-align: middle;">D3</span> &nbsp; Diploma</td>
+                        <td style="padding: 8px 12px;"><span class="badge" style="font-size: 0.6rem; vertical-align: middle;">D3</span> &nbsp; Diploma</td>
                         <td class="text-right" style="font-weight: bold; color: var(--primary);"><?= $stats['edu']['D3'] ?? 0; ?></td>
                     </tr>
                     <tr onclick="openStatDetail('Pegawai Lulusan SMA', 'Pendidikan: Sederajat', 'edu_sma')" style="cursor: pointer;">
-                        <td style="padding: 8px 12px;"><span class="badge" style="background:#fff3e0; color:#e65100; font-size: 0.6rem; vertical-align: middle;">SMA</span> &nbsp; Sederajat</td>
+                        <td style="padding: 8px 12px;"><span class="badge" style="font-size: 0.6rem; vertical-align: middle;">SMA</span> &nbsp; Sederajat</td>
                         <td class="text-right" style="font-weight: bold; color: var(--primary);"><?= $stats['edu']['SMA'] ?? 0; ?></td>
                     </tr>
                 </tbody>
             </table>
             
-            <div style="margin-top: 15px; padding-top: 10px; border-top: 1px dashed #eee; font-size: 0.7rem; color: #888; text-align: center;">
-                Total Terdata: <strong><?= $stats['total_pegawai']; ?></strong> Pegawai
+            <div style="margin-top: 15px; padding-top: 10px; border-top: 1px dashed #d8e5e2; font-size: 0.72rem; color: var(--text-muted); text-align: center;">
+                Total Terdata: <strong style="color: var(--primary-dark);"><?= $stats['total_pegawai']; ?></strong> Pegawai
             </div>
         </div>
     </div>
@@ -141,41 +174,68 @@
     <h2 class="page-title">Daftar Sumber Daya Manusia</h2>
     
     <div class="card">
-        <div class="flex-between-responsive" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <div style="display: flex; gap: 10px;">
-                <input type="text" id="searchPegawaiInput" class="search-input-responsive" onkeyup="filterPegawaiTable()" placeholder="Cari NIP atau Nama..." style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; width: 250px; font-size: 0.8rem;">
-                <button style="border: 1px solid #ddd; background: white; padding: 8px 12px; border-radius: 6px; cursor: pointer;"><i class="fas fa-filter"></i> Filter</button>
+        <div class="flex-between-responsive" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px;">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <input type="text" id="searchPegawaiInput" class="search-input-responsive" onkeyup="filterPegawaiTable()" placeholder="Cari NIP atau Nama..." style="height: 38px; padding: 0 14px; border: 1.5px solid #dbe6e4; border-radius: 10px; width: 250px; font-size: 0.82rem; background: #fbfdfd;">
+                <select id="filterKategoriPegawai" onchange="filterPegawaiTable()" aria-label="Filter Kategori" style="height: 38px; padding: 0 32px 0 12px; border: 1.5px solid #dbe6e4; border-radius: 10px; font-size: 0.82rem; background: #fbfdfd; color: #143836; cursor: pointer; font-family: inherit;">
+                    <option value="">Semua Kategori</option>
+                    <?php
+                        $kategoriOpts = [];
+                        foreach ($pegawai_list ?? [] as $pg) {
+                            $kat = trim((string) ($pg['kategori_pegawai'] ?? ''));
+                            if ($kat !== '' && !in_array($kat, $kategoriOpts, true)) {
+                                $kategoriOpts[] = $kat;
+                            }
+                        }
+                        sort($kategoriOpts);
+                        foreach ($kategoriOpts as $kat):
+                    ?>
+                        <option value="<?= htmlspecialchars(strtolower($kat), ENT_QUOTES, 'UTF-8'); ?>"><?= htmlspecialchars($kat, ENT_QUOTES, 'UTF-8'); ?></option>
+                    <?php endforeach; ?>
+                </select>
             </div>
-            <div class="action-group" style="display: flex; gap: 10px;">
-                <button class="btn-cancel" style="background: #e1f5fe; color: #0288d1; border: 1px solid #b3e5fc;" onclick="openImportModal()">
+            <div class="action-group" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <button id="btnCancelBulkDelete" type="button" onclick="exitBulkDeleteMode()" style="display: none; height: 38px; padding: 0 14px; align-items: center; gap: 6px; background: #f3f7f6; color: #5b7371; border: 1px solid #dbe6e4; border-radius: 10px; font-size: 0.82rem; cursor: pointer;">
+                    Batal
+                </button>
+                <button id="btnBulkDeletePegawai" type="button" class="btn-delete-soft" onclick="handleBulkDeleteClick()" style="height: 38px; padding: 0 16px; display: inline-flex; align-items: center; gap: 6px; background: #faf5f5; color: #a32929; border: 1px solid #efd8d8; border-radius: 10px; font-size: 0.82rem; cursor: pointer;">
+                    <i class="fas fa-trash"></i> <span id="bulkDeleteLabel">Hapus</span>
+                </button>
+                <button class="btn-cancel" style="height: 38px; padding: 0 16px; display: inline-flex; align-items: center; gap: 6px; background: #e4f1ef; color: #14544f; border: 1px solid #d2e3e0; border-radius: 10px; font-size: 0.82rem;" onclick="openImportModal()">
                     <i class="fas fa-file-import"></i> Import Excel
                 </button>
-                <button class="btn-save" onclick="openDetailModal()">
+                <button class="btn-save" style="height: 38px; padding: 0 18px; display: inline-flex; align-items: center; gap: 6px; border-radius: 10px; font-size: 0.82rem;" onclick="openDetailModal()">
                     <i class="fas fa-plus"></i> Tambah Pegawai
                 </button>
             </div>
         </div>
 
         <div class="table-container">
-            <table class="custom-table">
+            <table class="custom-table" id="pegawaiTable">
                 <thead>
                     <tr>
-                        <th>NIP</th>
-                        <th>Nama Lengkap</th>
-                        <th>Kategori</th>
-                        <th>Unit Utama</th>
-                        <th>Status</th>
-                        <th>Aksi</th>
+                        <th class="pegawai-check-col" style="display: none; width: 38px; text-align: center;">
+                            <input type="checkbox" id="checkAllPegawai" onchange="toggleSelectAllPegawai(this)" title="Pilih semua pada halaman ini" style="cursor: pointer;">
+                        </th>
+                        <th style="cursor: pointer; user-select: none;" onclick="sortPegawaiTable(1)">NIP <i class="fas fa-sort sort-icon" data-col="1" style="margin-left: 4px; opacity: 0.45;"></i></th>
+                        <th style="cursor: pointer; user-select: none;" onclick="sortPegawaiTable(2)">Nama Lengkap <i class="fas fa-sort sort-icon" data-col="2" style="margin-left: 4px; opacity: 0.45;"></i></th>
+                        <th style="cursor: pointer; user-select: none;" onclick="sortPegawaiTable(3)">Kategori <i class="fas fa-sort sort-icon" data-col="3" style="margin-left: 4px; opacity: 0.45;"></i></th>
+                        <th style="cursor: pointer; user-select: none;" onclick="sortPegawaiTable(4)">Unit Utama <i class="fas fa-sort sort-icon" data-col="4" style="margin-left: 4px; opacity: 0.45;"></i></th>
+                        <th style="cursor: pointer; user-select: none;" onclick="sortPegawaiTable(5)">Status <i class="fas fa-sort sort-icon" data-col="5" style="margin-left: 4px; opacity: 0.45;"></i></th>
+                        <th style="width: 72px; text-align: center;">Aksi</th>
                     </tr>
                 </thead>
                 <tbody id="employee-list">
                     <?php if (empty($pegawai_list)): ?>
                         <tr>
-                            <td colspan="6" class="text-center" style="padding: 20px; color: #888;">Belum ada data pegawai.</td>
+                            <td colspan="7" class="text-center" style="padding: 20px; color: #888;">Belum ada data pegawai.</td>
                         </tr>
                     <?php else: ?>
                         <?php foreach ($pegawai_list as $p): ?>
-                        <tr>
+                        <tr data-nip="<?= htmlspecialchars($p['nip'], ENT_QUOTES, 'UTF-8'); ?>" data-nama="<?= htmlspecialchars($p['nama_lengkap'], ENT_QUOTES, 'UTF-8'); ?>">
+                            <td class="pegawai-check-col" style="display: none; text-align: center;">
+                                <input type="checkbox" class="pegawai-row-check" value="<?= htmlspecialchars($p['nip'], ENT_QUOTES, 'UTF-8'); ?>" onchange="updateBulkDeleteState()" style="cursor: pointer;">
+                            </td>
                             <td style="font-weight: 600; color: var(--primary-dark);"><?= htmlspecialchars($p['nip']); ?></td>
                             <td><?= htmlspecialchars($p['nama_lengkap']); ?></td>
                             <td><?= htmlspecialchars($p['kategori_pegawai'] ?: '-'); ?></td>
@@ -204,18 +264,15 @@
                                  
                                  <div style="margin-top: 5px;">
                                      <?php if ($percent == 100): ?>
-                                         <span class="badge" style="background: #e1f5fe; color: #0288d1; font-size: 0.6rem; padding: 2px 8px; border: 1px solid #b3e5fc; line-height: 1;">Lengkap</span>
+                                         <span class="badge" style="background: #e4f1ef; color: #14544f; font-size: 0.6rem; padding: 2px 8px; border: 1px solid #b3e5fc; line-height: 1;">Lengkap</span>
                                      <?php else: ?>
                                          <span class="badge" style="background: #fff3e0; color: #e65100; font-size: 0.6rem; padding: 2px 8px; border: 1px solid #ffe0b2; line-height: 1;">Tidak Lengkap</span>
                                      <?php endif; ?>
                                  </div>
                              </td>
-                            <td>
+                            <td style="text-align: center;">
                                 <button class="action-btn btn-edit" title="Edit/Detail" onclick="openDetailModal({name: '<?= htmlspecialchars($p['nama_lengkap'], ENT_QUOTES); ?>', nip: '<?= $p['nip']; ?>'})">
                                     <i class="fas fa-user-edit"></i>
-                                </button>
-                                <button class="action-btn btn-delete" title="Hapus" onclick="confirmDeletePegawai('<?= $p['nip']; ?>', '<?= htmlspecialchars($p['nama_lengkap'], ENT_QUOTES); ?>')">
-                                    <i class="fas fa-trash"></i>
                                 </button>
                             </td>
                         </tr>
@@ -223,6 +280,19 @@
                     <?php endif; ?>
                 </tbody>
             </table>
+        </div>
+
+        <div id="pegawaiPaginationBar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 16px; padding-top: 12px; border-top: 1px solid #eef3f2; font-size: 0.8rem; color: var(--text-muted);">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <select id="pegawaiPageSize" onchange="changePegawaiPageSize()" aria-label="Jumlah Data" style="height: 32px; padding: 0 26px 0 10px; border: 1.5px solid #dbe6e4; border-radius: 8px; font-size: 0.78rem; background: #fbfdfd; color: #143836; cursor: pointer; font-family: inherit;">
+                    <option value="10" selected>10 data</option>
+                    <option value="25">25 data</option>
+                    <option value="50">50 data</option>
+                    <option value="all">Semua</option>
+                </select>
+                <span id="pegawaiPageInfo">Menampilkan 0 dari 0 data</span>
+            </div>
+            <div id="pegawaiPageButtons" class="pagination-container" style="display: flex; align-items: center; gap: 4px;"></div>
         </div>
     </div>
 </div>
@@ -430,8 +500,8 @@
                             <div class="form-group" style="margin-top: 25px;">
                                 <label style="font-size: 0.75rem; color: #64748b; font-weight: 600; text-transform: uppercase;">Status Kepegawaian</label>
                                 <select class="form-control" id="acc-status" style="font-weight: 700; text-align: center; border: none; background: transparent; pointer-events: none;" disabled>
-                                    <option value="1" style="color: #22c55e;">● AKTIF (Sistem)</option>
-                                    <option value="0" style="color: #ef4444;">● NON-AKTIF</option>
+                                    <option value="1" style="color: #22c55e;">â— AKTIF (Sistem)</option>
+                                    <option value="0" style="color: #ef4444;">â— NON-AKTIF</option>
                                 </select>
                             </div>
                             
@@ -487,7 +557,7 @@
                                             <div style="display:flex; flex-wrap:wrap; gap:6px;">
                                                 <?php foreach ($sdm_peran as $pkey => $prow): ?>
                                                 <label style="display:inline-flex; align-items:center; gap:6px; border:1.5px solid #e2e8f0; border-radius:999px; padding:5px 12px; font-size:0.72rem; cursor:pointer; transition:all .15s; background:#fff;" class="chip-peran">
-                                                    <input type="checkbox" name="akses[<?= $slug ?>][]" value="<?= $pkey ?>" style="accent-color:#009688; margin:0;">
+                                                    <input type="checkbox" name="akses[<?= $slug ?>][]" value="<?= $pkey ?>" style="accent-color:#14544f; margin:0;">
                                                     <i class="fas <?= $prow[1] ?>" style="font-size:0.7rem; color:#64748b;"></i> <?= $prow[0] ?>
                                                 </label>
                                                 <?php endforeach; ?>
@@ -500,9 +570,9 @@
                             </div>
 
                             <div class="form-group" style="margin-bottom: 20px;">
-                                <label style="color: #2e7d32; font-weight: 700;">PIN ID Mesin (Fingerspot) <span class="text-danger">*</span> <i class="fas fa-fingerprint"></i></label>
+                                <label style="color: #14544f; font-weight: 700;">PIN ID Mesin (Fingerspot) <span class="text-danger">*</span> <i class="fas fa-fingerprint"></i></label>
                                 <div style="position: relative;">
-                                    <i class="fas fa-hashtag" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #2e7d32;"></i>
+                                    <i class="fas fa-hashtag" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #14544f;"></i>
                                     <input type="text" class="form-control" name="pin_fingerspot" id="acc-pin-fingerspot" 
                                            placeholder="Contoh: 1, 102, 50" style="padding-left: 40px; border-radius: 8px; border: 1px solid #81c784; background: #f1f8e9;" 
                                            required onblur="checkUniqueness('pin_fingerspot', this.value)">
@@ -752,7 +822,7 @@
 <!-- MODAL VIEW: DETAIL RIWAYAT JABATAN -->
 <div id="jobViewModal" class="modal-overlay" style="z-index: 1200;">
     <div class="modal-content" style="max-width: 500px;">
-        <div class="modal-header" style="background: linear-gradient(135deg, #42a5f5 0%, #1e88e5 100%);">
+        <div class="modal-header" style="background: linear-gradient(135deg, #42a5f5 0%, #1d7068 100%);">
             <h4><i class="fas fa-eye" style="margin-right: 8px;"></i>Detail Riwayat Jabatan</h4>
             <button class="btn-close-modal" onclick="closeJobViewModal()">&times;</button>
         </div>
@@ -788,8 +858,8 @@
                     <div class="form-group">
                         <label>Lampiran SK</label>
                         <div style="display: flex; gap: 5px; height: 38px;">
-                            <input type="text" class="form-control" id="view-job-link" readonly style="background: #e3f2fd; font-weight: 600; color: #1e88e5; height: 38px;">
-                            <button type="button" class="btn-save" style="padding: 0 15px; background: #1e88e5; height: 38px; white-space: nowrap;" title="Buka SK" onclick="const url = document.getElementById('view-job-link').value; if(url) window.open(url, '_blank'); else showAlert('Link SK tidak tersedia!', 'warning');">
+                            <input type="text" class="form-control" id="view-job-link" readonly style="background: #e4f1ef; font-weight: 600; color: #1d7068; height: 38px;">
+                            <button type="button" class="btn-save" style="padding: 0 15px; background: #1d7068; height: 38px; white-space: nowrap;" title="Buka SK" onclick="const url = document.getElementById('view-job-link').value; if(url) window.open(url, '_blank'); else showAlert('Link SK tidak tersedia!', 'warning');">
                                 <i class="fas fa-file-contract"></i> View SK
                             </button>
                         </div>
@@ -987,7 +1057,7 @@
 <!-- MODAL VIEW DETAIL & VALIDASI IZIN -->
 <div id="izinViewModal" class="modal-overlay" style="z-index: 1200; display: none;">
     <div class="modal-content" style="max-width: 520px; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
-        <div class="modal-header" style="background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%); color: #fff; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center;">
+        <div class="modal-header" style="background: linear-gradient(135deg, #14544f 0%, #0d3b38 100%); color: #fff; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center;">
             <h4 style="margin: 0; font-size: 1.05rem; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 8px;">
                 <i class="fas fa-file-signature"></i> Detail Validasi Pengajuan Izin
             </h4>
@@ -995,7 +1065,7 @@
         </div>
         <div class="modal-body" style="padding: 20px;">
             <div style="display: flex; align-items: center; gap: 12px; padding-bottom: 15px; margin-bottom: 15px; border-bottom: 1px solid #eee;">
-                <div id="view-izin-avatar" class="avatar-circle" style="width: 44px; height: 44px; font-size: 1rem; font-weight: bold; background: #e3f2fd; color: #1976d2; display: flex; align-items: center; justify-content: center; border-radius: 50%;">??</div>
+                <div id="view-izin-avatar" class="avatar-circle" style="width: 44px; height: 44px; font-size: 1rem; font-weight: bold; background: #e4f1ef; color: #14544f; display: flex; align-items: center; justify-content: center; border-radius: 50%;">??</div>
                 <div style="flex: 1;">
                     <div id="view-izin-nama" style="font-weight: 700; font-size: 0.95rem; color: #333;">-</div>
                     <div id="view-izin-nip" style="font-size: 0.75rem; color: #777;">NIP: -</div>
@@ -1006,11 +1076,11 @@
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 15px;">
                 <div style="background: #f8f9fa; padding: 10px 12px; border-radius: 8px; border: 1px solid #e9ecef;">
                     <small style="color: #888; font-size: 0.7rem; display: block; margin-bottom: 3px;">Jenis Izin</small>
-                    <span id="view-izin-jenis" style="font-weight: 600; font-size: 0.85rem; color: #1976d2;">-</span>
+                    <span id="view-izin-jenis" style="font-weight: 600; font-size: 0.85rem; color: #14544f;">-</span>
                 </div>
                 <div style="background: #f8f9fa; padding: 10px 12px; border-radius: 8px; border: 1px solid #e9ecef;">
                     <small style="color: #888; font-size: 0.7rem; display: block; margin-bottom: 3px;">Durasi Hari</small>
-                    <span id="view-izin-durasi-hari" style="font-weight: 600; font-size: 0.85rem; color: #2e7d32;">-</span>
+                    <span id="view-izin-durasi-hari" style="font-weight: 600; font-size: 0.85rem; color: #14544f;">-</span>
                 </div>
             </div>
 
@@ -1019,21 +1089,21 @@
 
             <div style="margin-bottom: 15px;">
                 <label style="font-size: 0.75rem; font-weight: 600; color: #555; display: block; margin-bottom: 5px;">
-                    <i class="fas fa-calendar-alt" style="color: #1976d2; margin-right: 4px;"></i> Rentang Tanggal
+                    <i class="fas fa-calendar-alt" style="color: #14544f; margin-right: 4px;"></i> Rentang Tanggal
                 </label>
                 <div id="view-izin-rentang" style="font-size: 0.85rem; font-weight: 600; color: #333; background: #f8f9fa; padding: 8px 12px; border-radius: 6px; border: 1px solid #e9ecef;">-</div>
             </div>
 
             <div style="margin-bottom: 15px;">
                 <label style="font-size: 0.75rem; font-weight: 600; color: #555; display: block; margin-bottom: 5px;">
-                    <i class="fas fa-align-left" style="color: #1976d2; margin-right: 4px;"></i> Keterangan / Alasan
+                    <i class="fas fa-align-left" style="color: #14544f; margin-right: 4px;"></i> Keterangan / Alasan
                 </label>
                 <div id="view-izin-keterangan" style="font-size: 0.85rem; color: #444; background: #f8f9fa; padding: 10px 12px; border-radius: 6px; border: 1px solid #e9ecef; min-height: 50px; line-height: 1.4; white-space: pre-wrap;">-</div>
             </div>
 
             <div style="margin-bottom: 5px;">
                 <label style="font-size: 0.75rem; font-weight: 600; color: #555; display: block; margin-bottom: 5px;">
-                    <i class="fas fa-paperclip" style="color: #1976d2; margin-right: 4px;"></i> Berkas Lampiran
+                    <i class="fas fa-paperclip" style="color: #14544f; margin-right: 4px;"></i> Berkas Lampiran
                 </label>
                 <div id="view-izin-lampiran-container" style="background: #f8f9fa; padding: 10px 12px; border-radius: 6px; border: 1px solid #e9ecef;">
                     <!-- Diisi lewat JS -->
@@ -1052,7 +1122,7 @@
 <!-- MODAL EDIT PENGAJUAN IZIN & CUTI (ADMIN) -->
 <div id="adminEditIzinModal" class="modal-overlay" style="z-index: 1250; display: none;">
     <div class="modal-content" style="max-width: 520px; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
-        <div class="modal-header" style="background: linear-gradient(135deg, #1976d2, #1565c0); color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center;">
+        <div class="modal-header" style="background: linear-gradient(135deg, #14544f, #0d3b38); color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center;">
             <h4 id="adminEditIzinTitle" style="margin: 0; font-size: 1.05rem; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 8px;">
                 <i class="fas fa-edit"></i> Edit Pengajuan Izin / Cuti Pegawai
             </h4>
@@ -1064,7 +1134,7 @@
 
                 <!-- Info Pegawai -->
                 <div style="background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px; padding: 10px 14px; margin-bottom: 15px; display: flex; align-items: center; gap: 12px;">
-                    <div id="admin-edit-avatar" class="avatar-circle" style="width: 40px; height: 40px; font-size: 0.9rem; background: #e3f2fd; color: #1976d2; font-weight: bold; display: flex; align-items: center; justify-content: center; border-radius: 50%;">??</div>
+                    <div id="admin-edit-avatar" class="avatar-circle" style="width: 40px; height: 40px; font-size: 0.9rem; background: #e4f1ef; color: #14544f; font-weight: bold; display: flex; align-items: center; justify-content: center; border-radius: 50%;">??</div>
                     <div style="flex: 1;">
                         <div id="admin-edit-nama" style="font-weight: 700; font-size: 0.9rem; color: #333;">-</div>
                         <div id="admin-edit-nip" style="font-size: 0.75rem; color: #777;">NIP: -</div>
@@ -1114,7 +1184,7 @@
             </div>
             <div class="modal-footer" style="padding: 12px 20px; background: #fafafa; border-top: 1px solid #eee; display: flex; justify-content: flex-end; gap: 10px;">
                 <button type="button" class="btn-cancel" onclick="closeAdminEditIzinModal()" style="padding: 7px 16px; font-size: 0.8rem; border-radius: 6px;">Batal</button>
-                <button type="submit" class="btn-save" id="btn-admin-save-edit-izin" style="padding: 7px 18px; font-size: 0.8rem; border-radius: 6px; background: #1976d2; color: #fff; border: none; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                <button type="submit" class="btn-save" id="btn-admin-save-edit-izin" style="padding: 7px 18px; font-size: 0.8rem; border-radius: 6px; background: #14544f; color: #fff; border: none; cursor: pointer; display: flex; align-items: center; gap: 6px;">
                     <i class="fas fa-save"></i> Simpan Perubahan
                 </button>
             </div>
@@ -1129,7 +1199,7 @@
         <h2 class="page-title" style="margin-bottom: 0;">Kontrol Presensi Harian</h2>
         <div class="action-group" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
             <?php if ($user_role !== 'viewer'): ?>
-            <button onclick="syncFingerspot()" class="btn-save" style="background: #2e7d32; border: none; padding: 8px 15px; border-radius: 6px; font-size: 0.75rem; display: flex; align-items: center; gap: 8px; white-space: nowrap;">
+            <button onclick="syncFingerspot()" class="btn-save" style="background: #14544f; border: none; padding: 8px 15px; border-radius: 6px; font-size: 0.75rem; display: flex; align-items: center; gap: 8px; white-space: nowrap;">
                 <i class="fas fa-sync-alt" id="sync-icon"></i> <span>Tarik Data API</span>
             </button>
             <?php endif; ?>
@@ -1192,7 +1262,7 @@
                                 <tr style="<?= $rowStyle ?>">
                                     <td>
                                         <div style="display: flex; align-items: center; gap: 10px;">
-                                            <div class="avatar-circle" style="width: 30px; height: 30px; font-size: 0.7rem; background: <?= $is_absen ? '#e8f5e9' : '#f5f5f5' ?>; color: <?= $is_absen ? '#2e7d32' : '#999' ?>;">
+                                            <div class="avatar-circle" style="width: 30px; height: 30px; font-size: 0.7rem; background: <?= $is_absen ? '#e4f1ef' : '#f5f5f5' ?>; color: <?= $is_absen ? '#14544f' : '#999' ?>;">
                                                 <?= strtoupper(substr($ps['nama_lengkap'], 0, 2)); ?>
                                             </div>
                                             <div style="line-height: 1.2;">
@@ -1238,7 +1308,7 @@
                                         <span class="badge <?= $badgeClass; ?>" style="<?= $badgeClass == 'bg-gray' ? $bgGrayStyle : '' ?>"><?= $status; ?></span>
                                         <?php if (!empty($ps['catatan_admin'])): ?>
                                             <div style="font-size: 0.65rem; color: #555; margin-top: 3px; max-width: 150px; margin-left: auto; margin-right: auto; line-height: 1.2;" title="<?= htmlspecialchars($ps['catatan_admin']); ?>">
-                                                <i class="fas fa-sticky-note" style="color: #1976d2;"></i> <?= htmlspecialchars(mb_strimwidth($ps['catatan_admin'], 0, 32, '...')); ?>
+                                                <i class="fas fa-sticky-note" style="color: #14544f;"></i> <?= htmlspecialchars(mb_strimwidth($ps['catatan_admin'], 0, 32, '...')); ?>
                                             </div>
                                         <?php endif; ?>
                                     </td>
@@ -1248,7 +1318,7 @@
                                                 $hasAdminPhoto = !empty($ps['foto_masuk']) || !empty($ps['foto_masuk_belakang']) || !empty($ps['foto_pulang']) || !empty($ps['foto_pulang_belakang']);
                                             ?>
                                             <?php if ($hasAdminPhoto): ?>
-                                                <button type="button" class="action-btn" style="background: #e0f2f1; color: #00796b;" title="Lihat Foto Presensi GPS" 
+                                                <button type="button" class="action-btn" style="background: #e4f1ef; color: #0d3b38;" title="Lihat Foto Presensi GPS" 
                                                     onclick="viewPresensiPhotos('<?= addslashes($ps['foto_masuk'] ?? ''); ?>', '<?= addslashes($ps['foto_masuk_belakang'] ?? ''); ?>', '<?= addslashes($ps['foto_pulang'] ?? ''); ?>', '<?= addslashes($ps['foto_pulang_belakang'] ?? ''); ?>', '<?= date('d M Y', strtotime($ps['tgl_presensi'] ?? $filter_date)); ?>', 'Pegawai: <?= htmlspecialchars(addslashes($ps['nama_lengkap']), ENT_QUOTES); ?>')">
                                                     <i class="fas fa-camera"></i>
                                                 </button>
@@ -1260,8 +1330,8 @@
                                                         <i class="fas fa-trash-alt"></i>
                                                     </button>
                                                 <?php else: ?>
-                                                    <button class="action-btn btn-save" style="background: #e1f5fe; color: #0288d1;" title="Input Manual" onclick="openPresenceModal(<?= htmlspecialchars(json_encode($ps), ENT_QUOTES); ?>)"><i class="fas fa-plus"></i></button>
-                                                    <button class="action-btn" style="background: #e8f5e9; color: #2e7d32;" title="Kirim WA Pengingat" onclick="sendWANudge('<?= htmlspecialchars($ps['nama_lengkap']); ?>', '<?= $ps['unit_utama'] ?: 'Tendik'; ?>', '<?= $ps['wa']; ?>')"><i class="fab fa-whatsapp"></i></button>
+                                                    <button class="action-btn btn-save" style="background: #e4f1ef; color: #14544f;" title="Input Manual" onclick="openPresenceModal(<?= htmlspecialchars(json_encode($ps), ENT_QUOTES); ?>)"><i class="fas fa-plus"></i></button>
+                                                    <button class="action-btn" style="background: #e4f1ef; color: #14544f;" title="Kirim WA Pengingat" onclick="sendWANudge('<?= htmlspecialchars($ps['nama_lengkap']); ?>', '<?= $ps['unit_utama'] ?: 'Tendik'; ?>', '<?= $ps['wa']; ?>')"><i class="fab fa-whatsapp"></i></button>
                                                 <?php endif; ?>
                                             <?php elseif (!$hasAdminPhoto): ?>
                                                 <span style="color: #bbb; font-size: 0.75rem;">-</span>
@@ -1467,7 +1537,7 @@
                                     <?php endif; ?>
                                 </td>
                                 <td class="text-center">
-                                    <span style="font-weight: 600; color: #00796b;"><?= substr($jk['jam_masuk'], 0, 5) ?></span> - 
+                                    <span style="font-weight: 600; color: #0d3b38;"><?= substr($jk['jam_masuk'], 0, 5) ?></span> - 
                                     <span style="font-weight: 600; color: #d32f2f;"><?= substr($jk['jam_pulang'], 0, 5) ?></span>
                                 </td>
                                 <td class="text-center">
@@ -1494,7 +1564,7 @@
                     <i class="fas fa-microchip"></i> Daftar Mesin Fingerspot
                 </div>
                 <div style="display: flex; gap: 8px;">
-                    <button type="button" class="btn-save" style="font-size: 0.7rem; padding: 5px 12px; background: #2e7d32;" onclick="exportFingerspotUsers()">
+                    <button type="button" class="btn-save" style="font-size: 0.7rem; padding: 5px 12px; background: #14544f;" onclick="exportFingerspotUsers()">
                         <i class="fas fa-file-excel"></i> Export User Mesin
                     </button>
                     <button type="button" class="btn-save" style="font-size: 0.7rem; padding: 5px 12px; background: #e67e22;" onclick="syncFingerspotUsers()">
@@ -1545,7 +1615,7 @@
                     <i class="fas fa-map-location-dot"></i> Titik Lokasi Presensi (Geolokasi)
                 </div>
                 <div style="display: flex; gap: 8px;">
-                    <button type="button" class="btn-save" style="font-size: 0.75rem; padding: 6px 14px; background: #00796b; display: flex; align-items: center; gap: 6px;" onclick="openLocationModal()">
+                    <button type="button" class="btn-save" style="font-size: 0.75rem; padding: 6px 14px; background: #0d3b38; display: flex; align-items: center; gap: 6px;" onclick="openLocationModal()">
                         <i class="fas fa-plus"></i> Tambah Lokasi
                     </button>
                 </div>
@@ -1553,8 +1623,8 @@
             <p style="font-size: 0.75rem; color: #888; margin-bottom: 12px;">
                 Atur koordinat GPS (Latitude & Longitude) serta radius batas presensi pegawai (Geofencing) untuk presensi berbasis lokasi.
             </p>
-            <div style="margin-bottom: 15px; padding: 10px 14px; border-radius: 8px; font-size: 0.73rem; background: #e0f2f1; border: 1px solid #b2dfdb; color: #004d40; display: flex; align-items: center; gap: 8px;">
-                <i class="fas fa-circle-info" style="font-size: 0.95rem; color: #00796b;"></i>
+            <div style="margin-bottom: 15px; padding: 10px 14px; border-radius: 8px; font-size: 0.73rem; background: #e4f1ef; border: 1px solid #d2e3e0; color: #0a2e2c; display: flex; align-items: center; gap: 8px;">
+                <i class="fas fa-circle-info" style="font-size: 0.95rem; color: #0d3b38;"></i>
                 <div>
                     <strong>Penting:</strong> Hanya titik kawasan berstatus <b>Aktif</b> yang akan muncul dan dapat dideteksi oleh perangkat pegawai pada halaman presensi user. Klik tombol status untuk mengaktifkan/menonaktifkan kawasan dengan cepat.
                 </div>
@@ -1582,7 +1652,7 @@
                         <tr>
                             <td>
                                 <div style="display: flex; align-items: center; gap: 8px;">
-                                    <div style="width: 28px; height: 28px; border-radius: 6px; background: #e0f2f1; color: #00796b; display: flex; align-items: center; justify-content: center; font-size: 0.8rem;">
+                                    <div style="width: 28px; height: 28px; border-radius: 6px; background: #e4f1ef; color: #0d3b38; display: flex; align-items: center; justify-content: center; font-size: 0.8rem;">
                                         <i class="fas fa-school"></i>
                                     </div>
                                     <div>
@@ -1594,21 +1664,21 @@
                             <td class="text-center" style="font-family: monospace; color: #333;"><?= $loc['latitude']; ?></td>
                             <td class="text-center" style="font-family: monospace; color: #333;"><?= $loc['longitude']; ?></td>
                             <td class="text-center">
-                                <span class="badge" style="background: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9; font-weight: 600;">
+                                <span class="badge" style="background: #e4f1ef; color: #14544f; border: 1px solid #c8e6c9; font-weight: 600;">
                                     <i class="fas fa-circle-dot"></i> <?= (int)$loc['radius_meter']; ?> Meter
                                 </span>
                             </td>
                             <td class="text-center">
                                 <button type="button" onclick="toggleLokasiStatus(<?= (int)$loc['id_lokasi']; ?>, '<?= addslashes(htmlspecialchars($loc['nama_lokasi'])); ?>', <?= !empty($loc['is_aktif']) ? 1 : 0; ?>)" 
                                     class="badge <?= !empty($loc['is_aktif']) ? 'bg-green' : ''; ?>" 
-                                    style="font-size: 0.65rem; padding: 4px 9px; cursor: pointer; border: 1px solid <?= !empty($loc['is_aktif']) ? '#81c784' : '#ddd' ?>; background: <?= !empty($loc['is_aktif']) ? '#e8f5e9' : '#f5f5f5' ?>; color: <?= !empty($loc['is_aktif']) ? '#2e7d32' : '#777' ?>; display: inline-flex; align-items: center; gap: 4px; border-radius: 5px; transition: all 0.2s;"
+                                    style="font-size: 0.65rem; padding: 4px 9px; cursor: pointer; border: 1px solid <?= !empty($loc['is_aktif']) ? '#81c784' : '#ddd' ?>; background: <?= !empty($loc['is_aktif']) ? '#e4f1ef' : '#f5f5f5' ?>; color: <?= !empty($loc['is_aktif']) ? '#14544f' : '#777' ?>; display: inline-flex; align-items: center; gap: 4px; border-radius: 5px; transition: all 0.2s;"
                                     title="Klik untuk ubah status (Aktif / Nonaktif)">
                                     <i class="fas <?= !empty($loc['is_aktif']) ? 'fa-circle-check' : 'fa-circle-pause'; ?>"></i> <?= !empty($loc['is_aktif']) ? 'Aktif' : 'Nonaktif'; ?>
                                 </button>
                             </td>
                             <td class="text-center">
                                 <div style="display: flex; gap: 5px; justify-content: center;">
-                                    <a href="https://www.google.com/maps?q=<?= $loc['latitude']; ?>,<?= $loc['longitude']; ?>" target="_blank" class="action-btn" title="Buka di Maps" style="background: #e3f2fd; color: #1976d2; border: 1px solid #bbdefb; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; text-decoration: none;">
+                                    <a href="https://www.google.com/maps?q=<?= $loc['latitude']; ?>,<?= $loc['longitude']; ?>" target="_blank" class="action-btn" title="Buka di Maps" style="background: #e4f1ef; color: #14544f; border: 1px solid #bbdefb; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; text-decoration: none;">
                                         <i class="fas fa-map-marked-alt"></i>
                                     </a>
                                     <button class="action-btn btn-edit" title="Edit Lokasi" onclick='openLocationModal(<?= json_encode([
@@ -1792,7 +1862,7 @@
                 <button class="btn-save" style="flex: 1; padding: 10px;" onclick="fetchReportData()">
                     <i class="fas fa-filter"></i> Tampilkan
                 </button>
-                <button class="btn-save" style="flex: 1; background: #2e7d32; padding: 10px;" onclick="exportExcel()">
+                <button class="btn-save" style="flex: 1; background: #14544f; padding: 10px;" onclick="exportExcel()">
                     <i class="fas fa-file-excel"></i> Export Excel
                 </button>
             </div>
@@ -1809,12 +1879,12 @@
                         <tr>
                             <th rowspan="2" style="vertical-align: middle;">Nama Pegawai</th>
                             <th rowspan="2" class="text-center" style="vertical-align: middle;">Unit</th>
-                            <th colspan="4" class="text-center" style="background: #e0f2f1; border-left: 2px solid #fff;">Jumlah Hari</th>
+                            <th colspan="4" class="text-center" style="background: #e4f1ef; border-left: 2px solid #fff;">Jumlah Hari</th>
                             <th rowspan="2" class="text-center" style="vertical-align: middle;">% Kehadiran</th>
                         </tr>
                         <tr>
                             <th class="text-center" style="background: #f1f8e9; border-left: 1px solid #fff;">Hadir</th>
-                            <th class="text-center" style="background: #e3f2fd; border-left: 1px solid #fff;">Izin</th>
+                            <th class="text-center" style="background: #e4f1ef; border-left: 1px solid #fff;">Izin</th>
                             <th class="text-center" style="background: #fff3e0; border-left: 1px solid #fff;">Cuti</th>
                             <th class="text-center" style="background: #ffebee; border-left: 1px solid #fff;">Alpha</th>
                         </tr>
@@ -1856,7 +1926,7 @@
 <!-- MODAL: TAMBAH / EDIT LOKASI PRESENSI (GEOLOKASI) -->
 <div id="locationModal" class="modal-overlay" style="z-index: 1300; background: rgba(0,0,0,0.4); backdrop-filter: blur(4px);">
     <div class="modal-content" style="max-width: 680px; width: 95%; border-radius: 14px; overflow: hidden; box-shadow: 0 20px 45px rgba(0,0,0,0.25);">
-        <div class="modal-header" style="background: linear-gradient(135deg, #00796b, #004d40); color: white; padding: 14px 22px; border-bottom: none;">
+        <div class="modal-header" style="background: linear-gradient(135deg, #0d3b38, #0a2e2c); color: white; padding: 14px 22px; border-bottom: none;">
             <h4 id="locModalTitle" style="color: white; margin: 0; font-size: 0.95rem; display: flex; align-items: center; gap: 8px;">
                 <i class="fas fa-map-location-dot"></i> Tambah Lokasi Presensi
             </h4>
@@ -1877,12 +1947,12 @@
 
                 <!-- Live Map Calibration Section -->
                 <div style="margin-bottom: 14px; border: 1px solid #c8e6c9; border-radius: 10px; overflow: hidden; background: #fafdfa;">
-                    <div style="padding: 10px 14px; background: #e8f5e9; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #c8e6c9; flex-wrap: wrap; gap: 8px;">
+                    <div style="padding: 10px 14px; background: #e4f1ef; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #c8e6c9; flex-wrap: wrap; gap: 8px;">
                         <span style="font-size: 0.75rem; font-weight: 700; color: #1b5e20; display: flex; align-items: center; gap: 6px;">
                             <i class="fas fa-map-pin"></i> Peta Kalibrasi Titik Presensi
                         </span>
                         <div style="display: flex; gap: 6px; align-items: center;">
-                            <button type="button" onclick="getCurrentGpsCoordinates()" class="btn-save" style="font-size: 0.68rem; padding: 4px 10px; background: #2e7d32; border: none; border-radius: 4px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
+                            <button type="button" onclick="getCurrentGpsCoordinates()" class="btn-save" style="font-size: 0.68rem; padding: 4px 10px; background: #14544f; border: none; border-radius: 4px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
                                 <i class="fas fa-crosshairs"></i> Deteksi Lokasi Sekarang
                             </button>
                         </div>
@@ -1892,18 +1962,18 @@
                     <div id="calibration-map" style="width: 100%; height: 250px; background: #e0e0e0; position: relative;"></div>
                     
                     <div style="padding: 8px 12px; font-size: 0.68rem; color: #555; background: #f1f8e9; display: flex; align-items: center; gap: 6px;">
-                        <i class="fas fa-hand-pointer" style="color: #2e7d32;"></i>
+                        <i class="fas fa-hand-pointer" style="color: #14544f;"></i>
                         <span><strong>Petunjuk:</strong> Klik pada peta atau seret (drag) pin untuk mengkalibrasi titik pusat presensi. Lingkaran hijau menandai radius batas presensi.</span>
                     </div>
                 </div>
 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
                     <div class="form-group">
-                        <label style="display: block; margin-bottom: 4px; font-weight: 700; font-size: 0.72rem; color: #00796b;">LATITUDE</label>
+                        <label style="display: block; margin-bottom: 4px; font-weight: 700; font-size: 0.72rem; color: #0d3b38;">LATITUDE</label>
                         <input type="text" class="form-control" id="loc-lat" name="latitude" placeholder="-7.801194" required oninput="updateMapFromInputs()" style="padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; border: 1px solid #ddd; font-family: monospace; width: 100%;">
                     </div>
                     <div class="form-group">
-                        <label style="display: block; margin-bottom: 4px; font-weight: 700; font-size: 0.72rem; color: #00796b;">LONGITUDE</label>
+                        <label style="display: block; margin-bottom: 4px; font-weight: 700; font-size: 0.72rem; color: #0d3b38;">LONGITUDE</label>
                         <input type="text" class="form-control" id="loc-long" name="longitude" placeholder="110.364917" required oninput="updateMapFromInputs()" style="padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; border: 1px solid #ddd; font-family: monospace; width: 100%;">
                     </div>
                 </div>
@@ -1925,7 +1995,7 @@
             </div>
             <div class="modal-footer" style="padding: 12px 22px; background: #f8f9fa; display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid #eee;">
                 <button type="button" class="btn-cancel" onclick="closeLocationModal()" style="padding: 7px 15px; border-radius: 6px; font-size: 0.8rem; border: 1px solid #ddd; background: white; cursor: pointer;">Batal</button>
-                <button type="button" class="btn-save" style="background: #00796b; padding: 7px 16px; border-radius: 6px; font-size: 0.8rem;" onclick="saveLocationChanges()">Simpan Lokasi</button>
+                <button type="button" class="btn-save" style="background: #0d3b38; padding: 7px 16px; border-radius: 6px; font-size: 0.8rem;" onclick="saveLocationChanges()">Simpan Lokasi</button>
             </div>
         </form>
     </div>
@@ -1957,7 +2027,7 @@
 <!-- Modal: Kategori Jam Kerja -->
 <div id="jamKerjaModal" class="modal-overlay" style="z-index: 1300; background: rgba(0,0,0,0.3); backdrop-filter: blur(3px);">
     <div class="modal-content" style="max-width: 380px; border-radius: 10px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.15);">
-        <div class="modal-header" style="background: linear-gradient(135deg, #00796b, #004d40); color: white; padding: 12px 18px; border-bottom: none;">
+        <div class="modal-header" style="background: linear-gradient(135deg, #0d3b38, #0a2e2c); color: white; padding: 12px 18px; border-bottom: none;">
             <h5 id="jamKerjaModalTitle" style="margin: 0; font-size: 0.95rem; font-weight: 600;"><i class="fas fa-business-time"></i> Kategori Jam Kerja</h5>
             <button class="btn-close-modal" onclick="closeJamKerjaModal()" style="color: white; font-size: 1.2rem;">&times;</button>
         </div>
@@ -1972,7 +2042,7 @@
                 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
                     <div class="form-group">
-                        <label style="display: block; margin-bottom: 4px; font-weight: 700; font-size: 0.7rem; color: #00796b;">JAM MASUK</label>
+                        <label style="display: block; margin-bottom: 4px; font-weight: 700; font-size: 0.7rem; color: #0d3b38;">JAM MASUK</label>
                         <input type="time" name="jam_masuk" id="jk-masuk" class="form-control" required style="padding: 6px 10px; font-size: 0.85rem; border-radius: 6px;">
                     </div>
                     <div class="form-group">
@@ -2003,15 +2073,15 @@
                     </div>
                 </div>
 
-                <div class="form-group" style="background: #f8fcfb; padding: 10px 12px; border-radius: 6px; border: 1px dashed #00796b; display: flex; align-items: center; justify-content: space-between;">
-                    <span style="font-size: 0.75rem; font-weight: 600; color: #00796b;">Set as Default</span>
+                <div class="form-group" style="background: #f8fcfb; padding: 10px 12px; border-radius: 6px; border: 1px dashed #0d3b38; display: flex; align-items: center; justify-content: space-between;">
+                    <span style="font-size: 0.75rem; font-weight: 600; color: #0d3b38;">Set as Default</span>
                     <label class="switch-new" style="position: relative; display: inline-block; width: 36px; height: 18px; cursor: pointer; margin: 0;">
                         <input type="checkbox" name="is_default" id="jk-default" style="opacity: 0; width: 0; height: 0;">
                         <span class="slider-new" style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px;"></span>
                     </label>
                 </div>
                 <style>
-                    #jk-default:checked + .slider-new { background-color: #00796b; }
+                    #jk-default:checked + .slider-new { background-color: #0d3b38; }
                     .slider-new:before {
                         position: absolute; content: ""; height: 12px; width: 12px; left: 3px; bottom: 3px;
                         background-color: white; transition: .4s; border-radius: 50%;
@@ -2021,7 +2091,7 @@
             </div>
             <div class="modal-footer" style="padding: 12px 20px; background: #fafafa; border-top: 1px solid #eee; display: flex; justify-content: flex-end; gap: 8px;">
                 <button type="button" class="btn-save" style="background: #eee; color: #555; padding: 6px 15px; font-size: 0.8rem; border: 1px solid #ddd; box-shadow: none;" onclick="closeJamKerjaModal()">Batal</button>
-                <button type="submit" class="btn-save" style="background: #00796b; padding: 6px 20px; font-size: 0.8rem;">Simpan Kategori</button>
+                <button type="submit" class="btn-save" style="background: #0d3b38; padding: 6px 20px; font-size: 0.8rem;">Simpan Kategori</button>
             </div>
         </form>
     </div>
@@ -2256,14 +2326,14 @@ function confirmDeleteJabatan(id, name) {
 <!-- MODAL IMPORT EXCEL PEGAWAI -->
 <div id="importExcelModal" class="modal-overlay">
     <div class="modal-content" style="max-width: 500px;">
-        <div class="modal-header" style="background: linear-gradient(135deg, #2e7d32, #1b5e20);">
+        <div class="modal-header" style="background: linear-gradient(135deg, #14544f, #1b5e20);">
             <h4><i class="fas fa-file-excel" style="margin-right: 8px;"></i> Import Data Pegawai</h4>
             <button class="btn-close-modal" onclick="closeImportModal()">&times;</button>
         </div>
         <div class="modal-body">
             <div style="text-align: center; margin-bottom: 20px; padding: 15px; background: #f1f8e9; border-radius: 10px; border: 1px dashed #81c784;">
                 <p style="font-size: 0.75rem; color: #388e3c; margin-bottom: 15px;">Gunakan template standar agar data terbaca dengan benar oleh sistem.</p>
-                <a href="index.php?url=dashboard/downloadTemplateExcel" target="_blank" class="btn-cancel" style="display: inline-flex; align-items: center; gap: 8px; background: white; color: #2e7d32; border: 1px solid #81c784; text-decoration: none; padding: 8px 15px;">
+                <a href="index.php?url=dashboard/downloadTemplateExcel" target="_blank" class="btn-cancel" style="display: inline-flex; align-items: center; gap: 8px; background: white; color: #14544f; border: 1px solid #81c784; text-decoration: none; padding: 8px 15px;">
                     <i class="fas fa-file-excel"></i> Download Template Excel
                 </a>
             </div>
@@ -2279,14 +2349,14 @@ function confirmDeleteJabatan(id, name) {
             
             <div id="importProgress" style="display: none; margin-top: 20px;">
                 <div style="height: 10px; background: #eee; border-radius: 5px; overflow: hidden; margin-bottom: 5px;">
-                    <div id="progressBar" style="width: 0%; height: 100%; background: #2e7d32; transition: width 0.3s;"></div>
+                    <div id="progressBar" style="width: 0%; height: 100%; background: #14544f; transition: width 0.3s;"></div>
                 </div>
                 <p id="progressStatus" style="font-size: 0.65rem; color: #888; text-align: center;">Menyiapkan data...</p>
             </div>
         </div>
         <div class="modal-footer">
             <button class="btn-cancel" onclick="closeImportModal()">Batal</button>
-            <button class="btn-save" id="btnImportAction" style="background: #2e7d32;" onclick="processImport()" disabled>
+            <button class="btn-save" id="btnImportAction" style="background: #14544f;" onclick="processImport()" disabled>
                 <i class="fas fa-upload"></i> Proses Import Data
             </button>
         </div>
@@ -2308,8 +2378,8 @@ function confirmDeleteJabatan(id, name) {
         </div>
         <div class="modal-body" style="padding: 25px; background: white;">
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px;">
-                <div style="background: #e8f5e9; padding: 15px; border-radius: 10px; text-align: center; border: 1px solid #c8e6c9;">
-                    <div style="font-size: 1.5rem; font-weight: 800; color: #2e7d32;" id="summarySuccessCount">0</div>
+                <div style="background: #e4f1ef; padding: 15px; border-radius: 10px; text-align: center; border: 1px solid #c8e6c9;">
+                    <div style="font-size: 1.5rem; font-weight: 800; color: #14544f;" id="summarySuccessCount">0</div>
                     <div style="font-size: 0.7rem; font-weight: 600; color: #4caf50; text-transform: uppercase;">Berhasil</div>
                 </div>
                 <div style="background: #ffebee; padding: 15px; border-radius: 10px; text-align: center; border: 1px solid #ffcdd2;">
@@ -2368,7 +2438,7 @@ function confirmDeleteJabatan(id, name) {
                 </div>
                 <div class="form-group">
                     <label style="font-weight: 700; font-size: 0.7rem; color: #555;">PARENT UNIT (INDUK ORGANISASI)</label>
-                    <select name="parent_id" id="unit-parent" class="form-control" style="padding: 10px; border-radius: 8px; border: 1.5px solid #e3f2fd;">
+                    <select name="parent_id" id="unit-parent" class="form-control" style="padding: 10px; border-radius: 8px; border: 1.5px solid #e4f1ef;">
                         <option value="">-- Tanpa Induk (Top Level) --</option>
                         <?php foreach($unit_list as $pl): ?>
                             <option value="<?= $pl['id_unit'] ?>"><?= htmlspecialchars($pl['nama_unit']) ?></option>
@@ -2459,7 +2529,7 @@ function confirmDeleteJabatan(id, name) {
                         <option value="Cuti">Cuti</option>
                         <option value="Alpha">Alpha</option>
                     </select>
-                    <small id="pres-status-hint" style="display: none; font-size: 0.72rem; color: #1565c0; margin-top: 5px; line-height: 1.3;"></small>
+                    <small id="pres-status-hint" style="display: none; font-size: 0.72rem; color: #0d3b38; margin-top: 5px; line-height: 1.3;"></small>
                 </div>
                 <div class="form-group">
                     <label>Alasan Koreksi</label>
@@ -2487,7 +2557,7 @@ function confirmDeleteJabatan(id, name) {
 <!-- MODAL: DETAIL KONTROL SESI PENILAIAN -->
 <div id="evaluationDetailModal" class="modal-overlay" style="z-index: 1400;">
     <div class="modal-content" style="max-width: 900px;">
-        <div class="modal-header" style="background: linear-gradient(135deg, var(--primary-dark), #004d40);">
+        <div class="modal-header" style="background: linear-gradient(135deg, var(--primary-dark), #0a2e2c);">
             <h4 style="color: white; margin: 0;"><i class="fas fa-sliders-h" style="margin-right: 10px;"></i> Detail Kontrol Sesi: <span id="detail-session-name">Sesi Penilaian</span></h4>
             <button class="btn-close-modal" onclick="closeEvaluationDetailModal()" style="color: white;">&times;</button>
         </div>
@@ -2539,7 +2609,7 @@ function confirmDeleteJabatan(id, name) {
                                 <td class="text-center">5 / 5 (100%)</td>
                                 <td class="text-center"><span class="badge" style="background: #eee; color: #888;">Ditutup</span></td>
                                 <td class="text-center">
-                                    <button class="btn-save" style="padding: 5px 10px; font-size: 0.7rem; background: #e8f5e9; color: #2e7d32;" onclick="showAlert('Akses Dibuka', 'Akses penilaian dibuka.', 'success')">
+                                    <button class="btn-save" style="padding: 5px 10px; font-size: 0.7rem; background: #e4f1ef; color: #14544f;" onclick="showAlert('Akses Dibuka', 'Akses penilaian dibuka.', 'success')">
                                         <i class="fas fa-lock-open"></i> Buka Penilaian
                                     </button>
                                 </td>
@@ -2745,7 +2815,7 @@ function confirmDeleteJabatan(id, name) {
                 <tr>
                     <td><strong>${row.nama_lengkap}</strong><div style="font-size: 0.65rem; color: #888;">${row.nip}</div></td>
                     <td class="text-center">${row.nama_unit || '-'}</td>
-                    <td class="text-center" style="color: #2e7d32; font-weight: 700;">${h}</td>
+                    <td class="text-center" style="color: #14544f; font-weight: 700;">${h}</td>
                     <td class="text-center">${i}</td>
                     <td class="text-center">${c}</td>
                     <td class="text-center">${a}</td>
@@ -2758,7 +2828,7 @@ function confirmDeleteJabatan(id, name) {
         tbody.innerHTML += `
             <tr style="background: #f8f9fa; font-weight: bold; border-top: 2px solid #eee;">
                 <td colspan="2" class="text-center" style="letter-spacing: 1px;">TOTAL KESELURUHAN</td>
-                <td class="text-center" style="color: #2e7d32;">${tHadir} Hari</td>
+                <td class="text-center" style="color: #14544f;">${tHadir} Hari</td>
                 <td class="text-center">${tIzin} Hari</td>
                 <td class="text-center">${tCuti} Hari</td>
                 <td class="text-center" style="color: #c62828;">${tAlpha} Hari</td>
@@ -2778,9 +2848,9 @@ function confirmDeleteJabatan(id, name) {
             let predikat = 'Kurang';
             let badgeStyle = 'background: #ffebee; color: #c62828;';
 
-            if (score >= 90) { predikat = 'Istimewa'; badgeStyle = 'background: #e8f5e9; color: #2e7d32; border: 1px solid #2e7d32;'; }
-            else if (score >= 80) { predikat = 'Sangat Baik'; badgeStyle = 'background: #e8f5e9; color: #2e7d32;'; }
-            else if (score >= 70) { predikat = 'Baik'; badgeStyle = 'background: #e3f2fd; color: #1976d2;'; }
+            if (score >= 90) { predikat = 'Istimewa'; badgeStyle = 'background: #e4f1ef; color: #14544f; border: 1px solid #14544f;'; }
+            else if (score >= 80) { predikat = 'Sangat Baik'; badgeStyle = 'background: #e4f1ef; color: #14544f;'; }
+            else if (score >= 70) { predikat = 'Baik'; badgeStyle = 'background: #e4f1ef; color: #14544f;'; }
             else if (score >= 60) { predikat = 'Cukup'; badgeStyle = 'background: #fff3e0; color: #ef6c00;'; }
 
             return `
