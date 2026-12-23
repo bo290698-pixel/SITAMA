@@ -282,13 +282,19 @@
                         </div>
                     </div>
                 </div>
-                <form method="POST" action="{{ route('logout') }}" class="flex-shrink-0">
-                    @csrf
-                    <button type="submit" class="btn-logout">
-                        <i class="bi bi-box-arrow-right"></i>
-                        <span class="d-none d-sm-inline">Keluar</span>
-                    </button>
-                </form>
+                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                    <a href="{{ route('account.edit') }}" class="btn-logout text-decoration-none">
+                        <i class="bi bi-person-gear"></i>
+                        <span class="d-none d-sm-inline">Pengaturan Akun</span>
+                    </a>
+                    <form method="POST" action="{{ route('logout') }}" class="flex-shrink-0">
+                        @csrf
+                        <button type="submit" class="btn-logout">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span class="d-none d-sm-inline">Keluar</span>
+                        </button>
+                    </form>
+                </div>
             </div>
         </header>
 
@@ -406,14 +412,8 @@
             c.disabled = true;
         });
         el.classList.add('selected');
-        const check = el.querySelector('.rc-check');
-        if (check) {
-            check.className = 'spinner-border spinner-border-sm ms-auto text-white';
-        }
-        setTimeout(() => {
-            if (window.sitamaShowLoading) window.sitamaShowLoading();
-            window.location.href = `/portal/enter/${slug}?role=${encodeURIComponent(roleKey)}`;
-        }, 220);
+        if (window.sitamaShowLoading) window.sitamaShowLoading();
+        window.location.href = `/portal/enter/${slug}?role=${encodeURIComponent(roleKey)}`;
     }
 </script>
 @include('partials.loading-screen')

@@ -4,7 +4,7 @@
         position: fixed;
         inset: 0;
         background:
-            linear-gradient(145deg, rgba(247, 251, 250, 0.88) 0%, rgba(228, 241, 239, 0.82) 50%, rgba(244, 249, 248, 0.90) 100%),
+            linear-gradient(145deg, rgba(10, 46, 44, 0.80) 0%, rgba(20, 84, 79, 0.72) 50%, rgba(13, 59, 56, 0.84) 100%),
             url("{{ asset('images/background-2.jpg') }}") center center / cover no-repeat;
         backdrop-filter: blur(4px);
         -webkit-backdrop-filter: blur(4px);
@@ -28,11 +28,19 @@
     }
     .sitama-loading-box {
         position: relative;
-        width: 108px;
-        height: 108px;
+        width: 132px;
+        height: 132px;
+        border-radius: 50%;
+        background: #ffffff;
+        box-shadow: 0 18px 46px rgba(4, 24, 23, 0.35);
         display: flex;
         justify-content: center;
         align-items: center;
+        animation: sitama-breathe 1.6s ease-in-out infinite;
+    }
+    @keyframes sitama-breathe {
+        0%, 100% { transform: scale(0.95); }
+        50% { transform: scale(1.04); }
     }
     .sitama-loading-ring {
         width: 108px;
@@ -66,14 +74,25 @@
         const overlay = document.getElementById('sitama-loading-screen');
         if (!overlay) return;
 
+        let hideTimer = null;
+
         window.sitamaShowLoading = function () {
+            if (hideTimer) {
+                clearTimeout(hideTimer);
+                hideTimer = null;
+            }
             overlay.classList.remove('is-hidden');
         };
         window.sitamaHideLoading = function () {
+            if (hideTimer) {
+                clearTimeout(hideTimer);
+                hideTimer = null;
+            }
             overlay.classList.add('is-hidden');
         };
 
         window.addEventListener('load', window.sitamaHideLoading);
+        window.addEventListener('beforeunload', window.sitamaShowLoading);
         window.addEventListener('pageshow', function (e) {
             if (e.persisted) window.sitamaHideLoading();
         });
@@ -103,7 +122,7 @@
             } catch (_) {}
         });
 
-        // Pengaman: jangan sampai tertahan jika event load lambat
-        setTimeout(window.sitamaHideLoading, 4000);
+        // Pengaman hanya untuk load awal halaman (dibatalkan saat navigasi baru dimulai)
+        hideTimer = setTimeout(window.sitamaHideLoading, 15000);
     })();
 </script>

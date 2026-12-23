@@ -1,6 +1,7 @@
 <?php
 
 use App\Core\Support\Modules;
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\ModuleAccessController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserController;
@@ -28,6 +29,10 @@ Route::middleware('guest')->group(function () {
 */
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+
+    // Pengaturan akun terpusat (SSO)
+    Route::get('/account', [AccountController::class, 'edit'])->name('account.edit');
+    Route::put('/account', [AccountController::class, 'update'])->name('account.update');
 
     // Portal pemilihan modul
     Route::get('/portal', [ModulePortalController::class, 'index'])->name('portal');

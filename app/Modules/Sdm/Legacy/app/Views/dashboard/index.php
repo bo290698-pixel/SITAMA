@@ -331,8 +331,11 @@
                             <input type="number" class="form-control" name="nip_display" id="pegawai-nip" placeholder="14 Digit NIP" required onblur="checkUniqueness('nip', this.value)" oninput="if(this.value.length > 14) this.value = this.value.slice(0, 14);">
                         </div>
                         <div class="form-group">
-                            <label>NIK (No. KTP)</label>
-                            <input type="number" class="form-control" name="nik" id="pegawai-nik" placeholder="16 Digit NIK" required autocomplete="off" oninput="if(this.value.length > 16) this.value = this.value.slice(0, 16);">
+                            <label>NIK</label>
+                            <div class="sensitive-input-wrap">
+                                <input type="password" inputmode="numeric" maxlength="16" class="form-control" name="nik" id="pegawai-nik" placeholder="16 Digit NIK" required autocomplete="off" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 16);">
+                                <button type="button" class="btn-toggle-sensitive" onclick="toggleSensitiveField(this)" title="Lihat / Sembunyikan"><i class="fas fa-eye"></i></button>
+                            </div>
                         </div>
                     </div>
 
@@ -443,12 +446,15 @@
                         </div>
                     </div>
 
-                    <!-- Data Keuangan & Jaminan (Sensitif) -->
-                    <h5 class="section-divider-small" style="color: #e65100;"><i class="fas fa-shield-halved"></i> Data Keuangan & Jaminan (Privasi Tinggi)</h5>
+                    <!-- Data Keuangan & Jaminan -->
+                    <h5 class="section-divider-small" style="color: var(--primary-dark);"><i class="fas fa-wallet" style="color: var(--primary);"></i> Data Keuangan &amp; Jaminan</h5>
                     <div class="form-grid">
                         <div class="form-group">
                             <label>NPWP</label>
-                            <input type="number" class="form-control" name="npwp" id="pegawai-npwp" placeholder="16 Digit NPWP" autocomplete="off" oninput="if(this.value.length > 16) this.value = this.value.slice(0, 16);">
+                            <div class="sensitive-input-wrap">
+                                <input type="password" inputmode="numeric" maxlength="16" class="form-control" name="npwp" id="pegawai-npwp" placeholder="16 Digit NPWP" autocomplete="off" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 16);">
+                                <button type="button" class="btn-toggle-sensitive" onclick="toggleSensitiveField(this)" title="Lihat / Sembunyikan"><i class="fas fa-eye"></i></button>
+                            </div>
                         </div>
                         <div class="form-group">
                             <label>Nomor Rekening</label>
@@ -459,16 +465,25 @@
                                     <option value="BCA">BCA</option>
                                     <option value="BRI">BRI</option>
                                 </select>
-                                <input type="number" class="form-control" name="no_rekening" id="pegawai-rekening" placeholder="Max 15 Digit" autocomplete="off" oninput="if(this.value.length > 15) this.value = this.value.slice(0, 15);">
+                                <div class="sensitive-input-wrap">
+                                    <input type="password" inputmode="numeric" maxlength="15" class="form-control" name="no_rekening" id="pegawai-rekening" placeholder="Max 15 Digit" autocomplete="off" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 15);">
+                                    <button type="button" class="btn-toggle-sensitive" onclick="toggleSensitiveField(this)" title="Lihat / Sembunyikan"><i class="fas fa-eye"></i></button>
+                                </div>
                             </div>
                         </div>
                         <div class="form-group">
                             <label>BPJS Ketenagakerjaan</label>
-                            <input type="number" class="form-control" name="bpjs_tk" id="pegawai-bpjs-tk" placeholder="13 Digit BPJS TK" autocomplete="off" oninput="if(this.value.length > 13) this.value = this.value.slice(0, 13);">
+                            <div class="sensitive-input-wrap">
+                                <input type="password" inputmode="numeric" maxlength="13" class="form-control" name="bpjs_tk" id="pegawai-bpjs-tk" placeholder="13 Digit BPJS TK" autocomplete="off" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 13);">
+                                <button type="button" class="btn-toggle-sensitive" onclick="toggleSensitiveField(this)" title="Lihat / Sembunyikan"><i class="fas fa-eye"></i></button>
+                            </div>
                         </div>
                         <div class="form-group">
                             <label>BPJS Kesehatan</label>
-                            <input type="number" class="form-control" name="bpjs_kes" id="pegawai-bpjs-kes" placeholder="13 Digit BPJS Kes" autocomplete="off" oninput="if(this.value.length > 13) this.value = this.value.slice(0, 13);">
+                            <div class="sensitive-input-wrap">
+                                <input type="password" inputmode="numeric" maxlength="13" class="form-control" name="bpjs_kes" id="pegawai-bpjs-kes" placeholder="13 Digit BPJS Kes" autocomplete="off" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 13);">
+                                <button type="button" class="btn-toggle-sensitive" onclick="toggleSensitiveField(this)" title="Lihat / Sembunyikan"><i class="fas fa-eye"></i></button>
+                            </div>
                         </div>
                     </div>
                 </form>
@@ -529,40 +544,25 @@
                             </div>
 
                             <div class="form-group" style="margin-bottom: 20px;">
-                                <label>Hak Akses / Peran Lokal <span class="text-danger">*</span></label>
+                                <label>Peran / Hak Akses <span class="text-danger">*</span></label>
                                 <input type="hidden" name="role" id="acc-role" value="user">
-                                <div id="module-akses-box" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px;">
-                                    <p style="font-size:0.68rem; color:#64748b; margin:0 0 10px;">
-                                        <i class="fas fa-layer-group"></i> Centang modul & peran yang boleh diakses akun ini (boleh lebih dari satu).
+                                <div id="module-akses-box" style="background:#f6faf9; border:1px solid #e2ebe9; border-radius:12px; padding:12px 14px;">
+                                    <p style="font-size:0.72rem; color:#5b7371; margin:0 0 10px;">
+                                        Pilih satu atau lebih peran untuk akun ini.
                                     </p>
                                     <?php
-                                    $sdm_modules_akses = [
-                                        'sdm'       => ['nama' => 'SDM', 'ikon' => 'fa-users'],
-                                        'keuangan'  => ['nama' => 'Keuangan', 'ikon' => 'fa-coins'],
-                                        'sarpras'   => ['nama' => 'Sarana & Prasarana', 'ikon' => 'fa-building'],
-                                        'kontroling'=> ['nama' => 'Kontroling', 'ikon' => 'fa-chart-line'],
-                                    ];
                                     $sdm_peran = [
                                         'admin'  => ['Admin', 'fa-user-gear'],
                                         'user'   => ['Pegawai', 'fa-user'],
                                         'viewer' => ['Pimpinan', 'fa-eye'],
                                     ];
                                     ?>
-                                    <div style="display:flex; flex-direction:column; gap:8px;">
-                                        <?php foreach ($sdm_modules_akses as $slug => $mod): ?>
-                                        <div style="background:white; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px;">
-                                            <div style="font-size:0.72rem; font-weight:700; color:#0f766e; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px;">
-                                                <i class="fas <?= $mod['ikon'] ?>"></i> <?= $mod['nama'] ?>
-                                            </div>
-                                            <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                                                <?php foreach ($sdm_peran as $pkey => $prow): ?>
-                                                <label style="display:inline-flex; align-items:center; gap:6px; border:1.5px solid #e2e8f0; border-radius:999px; padding:5px 12px; font-size:0.72rem; cursor:pointer; transition:all .15s; background:#fff;" class="chip-peran">
-                                                    <input type="checkbox" name="akses[<?= $slug ?>][]" value="<?= $pkey ?>" style="accent-color:#14544f; margin:0;">
-                                                    <i class="fas <?= $prow[1] ?>" style="font-size:0.7rem; color:#64748b;"></i> <?= $prow[0] ?>
-                                                </label>
-                                                <?php endforeach; ?>
-                                            </div>
-                                        </div>
+                                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                                        <?php foreach ($sdm_peran as $pkey => $prow): ?>
+                                        <label style="display:inline-flex; align-items:center; gap:6px; border:1.5px solid #dbe6e4; border-radius:999px; padding:6px 14px; font-size:0.76rem; cursor:pointer; transition:all .15s; background:#fff; color:#143836;" class="chip-peran">
+                                            <input type="checkbox" name="akses[sdm][]" value="<?= $pkey ?>" style="accent-color:#14544f; margin:0;">
+                                            <i class="fas <?= $prow[1] ?>" style="font-size:0.72rem; color:#5b7371;"></i> <?= $prow[0] ?>
+                                        </label>
                                         <?php endforeach; ?>
                                     </div>
                                 </div>

@@ -1,13 +1,23 @@
-﻿
+
 <!-- SECTION 1: DASHBOARD SAYA (USER) -->
 <div id="section-user-dashboard" class="view-section">
-    <h2 class="page-title">Dashboard Saya</h2>
-    <p class="greeting-text">
-        Assalamualaikum, <strong><?= $user_name; ?> </strong>(NIP: <?= $pegawai['nip'] ?? '-'; ?>) 
-        <?php if (!empty($list_jabatan_aktif)): ?>
-            - <?= $list_jabatan_aktif[0]['nama_jabatan']; ?> <?= $list_jabatan_aktif[0]['nama_unit']; ?>
-        <?php endif; ?>
-    </p>
+    <div class="sdm-hero-banner">
+        <div class="sdm-hero-content">
+            <h2 class="sdm-hero-title">Assalamualaikum, <?= htmlspecialchars((string) ($user_name ?? 'Pengguna'), ENT_QUOTES, 'UTF-8'); ?></h2>
+            <p class="sdm-hero-subtitle">
+                NIP: <?= htmlspecialchars((string) ($pegawai['nip'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?>
+                <?php if (!empty($list_jabatan_aktif)): ?>
+                    &middot; <?= htmlspecialchars((string) $list_jabatan_aktif[0]['nama_jabatan'], ENT_QUOTES, 'UTF-8'); ?> <?= htmlspecialchars((string) $list_jabatan_aktif[0]['nama_unit'], ENT_QUOTES, 'UTF-8'); ?>
+                <?php endif; ?>
+            </p>
+        </div>
+        <div class="sdm-hero-actions">
+            <div class="sdm-hero-badge" style="margin-bottom: 0; font-size: 0.92rem; padding: 8px 16px; font-weight: 600; gap: 8px;">
+                <i class="fas fa-user"></i>
+                <span>Pegawai</span>
+            </div>
+        </div>
+    </div>
     
     <!-- Status Hari Ini (Mobile Only) -->
     <div class="card show-mobile-only" style="margin: 0 0 20px 0; background: linear-gradient(145deg, #ffffff, #f1f8e9);">
@@ -564,8 +574,11 @@
                             <input type="text" class="form-control" value="<?= $pegawai['nip'] ?? ''; ?>" readonly style="background: #f8f9fa; font-weight: 600;">
                         </div>
                         <div class="form-group">
-                            <label>NIK (No. KTP)</label>
-                            <input type="number" class="form-control" name="nik" value="<?= $pegawai['nik'] ?? ''; ?>" placeholder="16 Digit NIK" autocomplete="off" oninput="if(this.value.length > 16) this.value = this.value.slice(0, 16);">
+                            <label>NIK</label>
+                            <div class="sensitive-input-wrap">
+                                <input type="password" inputmode="numeric" maxlength="16" class="form-control" name="nik" value="<?= $pegawai['nik'] ?? ''; ?>" placeholder="16 Digit NIK" autocomplete="off" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 16);">
+                                <button type="button" class="btn-toggle-sensitive" onclick="toggleSensitiveField(this)" title="Lihat / Sembunyikan"><i class="fas fa-eye"></i></button>
+                            </div>
                         </div>
                     </div>
 
@@ -662,12 +675,15 @@
                         </div>
                     </div>
 
-                    <!-- Data Keuangan & Jaminan (Sensitif) -->
-                    <h5 class="section-divider-small" style="color: #e65100;"><i class="fas fa-shield-halved"></i> Data Keuangan & Jaminan (Privasi Tinggi)</h5>
+                    <!-- Data Keuangan & Jaminan -->
+                    <h5 class="section-divider-small" style="color: var(--primary-dark);"><i class="fas fa-wallet" style="color: var(--primary);"></i> Data Keuangan &amp; Jaminan</h5>
                     <div class="form-grid">
                         <div class="form-group">
                             <label>NPWP</label>
-                            <input type="number" class="form-control" name="npwp" value="<?= $pegawai['npwp'] ?? ''; ?>" placeholder="16 Digit NPWP" autocomplete="off" oninput="if(this.value.length > 16) this.value = this.value.slice(0, 16);">
+                            <div class="sensitive-input-wrap">
+                                <input type="password" inputmode="numeric" maxlength="16" class="form-control" name="npwp" value="<?= $pegawai['npwp'] ?? ''; ?>" placeholder="16 Digit NPWP" autocomplete="off" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 16);">
+                                <button type="button" class="btn-toggle-sensitive" onclick="toggleSensitiveField(this)" title="Lihat / Sembunyikan"><i class="fas fa-eye"></i></button>
+                            </div>
                         </div>
                         <div class="form-group">
                             <label>Nomor Rekening</label>
@@ -678,16 +694,25 @@
                                     <option value="BCA" <?= (isset($pegawai['bank_name']) && $pegawai['bank_name'] == 'BCA') ? 'selected' : ''; ?>>BCA</option>
                                     <option value="BRI" <?= (isset($pegawai['bank_name']) && $pegawai['bank_name'] == 'BRI') ? 'selected' : ''; ?>>BRI</option>
                                 </select>
-                                <input type="number" class="form-control" name="no_rekening" value="<?= $pegawai['no_rekening'] ?? ''; ?>" placeholder="Max 15 Digit" autocomplete="off" oninput="if(this.value.length > 15) this.value = this.value.slice(0, 15);">
+                                <div class="sensitive-input-wrap">
+                                    <input type="password" inputmode="numeric" maxlength="15" class="form-control" name="no_rekening" value="<?= $pegawai['no_rekening'] ?? ''; ?>" placeholder="Max 15 Digit" autocomplete="off" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 15);">
+                                    <button type="button" class="btn-toggle-sensitive" onclick="toggleSensitiveField(this)" title="Lihat / Sembunyikan"><i class="fas fa-eye"></i></button>
+                                </div>
                             </div>
                         </div>
                         <div class="form-group">
                             <label>BPJS Ketenagakerjaan</label>
-                            <input type="number" class="form-control" name="bpjs_tk" value="<?= $pegawai['bpjs_tk'] ?? ''; ?>" placeholder="13 Digit BPJS TK" autocomplete="off" oninput="if(this.value.length > 13) this.value = this.value.slice(0, 13);">
+                            <div class="sensitive-input-wrap">
+                                <input type="password" inputmode="numeric" maxlength="13" class="form-control" name="bpjs_tk" value="<?= $pegawai['bpjs_tk'] ?? ''; ?>" placeholder="13 Digit BPJS TK" autocomplete="off" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 13);">
+                                <button type="button" class="btn-toggle-sensitive" onclick="toggleSensitiveField(this)" title="Lihat / Sembunyikan"><i class="fas fa-eye"></i></button>
+                            </div>
                         </div>
                         <div class="form-group">
                             <label>BPJS Kesehatan</label>
-                            <input type="number" class="form-control" name="bpjs_kes" value="<?= $pegawai['bpjs_kes'] ?? ''; ?>" placeholder="13 Digit BPJS Kes" autocomplete="off" oninput="if(this.value.length > 13) this.value = this.value.slice(0, 13);">
+                            <div class="sensitive-input-wrap">
+                                <input type="password" inputmode="numeric" maxlength="13" class="form-control" name="bpjs_kes" value="<?= $pegawai['bpjs_kes'] ?? ''; ?>" placeholder="13 Digit BPJS Kes" autocomplete="off" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 13);">
+                                <button type="button" class="btn-toggle-sensitive" onclick="toggleSensitiveField(this)" title="Lihat / Sembunyikan"><i class="fas fa-eye"></i></button>
+                            </div>
                         </div>
                     </div>
                 </form>

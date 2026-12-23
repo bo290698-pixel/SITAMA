@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -193,7 +193,7 @@
                             <div class="user-name-label"><?= $user_name; ?></div>
                             <div class="user-role-label"><?= ucfirst($user_role); ?></div>
                         </div>
-                        <a href="javascript:void(0)" class="menu-item" onclick="openGlobalAccountModal()">
+                        <a href="/account" target="_blank" rel="noopener" class="menu-item">
                             <i class="fas fa-user-gear"></i> Setting Akun
                         </a>
                         <a href="/portal" class="menu-item">

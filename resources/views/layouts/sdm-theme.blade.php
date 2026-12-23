@@ -9,8 +9,8 @@
 <link rel="shortcut icon" href="{{ asset('images/logo-stitma.jpg') }}" type="image/x-icon">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/sdm/css/global-sdm.css">
-<link rel="stylesheet" href="/assets/sdm/css/modul-app.css">
+<link rel="stylesheet" href="/assets/sdm/css/global-sdm.css?v={{ @filemtime(public_path('assets/sdm/css/global-sdm.css')) ?: '1' }}">
+<link rel="stylesheet" href="/assets/sdm/css/modul-app.css?v={{ @filemtime(public_path('assets/sdm/css/modul-app.css')) ?: '1' }}">
 @stack('scripts_head')
 <style>
     .page-content { padding: 20px 30px 30px; }
@@ -48,6 +48,24 @@
                 </div>
             </div>
             <div class="user-area" style="display:flex; align-items:center; gap:12px; position:relative;">
+                <!-- Tombol Notifikasi -->
+                <button type="button" id="btn-notif-bell" onclick="toggleNotifPopup(event)" title="Notifikasi &amp; Pengumuman"
+                        style="position:relative; width:38px; height:38px; border-radius:50%; border:1px solid #e0e0e0; background:#fff; color:#555; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; font-size:1rem; transition:all 0.2s;">
+                    <i class="fas fa-bell"></i>
+                </button>
+                <div id="notif-popup" style="display:none;">
+                    <div style="padding:12px 16px; background:#fafafa; border-bottom:1px solid #eee; display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-weight:700; font-size:0.85rem; color:#143836; display:flex; align-items:center; gap:8px;">
+                            <i class="fas fa-bullhorn" style="color:var(--primary);"></i> Notifikasi Sistem
+                        </span>
+                        <button type="button" onclick="toggleNotifPopup(event, true)" style="background:none; border:none; color:#888; font-size:1.1rem; cursor:pointer; line-height:1;">&times;</button>
+                    </div>
+                    <div style="text-align:center; padding:18px 14px; color:#889998; font-size:0.8rem;">
+                        <i class="fas fa-check-circle" style="color:var(--primary); font-size:1.4rem; display:block; margin-bottom:6px;"></i>
+                        Tidak ada notifikasi baru saat ini.
+                    </div>
+                </div>
+
                 <div class="user-profile" onclick="toggleProfileMenu()">
                     <div class="user-avatar-wrapper">
                         <div class="avatar-circle">{{ mb_substr(auth()->user()->name, 0, 1) }}</div>
@@ -59,6 +77,7 @@
                         <div class="user-name-label">{{ auth()->user()->name }}</div>
                         <div class="user-role-label">Admin</div>
                     </div>
+                    <a href="{{ route('account.edit') }}" target="_blank" rel="noopener" class="menu-item"><i class="fas fa-user-gear"></i> Setting Akun</a>
                     <a href="/portal" class="menu-item"><i class="fas fa-table-cells-large"></i> Pilih Modul</a>
                     <div style="border-top:1px solid #eee; margin:5px 0;"></div>
                     <form method="POST" action="{{ route('logout') }}">
@@ -79,8 +98,74 @@
             @endif
             @yield('content')
         </main>
+        <footer class="sdm-footer">
+            <span>&copy; 2026 <strong>IT Support STITMA</strong></span>
+            <span class="sdm-footer-dot">&middot;</span>
+            <span>Developed by <strong>Nopal</strong></span>
+        </footer>
     </div>
 </div>
+<script>
+    (function () {
+        const dateEl = document.getElementById('current-date');
+        const clockEl = document.getElementById('digital-clock');
+        const dateOptions = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
+
+        function updateDate() {
+            if (!dateEl) return;
+            const now = new Date();
+            const masehi = now.toLocaleDateString('id-ID', dateOptions);
+            let hijri = '';
+            try {
+                const parts = new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura', {
+                    day: 'numeric', month: 'long', year: 'numeric'
+                }).formatToParts(now);
+                const d = parts.find(p => p.type === 'day')?.value || '';
+                const m = parts.find(p => p.type === 'month')?.value || '';
+                const y = parts.find(p => p.type === 'year')?.value || '';
+                if (d && m && y) hijri = `${d} ${m} ${y} H`;
+            } catch (_) {}
+            dateEl.innerText = hijri ? `${masehi}  \u00B7  ${hijri}` : masehi;
+        }
+
+        function updateClock() {
+            if (!clockEl) return;
+            const now = new Date();
+            clockEl.innerText = now.toLocaleTimeString('id-ID', {
+                hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+            }).replace(/\./g, ':');
+        }
+
+        window.toggleSidebar = function () {
+            document.querySelector('.sidebar')?.classList.toggle('active');
+            document.getElementById('sidebar-overlay')?.classList.toggle('active');
+        };
+        window.toggleProfileMenu = function () {
+            const notif = document.getElementById('notif-popup');
+            if (notif) notif.style.display = 'none';
+            document.getElementById('profile-menu')?.classList.toggle('show');
+        };
+        window.toggleNotifPopup = function (e, forceClose) {
+            if (e) e.stopPropagation();
+            const popup = document.getElementById('notif-popup');
+            if (!popup) return;
+            document.getElementById('profile-menu')?.classList.remove('show');
+            popup.style.display = forceClose ? 'none' : (popup.style.display === 'block' ? 'none' : 'block');
+        };
+
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('.user-area')) {
+                document.getElementById('profile-menu')?.classList.remove('show');
+                const notif = document.getElementById('notif-popup');
+                if (notif) notif.style.display = 'none';
+            }
+        });
+
+        updateDate();
+        updateClock();
+        setInterval(updateClock, 1000);
+    })();
+</script>
 @stack('scripts')
 @include('partials.loading-screen')
 </body>

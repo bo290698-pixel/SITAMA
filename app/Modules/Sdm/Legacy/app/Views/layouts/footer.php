@@ -1,4 +1,4 @@
-﻿            </main>
+            </main>
             <footer class="sdm-footer">
                 <span>&copy; 2026 <strong>IT Support STITMA</strong></span>
                 <span class="sdm-footer-dot">&middot;</span>
@@ -11,7 +11,7 @@
 
     <!-- Loading Overlay (Lokal Login) -->
     <div id="loading-screen" class="loading-overlay">
-        <div style="position: relative; display: flex; justify-content: center; align-items: center;">
+        <div class="sdm-loading-circle">
             <div class="spinner"></div>
             <img src="<?= legacy_sdm_url('img/logo.png'); ?>" 
                  style="position: absolute; width: 64px; height: 64px; object-fit: contain;" 

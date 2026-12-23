@@ -756,7 +756,11 @@ function openDetailModal(data = null, targetTab = null) {
                 // Populate Account Fields & Local Role
                 document.getElementById('acc-status').value = p.is_active;
                 document.getElementById('acc-email').value = p.email_institusi;
-                if (document.getElementById('acc-role')) document.getElementById('acc-role').value = p.role || 'user';
+                const currentRole = p.role || 'user';
+                if (document.getElementById('acc-role')) document.getElementById('acc-role').value = currentRole;
+                document.querySelectorAll('#module-akses-box input[name="akses[sdm][]"]').forEach(cb => {
+                    cb.checked = (cb.value === currentRole);
+                });
 
                 // Photo Handling
                 const previewFoto = document.getElementById('preview-foto');
@@ -1005,7 +1009,14 @@ function savePegawaiChanges() {
 
     // Collect Local Role & PIN Fingerspot from form-sdm-akun
     const roleField = document.getElementById('acc-role');
-    if (roleField) extra.role = roleField.value;
+    const checkedRoles = Array.from(document.querySelectorAll('#module-akses-box input[name="akses[sdm][]"]:checked')).map(cb => cb.value);
+    if (checkedRoles.length > 0) {
+        const primaryRole = checkedRoles.includes('admin') ? 'admin' : (checkedRoles.includes('viewer') ? 'viewer' : 'user');
+        extra.role = primaryRole;
+        if (roleField) roleField.value = primaryRole;
+    } else if (roleField) {
+        extra.role = roleField.value;
+    }
 
     if (pinField) extra.pin_fingerspot = pinField.value;
 
@@ -4395,3 +4406,39 @@ function refreshAdminDashboardStats() {
         })
         .catch(() => {});
 }
+
+
+// --- AUTO-POLLING RINGAN (30 detik, hanya saat tab aktif) ---
+(function () {
+    const INTERVAL_MS = 30000;
+    setInterval(() => {
+        if (document.hidden) return;
+        const dash = document.getElementById('section-dashboard');
+        const izin = document.getElementById('section-izin');
+        const cuti = document.getElementById('section-cuti');
+
+        if (typeof refreshAdminDashboardStats === 'function' && dash) {
+            refreshAdminDashboardStats();
+        }
+        if (izin && izin.style.display !== 'none' && typeof loadIzinList === 'function') {
+            loadIzinList();
+        }
+        if (cuti && cuti.style.display !== 'none' && typeof loadAdminCutiList === 'function') {
+            loadAdminCutiList();
+        }
+    }, INTERVAL_MS);
+})();
+
+
+// Toggle lihat/sembunyikan data sensitif (NIK, NPWP, Rekening, BPJS)
+window.toggleSensitiveField = function (btn) {
+    const wrap = btn.closest('.sensitive-input-wrap');
+    const input = wrap ? wrap.querySelector('input') : null;
+    const icon = btn.querySelector('i');
+    if (!input) return;
+    const isHidden = input.type === 'password';
+    input.type = isHidden ? 'text' : 'password';
+    if (icon) {
+        icon.className = isHidden ? 'fas fa-eye-slash' : 'fas fa-eye';
+    }
+};
