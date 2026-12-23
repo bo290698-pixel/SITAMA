@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * View for Performance Evaluation Report Export
  * Variable $data is passed from DashboardController
@@ -16,7 +16,7 @@
         th, td { border: 1px solid #000; padding: 8px; font-size: 0.9rem; }
         th { background-color: #f2f2f2; font-weight: bold; }
         .badge { padding: 2px 5px; font-weight: bold; }
-        .badge-green { color: #2e7d32; }
+        .badge-green { color: #14544f; }
         .badge-orange { color: #ef6c00; }
         .badge-red { color: #c62828; }
     </style>

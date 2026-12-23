@@ -264,7 +264,7 @@
                                  
                                  <div style="margin-top: 5px;">
                                      <?php if ($percent == 100): ?>
-                                         <span class="badge" style="background: #e4f1ef; color: #14544f; font-size: 0.6rem; padding: 2px 8px; border: 1px solid #b3e5fc; line-height: 1;">Lengkap</span>
+                                         <span class="badge" style="background: #e4f1ef; color: #14544f; font-size: 0.6rem; padding: 2px 8px; border: 1px solid #d2e3e0; line-height: 1;">Lengkap</span>
                                      <?php else: ?>
                                          <span class="badge" style="background: #fff3e0; color: #e65100; font-size: 0.6rem; padding: 2px 8px; border: 1px solid #ffe0b2; line-height: 1;">Tidak Lengkap</span>
                                      <?php endif; ?>
@@ -500,8 +500,8 @@
                             <div class="form-group" style="margin-top: 25px;">
                                 <label style="font-size: 0.75rem; color: #64748b; font-weight: 600; text-transform: uppercase;">Status Kepegawaian</label>
                                 <select class="form-control" id="acc-status" style="font-weight: 700; text-align: center; border: none; background: transparent; pointer-events: none;" disabled>
-                                    <option value="1" style="color: #22c55e;">â— AKTIF (Sistem)</option>
-                                    <option value="0" style="color: #ef4444;">â— NON-AKTIF</option>
+                                    <option value="1" style="color: #22c55e;">Ã¢â€”Â AKTIF (Sistem)</option>
+                                    <option value="0" style="color: #ef4444;">Ã¢â€”Â NON-AKTIF</option>
                                 </select>
                             </div>
                             
@@ -975,26 +975,26 @@
 
 <!-- SECTION 3: IZIN & CUTI -->
 <div id="section-izin" class="view-section" style="display: none;">
-    <div class="izin-filter-bar" style="margin-bottom: 20px;">
-        <h2 class="page-title" style="margin-bottom: 0;">Validasi Pengajuan Izin</h2>
-        <div class="izin-filter-inputs">
-            <div class="izin-filter-date-group">
-                <label>Periode:</label>
-                <input type="date" id="filter-izin-start" onchange="loadIzinList()">
-                <span>s/d</span>
-                <input type="date" id="filter-izin-end" onchange="loadIzinList()">
-            </div>
-            <select id="filter-izin-status" onchange="loadIzinList()">
-                <option value="">Semua Status</option>
-                <option value="Pending">Pending</option>
-                <option value="Approved">Disetujui</option>
-                <option value="Rejected">Ditolak</option>
-            </select>
-            <input type="text" id="filter-izin-search" placeholder="Cari nama pegawai..." onkeyup="loadIzinList()">
-        </div>
-    </div>
+    <h2 class="page-title">Validasi Pengajuan Izin</h2>
 
     <div class="card">
+        <div class="izin-filter-bar" style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid #eef3f2;">
+            <div class="izin-filter-inputs" style="width: 100%; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <div class="izin-filter-date-group">
+                    <label>Periode:</label>
+                    <input type="date" id="filter-izin-start" onchange="loadIzinList()">
+                    <span>s/d</span>
+                    <input type="date" id="filter-izin-end" onchange="loadIzinList()">
+                </div>
+                <select id="filter-izin-status" onchange="loadIzinList()">
+                    <option value="">Semua Status</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Approved">Disetujui</option>
+                    <option value="Rejected">Ditolak</option>
+                </select>
+                <input type="text" id="filter-izin-search" placeholder="Cari nama pegawai..." onkeyup="loadIzinList()" style="flex: 1; min-width: 200px;">
+            </div>
+        </div>
         <div class="table-container">
             <table class="custom-table" id="table-izin-admin">
                 <thead>
@@ -1015,26 +1015,26 @@
 
 <!-- SECTION 3B: VALIDASI PENGAJUAN CUTI -->
 <div id="section-cuti" class="view-section" style="display: none;">
-    <div class="izin-filter-bar" style="margin-bottom: 20px;">
-        <h2 class="page-title" style="margin-bottom: 0;">Validasi Pengajuan Cuti</h2>
-        <div class="izin-filter-inputs">
-            <div class="izin-filter-date-group">
-                <label>Periode:</label>
-                <input type="date" id="filter-cuti-start" onchange="loadAdminCutiList()">
-                <span>s/d</span>
-                <input type="date" id="filter-cuti-end" onchange="loadAdminCutiList()">
-            </div>
-            <select id="filter-cuti-status" onchange="loadAdminCutiList()">
-                <option value="">Semua Status</option>
-                <option value="Pending">Pending</option>
-                <option value="Approved">Disetujui</option>
-                <option value="Rejected">Ditolak</option>
-            </select>
-            <input type="text" id="filter-cuti-search" placeholder="Cari nama pegawai..." onkeyup="loadAdminCutiList()">
-        </div>
-    </div>
+    <h2 class="page-title">Validasi Pengajuan Cuti</h2>
 
     <div class="card">
+        <div class="izin-filter-bar" style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid #eef3f2;">
+            <div class="izin-filter-inputs" style="width: 100%; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <div class="izin-filter-date-group">
+                    <label>Periode:</label>
+                    <input type="date" id="filter-cuti-start" onchange="loadAdminCutiList()">
+                    <span>s/d</span>
+                    <input type="date" id="filter-cuti-end" onchange="loadAdminCutiList()">
+                </div>
+                <select id="filter-cuti-status" onchange="loadAdminCutiList()">
+                    <option value="">Semua Status</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Approved">Disetujui</option>
+                    <option value="Rejected">Ditolak</option>
+                </select>
+                <input type="text" id="filter-cuti-search" placeholder="Cari nama pegawai..." onkeyup="loadAdminCutiList()" style="flex: 1; min-width: 200px;">
+            </div>
+        </div>
         <div class="table-container">
             <table class="custom-table" id="table-cuti-admin">
                 <thead>
@@ -1195,44 +1195,35 @@
 
 <!-- SECTION 4: KONTROL PRESENSI -->
 <div id="section-presensi" class="view-section" style="display: none;">
-    <div class="flex-between-responsive" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; gap: 15px;">
-        <h2 class="page-title" style="margin-bottom: 0;">Kontrol Presensi Harian</h2>
-        <div class="action-group" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-            <?php if ($user_role !== 'viewer'): ?>
-            <button onclick="syncFingerspot()" class="btn-save" style="background: #14544f; border: none; padding: 8px 15px; border-radius: 6px; font-size: 0.75rem; display: flex; align-items: center; gap: 8px; white-space: nowrap;">
-                <i class="fas fa-sync-alt" id="sync-icon"></i> <span>Tarik Data API</span>
-            </button>
-            <?php endif; ?>
-            <button onclick="exportExcelHarian()" class="btn-save" style="background: #1b5e20; border: none; padding: 8px 15px; border-radius: 6px; font-size: 0.75rem; display: flex; align-items: center; gap: 8px; white-space: nowrap;">
-                <i class="fas fa-file-excel"></i> <span>Export Excel</span>
-            </button>
-            <input type="date" id="presenceDateFilter" value="<?= $filter_date; ?>" class="form-control" style="width: 140px; font-size: 0.75rem; margin: 0;" onchange="changePresenceDate(this.value)">
-            <input type="text" id="searchPresenceInput" class="search-input-responsive" placeholder="Cari nama pegawai..." style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; width: 220px; font-size: 0.75rem;" onkeyup="filterPresenceTable()">
-        </div>
-    </div>
-
+    <h2 class="page-title">Kontrol Presensi Harian</h2>
 
     <div class="card">
-        <div class="section-divider section-divider-header" style="margin: 0 0 15px 0; border-bottom: 2px solid #f0f0f0; padding-bottom: 15px; display: block;">
-            <div class="section-divider-inner">
-                <div class="section-divider-title">
-                    <i class="fas fa-user-check" style="color: var(--primary); font-size: 1.2rem;"></i>
-                    <h3 style="margin: 0; font-size: 1rem; color: #333;">Status Kehadiran Hari Ini</h3>
-                </div>
-                <div class="section-divider-actions">
-                    <select id="filter-presence-status" onchange="filterPresenceTable()" style="padding: 6px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.75rem; background: white; color: #555; outline: none;">
-                        <option value="">Semua Status</option>
-                        <option value="Hadir">Hadir</option>
-                        <option value="Dinas Luar">Dinas Luar</option>
-                        <option value="Izin">Izin</option>
-                        <option value="Cuti">Cuti</option>
-                        <option value="Alpha">Alpha</option>
-                        <option value="Belum Absen">Belum Absen</option>
-                    </select>
-                    <span style="font-size: 0.7rem; color: #888; background: #f5f5f5; padding: 4px 10px; border: 1px solid #eee; border-radius: 20px; white-space: nowrap;">
-                        <i class="fas fa-users"></i> Total: <?= count($presensi_all); ?>
-                    </span>
-                </div>
+        <div class="flex-between-responsive" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid #eef3f2;">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <input type="text" id="searchPresenceInput" class="search-input-responsive" placeholder="Cari nama pegawai..." style="height: 38px; padding: 0 14px; border: 1.5px solid #dbe6e4; border-radius: 10px; width: 230px; font-size: 0.82rem; background: #fbfdfd;" onkeyup="filterPresenceTable()">
+                <input type="date" id="presenceDateFilter" value="<?= $filter_date; ?>" class="form-control" style="height: 38px; width: 150px; font-size: 0.82rem; margin: 0; border-radius: 10px;" onchange="changePresenceDate(this.value)">
+                <select id="filter-presence-status" onchange="filterPresenceTable()" style="height: 38px; padding: 0 28px 0 12px; border: 1.5px solid #dbe6e4; border-radius: 10px; font-size: 0.82rem; background: #fbfdfd; color: #143836; outline: none; cursor: pointer;">
+                    <option value="">Semua Status</option>
+                    <option value="Hadir">Hadir</option>
+                    <option value="Dinas Luar">Dinas Luar</option>
+                    <option value="Izin">Izin</option>
+                    <option value="Cuti">Cuti</option>
+                    <option value="Alpha">Alpha</option>
+                    <option value="Belum Absen">Belum Absen</option>
+                </select>
+            </div>
+            <div class="action-group" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                <span style="height: 38px; display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; color: #5b7371; background: #f3f7f6; padding: 0 12px; border: 1px solid #dbe6e4; border-radius: 10px; white-space: nowrap;">
+                    <i class="fas fa-users"></i> Total: <?= count($presensi_all); ?>
+                </span>
+                <?php if ($user_role !== 'viewer'): ?>
+                <button onclick="syncFingerspot()" class="btn-save" style="height: 38px; padding: 0 16px; border: none; border-radius: 10px; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;">
+                    <i class="fas fa-sync-alt" id="sync-icon"></i> <span>Tarik Data API</span>
+                </button>
+                <?php endif; ?>
+                <button onclick="exportExcelHarian()" class="btn-cancel" style="height: 38px; padding: 0 16px; background: #e4f1ef; color: #14544f; border: 1px solid #d2e3e0; border-radius: 10px; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;">
+                    <i class="fas fa-file-excel"></i> <span>Export Excel</span>
+                </button>
             </div>
         </div>
         

@@ -195,7 +195,7 @@ body {
     transform: translateX(-50%);
     font-size: 0.72rem;
     font-style: italic;
-    color: #00796b;
+    color: #0d3b38;
     max-width: 400px;
     text-align: center;
     line-height: 1.4;
@@ -331,7 +331,7 @@ body {
     height: 38px;
     border-radius: 50%;
     object-fit: cover;
-    border: 2px solid #e0f2f1;
+    border: 2px solid #e4f1ef;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
 }
 
@@ -504,12 +504,12 @@ body {
 
 .toast-success {
     border-color: #4caf50;
-    color: #2e7d32;
+    color: #14544f;
 }
 
 .toast-info {
     border-color: #2196f3;
-    color: #1565c0;
+    color: #0d3b38;
 }
 
 .toast-warning {
@@ -707,7 +707,7 @@ body {
 }
 
 .tab-btn:hover {
-    background: #e0f2f1;
+    background: #e4f1ef;
     color: var(--primary);
 }
 
@@ -760,8 +760,8 @@ body {
 }
 
 .bg-green {
-    background: #e8f5e9;
-    color: #2e7d32;
+    background: #e4f1ef;
+    color: #14544f;
 }
 
 .bg-red {
@@ -770,8 +770,8 @@ body {
 }
 
 .bg-blue {
-    background: #e3f2fd;
-    color: #1976d2;
+    background: #e4f1ef;
+    color: #14544f;
 }
 
 /* Access Grid */
@@ -1580,7 +1580,7 @@ nav-user-profil {
 
 
 /* =====================================================================
-   Theme Alignment — Standar Desain Login & Portal SITAMA
+   Theme Alignment â€” Standar Desain Login & Portal SITAMA
    ===================================================================== */
 .card,
 .stat-card {
@@ -1628,7 +1628,7 @@ nav-user-profil {
 
 
 /* =====================================================================
-   Full SDM UI Overhaul — Standar Desain Login & Portal SITAMA
+   Full SDM UI Overhaul â€” Standar Desain Login & Portal SITAMA
    (Seluruh menu, ID, dan fungsi JS tetap 100% utuh)
    ===================================================================== */
 
@@ -1840,7 +1840,7 @@ nav-user-profil {
 
 
 /* =====================================================================
-   Monochrome Teal Refinement — Bersih, Tenang, Modern & Elegan
+   Monochrome Teal Refinement â€” Bersih, Tenang, Modern & Elegan
    ===================================================================== */
 
 /* Seragamkan ikon stat card (menggantikan gradasi warna-warni inline) */
@@ -1943,7 +1943,7 @@ nav-user-profil {
 
 
 /* =====================================================================
-   Final Polish: Opsi A (Soft Mint Wash) + Poin 1–3
+   Final Polish: Opsi A (Soft Mint Wash) + Poin 1â€“3
    ===================================================================== */
 
 /* Opsi A: Background Soft Mint / Teal Wash (tanpa abu-abu) */
@@ -1981,7 +1981,7 @@ body,
 
 
 /* =====================================================================
-   Full Menu Component Overhaul — Selaras Tema Sidebar (#0d3b38 - #14544f)
+   Full Menu Component Overhaul â€” Selaras Tema Sidebar (#0d3b38 - #14544f)
    ===================================================================== */
 
 /* Tabs & Segmented Controls (Data Master, Presensi, Izin, Cuti, dll.) */
@@ -2310,7 +2310,7 @@ input[type="radio"] {
 }
 
 
-/* Tanggal Masehi · Hijriah & Jam stabil (tidak lompat/wrap) */
+/* Tanggal Masehi Â· Hijriah & Jam stabil (tidak lompat/wrap) */
 .header-date {
     white-space: nowrap;
 }
@@ -2343,4 +2343,33 @@ input[type="radio"] {
 
 .sdm-footer-dot {
     opacity: 0.45;
+}
+
+
+/* =====================================================================
+   Standardisasi Seluruh Tabel Modul SDM
+   ===================================================================== */
+.table-container {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid #e4eeec;
+    background: #ffffff;
+}
+
+.custom-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.custom-table thead th:first-child {
+    border-top-left-radius: 11px;
+}
+
+.custom-table thead th:last-child {
+    border-top-right-radius: 11px;
+}
+
+.custom-table tbody tr:hover td {
+    background-color: #f4f9f8;
 }

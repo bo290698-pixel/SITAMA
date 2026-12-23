@@ -387,7 +387,7 @@ function initDate() {
         } catch (e) {
             hijri = '';
         }
-        dateEl.innerText = hijri ? `${masehi}  ·  ${hijri}` : masehi;
+        dateEl.innerText = hijri ? `${masehi}  \u00B7  ${hijri}` : masehi;
     }
 }
 
@@ -1190,7 +1190,7 @@ function validatePassword(pass, msgBoxId = 'password-validation-msg', ruleIdPref
         if (el) {
             const icon = el.querySelector('i');
             const ok = rules[rule];
-            el.style.color = ok ? '#2e7d32' : '#e57373';
+            el.style.color = ok ? '#14544f' : '#e57373';
             if (icon) icon.className = ok ? 'fas fa-circle-check' : 'fas fa-circle-xmark';
         }
     });
@@ -1960,7 +1960,7 @@ function handleFileSelect(input) {
 
     if (input.files.length > 0) {
         const file = input.files[0];
-        fileNameDisplay.innerHTML = `<i class="fas fa-file-csv" style="color: #2e7d32;"></i> <strong>${file.name}</strong><br><small style="color: #888;">${(file.size / 1024).toFixed(2)} KB</small>`;
+        fileNameDisplay.innerHTML = `<i class="fas fa-file-csv" style="color: #14544f;"></i> <strong>${file.name}</strong><br><small style="color: #888;">${(file.size / 1024).toFixed(2)} KB</small>`;
         btnImport.disabled = false;
     } else {
         fileNameDisplay.innerHTML = 'Klik untuk pilih file atau seret ke sini';
@@ -2130,7 +2130,7 @@ function openFamilyActionModal(type, data = null) {
         famPegawaiId.value = idPegawaiField.value;
     }
 
-    // Tampilkan modal â€” gunakan style.display langsung sebagai fallback
+    // Tampilkan modal Ã¢â‚¬â€ gunakan style.display langsung sebagai fallback
     modal.classList.add('active');
     modal.style.display = 'flex';
 }
@@ -2533,7 +2533,7 @@ function renderPegawaiTable() {
     if (info) {
         info.textContent = total === 0
             ? 'Menampilkan 0 dari 0 data'
-            : `Menampilkan ${start + 1}–${Math.min(end, total)} dari ${total} data`;
+            : `Menampilkan ${start + 1}â€“${Math.min(end, total)} dari ${total} data`;
     }
 
     const btnWrap = document.getElementById('pegawaiPageButtons');
@@ -2929,7 +2929,7 @@ function renderPresenceSudahRow(p, working_hours = null) {
         <tr>
             <td>
                 <div style="display: flex; align-items: center; gap: 10px;">
-                    <div class="avatar-circle" style="width: 30px; height: 30px; font-size: 0.7rem; background: #e8f5e9; color: #2e7d32;">
+                    <div class="avatar-circle" style="width: 30px; height: 30px; font-size: 0.7rem; background: #e4f1ef; color: #14544f;">
                         ${initial}
                     </div>
                     <div style="line-height: 1.2;">
@@ -2984,7 +2984,7 @@ function renderPresenceBelumRow(p) {
             <td class="text-center" data-label="Kirim Pengingat">
                 <div style="display: flex; gap: 5px; justify-content: flex-start;">
                     ${window.USER_ROLE !== 'viewer' ? `
-                    <button class="action-btn" style="background: #e1f5fe; color: #0288d1;" title="Kirim WA Pengingat" onclick="sendWANudge('${p.nama_lengkap}', '${p.unit_utama || 'Unit'}', '${p.wa || ''}')"><i class="fab fa-whatsapp"></i></button>
+                    <button class="action-btn" style="background: #e4f1ef; color: #14544f;" title="Kirim WA Pengingat" onclick="sendWANudge('${p.nama_lengkap}', '${p.unit_utama || 'Unit'}', '${p.wa || ''}')"><i class="fab fa-whatsapp"></i></button>
                     <button class="action-btn btn-edit" title="Input Manual" onclick="openPresenceModal(${JSON.stringify(p).replace(/"/g, '&quot;')})"><i class="fas fa-plus"></i></button>
                     ` : '<span style="color:#bbb;font-size:0.75rem;">-</span>'}
                 </div>
@@ -3113,7 +3113,7 @@ function renderAdminCutiTable(data) {
         let saldoNote = '';
 
         if (item.status === 'Approved') {
-            saldoNote = `<div style="font-size: 0.68rem; color: #2e7d32; font-weight: 600; margin-top: 3px;"><i class="fas fa-check-circle"></i> Berkurang ${numDays} Hari</div>`;
+            saldoNote = `<div style="font-size: 0.68rem; color: #14544f; font-weight: 600; margin-top: 3px;"><i class="fas fa-check-circle"></i> Berkurang ${numDays} Hari</div>`;
         } else if (item.status === 'Pending') {
             const afterApprove = Math.max(0, currentSaldo - numDays);
             saldoNote = `<div style="font-size: 0.68rem; color: #e65100; font-weight: 600; margin-top: 3px;"><i class="fas fa-arrow-down"></i> Sisa jadi ${afterApprove} Hari jika disetujui</div>`;
@@ -3149,7 +3149,7 @@ function renderAdminCutiTable(data) {
                             <i class="fas fa-eye"></i>
                         </button>
                         ${item.status === 'Approved' ? `
-                        <button type="button" class="action-btn" style="background: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9;" title="Generate Surat Cuti" onclick="openGenerateSurat(${item.id_izin})">
+                        <button type="button" class="action-btn" style="background: #e4f1ef; color: #14544f; border: 1px solid #c8e6c9;" title="Generate Surat Cuti" onclick="openGenerateSurat(${item.id_izin})">
                             <i class="fas fa-print"></i>
                         </button>
                         ` : ''}
@@ -3205,11 +3205,11 @@ function renderIzinTable(data) {
                 <td class="text-center"><span class="badge ${statusBadge}">${item.status}</span></td>
                 <td class="text-center">
                     <div style="display: flex; gap: 5px; justify-content: center; align-items: center;">
-                        <button type="button" class="action-btn" style="background: #e3f2fd; color: #1976d2; border: 1px solid #bbdefb;" title="Lihat Detail" onclick="openIzinDetailModal(${item.id_izin}, 'izin', window.USER_ROLE === 'viewer')">
+                        <button type="button" class="action-btn" style="background: #e4f1ef; color: #14544f; border: 1px solid #bbdefb;" title="Lihat Detail" onclick="openIzinDetailModal(${item.id_izin}, 'izin', window.USER_ROLE === 'viewer')">
                             <i class="fas fa-eye"></i>
                         </button>
                         ${item.status === 'Approved' ? `
-                        <button type="button" class="action-btn" style="background: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9;" title="Generate Surat Izin" onclick="openGenerateSurat(${item.id_izin})">
+                        <button type="button" class="action-btn" style="background: #e4f1ef; color: #14544f; border: 1px solid #c8e6c9;" title="Generate Surat Izin" onclick="openGenerateSurat(${item.id_izin})">
                             <i class="fas fa-print"></i>
                         </button>
                         ` : ''}
@@ -3255,7 +3255,7 @@ function openIzinDetailModal(idIzin, listType = 'izin', isUser = false) {
                 ? '<i class="fas fa-umbrella-beach"></i> Detail Pengajuan Cuti Anda'
                 : '<i class="fas fa-umbrella-beach"></i> Detail Validasi Pengajuan Cuti';
         } else {
-            modalHeader.style.background = 'linear-gradient(135deg, #1976d2 0%, #1565c0 100%)';
+            modalHeader.style.background = 'linear-gradient(135deg, #14544f 0%, #0d3b38 100%)';
             modalHeader.querySelector('h4').innerHTML = isUserView
                 ? '<i class="fas fa-file-signature"></i> Detail Pengajuan Izin Anda'
                 : '<i class="fas fa-file-signature"></i> Detail Validasi Pengajuan Izin';
@@ -3322,18 +3322,18 @@ function openIzinDetailModal(idIzin, listType = 'izin', isUser = false) {
                             <span style="color: #6a1b9a; font-weight: 600;"><i class="fas fa-umbrella-beach"></i> Saldo Cuti Saat Ini:</span>
                             <strong style="color: #6a1b9a; font-size: 0.95rem;">${currentSaldo} / 12 Hari</strong>
                         </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: #2e7d32; border-top: 1px dashed #ce93d8; padding-top: 6px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: #14544f; border-top: 1px dashed #ce93d8; padding-top: 6px;">
                             <span><i class="fas fa-arrow-down"></i> Saldo Jika Disetujui (-${diffDaysNum} Hari):</span>
-                            <strong style="font-size: 0.95rem; color: #2e7d32;">${afterApprove} / 12 Hari</strong>
+                            <strong style="font-size: 0.95rem; color: #14544f;">${afterApprove} / 12 Hari</strong>
                         </div>
                     </div>
                 `;
             } else if (item.status === 'Approved') {
                 cutiSaldoBox.innerHTML = `
-                    <div style="background: #e8f5e9; border: 1px solid #c8e6c9; border-radius: 8px; padding: 10px 14px;">
+                    <div style="background: #e4f1ef; border: 1px solid #c8e6c9; border-radius: 8px; padding: 10px 14px;">
                         <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem;">
-                            <span style="color: #2e7d32; font-weight: 600;"><i class="fas fa-check-circle"></i> Sisa Saldo Cuti Pegawai:</span>
-                            <strong style="color: #2e7d32; font-size: 0.95rem;">${currentSaldo} / 12 Hari</strong>
+                            <span style="color: #14544f; font-weight: 600;"><i class="fas fa-check-circle"></i> Sisa Saldo Cuti Pegawai:</span>
+                            <strong style="color: #14544f; font-size: 0.95rem;">${currentSaldo} / 12 Hari</strong>
                         </div>
                         <div style="font-size: 0.72rem; color: #555; margin-top: 4px;">
                             *Pengajuan cuti ${diffDaysNum} hari ini telah disetujui dan saldo cuti pegawai berkurang.
@@ -3372,7 +3372,7 @@ function openIzinDetailModal(idIzin, listType = 'izin', isUser = false) {
             const fileName = item.file_lampiran.split('/').pop();
             const isImg = /\.(jpg|jpeg|png|gif|webp)$/i.test(fileName);
             const iconClass = isImg ? 'fa-file-image' : 'fa-file-pdf';
-            const iconColor = isImg ? '#1976d2' : '#e53935';
+            const iconColor = isImg ? '#14544f' : '#e53935';
             const imgPreview = isImg ? `<div style="margin-top: 10px; text-align: center; background: #fff; padding: 6px; border: 1px solid #e0e0e0; border-radius: 6px;"><a href="${fileUrl}" target="_blank" rel="noopener noreferrer"><img src="${fileUrl}" alt="Preview Lampiran" style="max-width: 100%; max-height: 220px; border-radius: 4px; object-fit: contain;" onerror="this.parentElement.parentElement.style.display='none'"></a></div>` : '';
 
             lampContainer.innerHTML = `
@@ -3380,7 +3380,7 @@ function openIzinDetailModal(idIzin, listType = 'izin', isUser = false) {
                     <span style="font-size: 0.75rem; color: #444; word-break: break-all;">
                         <i class="fas ${iconClass}" style="color: ${iconColor}; margin-right: 6px; font-size: 0.85rem;"></i> ${fileName}
                     </span>
-                    <a href="${fileUrl}" target="_blank" rel="noopener noreferrer" class="btn-save" style="background: #1976d2; color: #fff; padding: 5px 12px; font-size: 0.75rem; border-radius: 4px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;">
+                    <a href="${fileUrl}" target="_blank" rel="noopener noreferrer" class="btn-save" style="background: #14544f; color: #fff; padding: 5px 12px; font-size: 0.75rem; border-radius: 4px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;">
                         <i class="fas fa-external-link-alt"></i> Buka Berkas
                     </a>
                 </div>
@@ -3405,7 +3405,7 @@ function openIzinDetailModal(idIzin, listType = 'izin', isUser = false) {
                     <button type="button" class="btn-save" style="background: #c62828; color: #fff; padding: 7px 15px; font-size: 0.8rem; border-radius: 6px; border: none; cursor: pointer; display: flex; align-items: center; gap: 5px;" onclick="handleIzinAction(${item.id_izin}, 'Rejected', '${typeParam}')">
                         <i class="fas fa-times"></i> Tolak
                     </button>
-                    <button type="button" class="btn-save" style="background: #2e7d32; color: #fff; padding: 7px 15px; font-size: 0.8rem; border-radius: 6px; border: none; cursor: pointer; display: flex; align-items: center; gap: 5px;" onclick="handleIzinAction(${item.id_izin}, 'Approved', '${typeParam}')">
+                    <button type="button" class="btn-save" style="background: #14544f; color: #fff; padding: 7px 15px; font-size: 0.8rem; border-radius: 6px; border: none; cursor: pointer; display: flex; align-items: center; gap: 5px;" onclick="handleIzinAction(${item.id_izin}, 'Approved', '${typeParam}')">
                         <i class="fas fa-check"></i> Setujui (Approve)
                     </button>
                 `;
@@ -3417,7 +3417,7 @@ function openIzinDetailModal(idIzin, listType = 'izin', isUser = false) {
                 `;
             } else {
                 actionBtns.innerHTML = `
-                    <button type="button" class="btn-save" style="background: #fff; color: #2e7d32; border: 1px solid #2e7d32; padding: 6px 12px; font-size: 0.75rem; border-radius: 6px; cursor: pointer;" title="Ubah Status ke Setujui" onclick="handleIzinAction(${item.id_izin}, 'Approved', '${typeParam}')">
+                    <button type="button" class="btn-save" style="background: #fff; color: #14544f; border: 1px solid #14544f; padding: 6px 12px; font-size: 0.75rem; border-radius: 6px; cursor: pointer;" title="Ubah Status ke Setujui" onclick="handleIzinAction(${item.id_izin}, 'Approved', '${typeParam}')">
                         <i class="fas fa-check"></i> Ubah ke Setujui
                     </button>
                 `;
@@ -3646,11 +3646,11 @@ function renderUserIzinTable(data, targetId = 'tbody-user-izin') {
                 </div>
                 <div style="display: flex; justify-content: flex-end; align-items: center; gap: 6px; border-top: 1px dashed #eee; padding-top: 8px;">
                     ${item.status === 'Approved' ? `
-                    <button type="button" class="action-btn" style="background: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9; padding: 3px 10px; font-size: 0.72rem; border-radius: 4px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;" title="Generate Surat (Cetak / Simpan PDF)" onclick="openGenerateSurat(${item.id_izin})">
+                    <button type="button" class="action-btn" style="background: #e4f1ef; color: #14544f; border: 1px solid #c8e6c9; padding: 3px 10px; font-size: 0.72rem; border-radius: 4px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;" title="Generate Surat (Cetak / Simpan PDF)" onclick="openGenerateSurat(${item.id_izin})">
                         <i class="fas fa-print"></i> Generate Surat
                     </button>
                     ` : ''}
-                    <button type="button" class="action-btn" style="background: #e3f2fd; color: #1976d2; border: 1px solid #bbdefb; padding: 3px 10px; font-size: 0.72rem; border-radius: 4px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;" title="Lihat Detail Pengajuan" onclick="openIzinDetailModal(${item.id_izin}, '${typeParam}', true)">
+                    <button type="button" class="action-btn" style="background: #e4f1ef; color: #14544f; border: 1px solid #bbdefb; padding: 3px 10px; font-size: 0.72rem; border-radius: 4px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;" title="Lihat Detail Pengajuan" onclick="openIzinDetailModal(${item.id_izin}, '${typeParam}', true)">
                         <i class="fas fa-eye"></i> Detail
                     </button>
                 </div>
@@ -3904,9 +3904,9 @@ function calcCutiDays() {
             btnSubmit.style.cursor = 'not-allowed';
         }
     } else {
-        infoBox.style.background = '#e8f5e9';
+        infoBox.style.background = '#e4f1ef';
         infoBox.style.border = '1px solid #c8e6c9';
-        infoBox.style.color = '#2e7d32';
+        infoBox.style.color = '#14544f';
         infoBox.innerHTML = `
             <div style="display: flex; justify-content: space-between; align-items: center;">
                 <span><i class="fas fa-calendar-check"></i> Jumlah Hari Cuti yang Diambil:</span>
@@ -4124,7 +4124,7 @@ function renderDinasLuarTable(data) {
                 <td class="text-center">
                     <div style="display: flex; gap: 5px; justify-content: center;">
                         ${item.status === 'Pending' ? `
-                            <button class="action-btn" style="background: #e8f5e9; color: #2e7d32;" title="Setujui" onclick="updateIzinStatus(${item.id_izin}, 'Approved', 'dl')"><i class="fas fa-check"></i></button>
+                            <button class="action-btn" style="background: #e4f1ef; color: #14544f;" title="Setujui" onclick="updateIzinStatus(${item.id_izin}, 'Approved', 'dl')"><i class="fas fa-check"></i></button>
                             <button class="action-btn" style="background: #ffebee; color: #c62828;" title="Tolak" onclick="updateIzinStatus(${item.id_izin}, 'Rejected', 'dl')"><i class="fas fa-times"></i></button>
                         ` : `<span class="badge ${item.status === 'Approved' ? 'bg-green' : 'bg-red'}">${item.status}</span>`}
                     </div>
@@ -4278,7 +4278,7 @@ function openAdminEditIzinModal(idIzin) {
     const currentFileBox = document.getElementById('admin-edit-current-file');
     if (currentFileBox) {
         if (item.file_lampiran) {
-            currentFileBox.innerHTML = `Berkas saat ini: <a href="${getPublicAssetUrl(item.file_lampiran)}" target="_blank" rel="noopener noreferrer" style="color: #1976d2; font-weight: 600;"><i class="fas fa-external-link-alt"></i> Buka Lampiran</a>`;
+            currentFileBox.innerHTML = `Berkas saat ini: <a href="${getPublicAssetUrl(item.file_lampiran)}" target="_blank" rel="noopener noreferrer" style="color: #14544f; font-weight: 600;"><i class="fas fa-external-link-alt"></i> Buka Lampiran</a>`;
         } else {
             currentFileBox.innerHTML = '<span style="color: #999;">Belum ada berkas lampiran.</span>';
         }

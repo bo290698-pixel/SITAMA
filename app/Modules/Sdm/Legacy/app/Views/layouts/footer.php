@@ -1,4 +1,4 @@
-            </main>
+﻿            </main>
             <footer class="sdm-footer">
                 <span>&copy; 2026 <strong>IT Support STITMA</strong></span>
                 <span class="sdm-footer-dot">&middot;</span>
@@ -78,12 +78,12 @@
     <!-- Modal Bukti Foto Presensi GPS (Dual Kamera: Depan & Belakang) -->
     <div id="modalPresensiFoto" class="modal-overlay" style="z-index: 2100; display: none; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); align-items: center; justify-content: center;">
         <div class="modal-content" style="max-width: 680px; width: 95%; border-radius: 14px; overflow: hidden; padding: 0; box-shadow: 0 25px 50px rgba(0,0,0,0.3);">
-            <div class="modal-header" style="background: linear-gradient(135deg, #00796b, #004d40); color: white; padding: 14px 22px; display: flex; justify-content: space-between; align-items: center;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #0d3b38, #0a2e2c); color: white; padding: 14px 22px; display: flex; justify-content: space-between; align-items: center;">
                 <div>
                     <h4 id="modal-foto-title" style="margin: 0; font-size: 0.95rem; font-weight: 700; color: white; display: flex; align-items: center; gap: 8px;">
                         <i class="fas fa-camera"></i> Bukti Foto Presensi GPS
                     </h4>
-                    <div id="modal-foto-info" style="font-size: 0.72rem; color: #b2dfdb; margin-top: 2px;"></div>
+                    <div id="modal-foto-info" style="font-size: 0.72rem; color: #d2e3e0; margin-top: 2px;"></div>
                 </div>
                 <button type="button" class="btn-close-modal" onclick="closePresensiFotoModal()" style="color: white; font-size: 1.3rem; background: none; border: none; cursor: pointer; line-height: 1;">&times;</button>
             </div>
@@ -91,13 +91,13 @@
                 
                 <!-- Section 1: Presensi Masuk -->
                 <div style="margin-bottom: 18px; border: 1px solid #c8e6c9; border-radius: 10px; overflow: hidden; background: white;">
-                    <div style="background: #e8f5e9; padding: 8px 14px; border-bottom: 1px solid #c8e6c9; font-size: 0.78rem; font-weight: 700; color: #1b5e20; display: flex; align-items: center; gap: 6px;">
-                        <i class="fas fa-sign-in-alt" style="color: #2e7d32;"></i> Foto Presensi Masuk
+                    <div style="background: #e4f1ef; padding: 8px 14px; border-bottom: 1px solid #c8e6c9; font-size: 0.78rem; font-weight: 700; color: #1b5e20; display: flex; align-items: center; gap: 6px;">
+                        <i class="fas fa-sign-in-alt" style="color: #14544f;"></i> Foto Presensi Masuk
                     </div>
                     <div style="padding: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
                         <!-- Depan Masuk -->
                         <div style="border: 1px solid #eee; border-radius: 8px; padding: 8px; text-align: center; background: #fafafa;">
-                            <div style="font-size: 0.7rem; font-weight: 700; color: #00796b; margin-bottom: 6px;">
+                            <div style="font-size: 0.7rem; font-weight: 700; color: #0d3b38; margin-bottom: 6px;">
                                 <i class="fas fa-user"></i> Kamera Depan (Selfie)
                             </div>
                             <div style="width: 100%; height: 160px; border-radius: 6px; overflow: hidden; background: #eee; position: relative;">
@@ -108,7 +108,7 @@
                                 </div>
                             </div>
                             <div style="margin-top: 6px;">
-                                <a id="view-masuk-depan-link" href="#" target="_blank" style="display: none; font-size: 0.68rem; color: #00796b; text-decoration: none; font-weight: 600;">
+                                <a id="view-masuk-depan-link" href="#" target="_blank" style="display: none; font-size: 0.68rem; color: #0d3b38; text-decoration: none; font-weight: 600;">
                                     <i class="fas fa-up-right-from-square"></i> Lihat Ukuran Penuh
                                 </a>
                             </div>
@@ -116,7 +116,7 @@
 
                         <!-- Belakang Masuk -->
                         <div style="border: 1px solid #eee; border-radius: 8px; padding: 8px; text-align: center; background: #fafafa;">
-                            <div style="font-size: 0.7rem; font-weight: 700; color: #1565c0; margin-bottom: 6px;">
+                            <div style="font-size: 0.7rem; font-weight: 700; color: #0d3b38; margin-bottom: 6px;">
                                 <i class="fas fa-street-view"></i> Kamera Belakang (Suasana)
                             </div>
                             <div style="width: 100%; height: 160px; border-radius: 6px; overflow: hidden; background: #eee; position: relative;">
@@ -127,7 +127,7 @@
                                 </div>
                             </div>
                             <div style="margin-top: 6px;">
-                                <a id="view-masuk-belakang-link" href="#" target="_blank" style="display: none; font-size: 0.68rem; color: #1565c0; text-decoration: none; font-weight: 600;">
+                                <a id="view-masuk-belakang-link" href="#" target="_blank" style="display: none; font-size: 0.68rem; color: #0d3b38; text-decoration: none; font-weight: 600;">
                                     <i class="fas fa-up-right-from-square"></i> Lihat Ukuran Penuh
                                 </a>
                             </div>
@@ -143,7 +143,7 @@
                     <div style="padding: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
                         <!-- Depan Pulang -->
                         <div style="border: 1px solid #eee; border-radius: 8px; padding: 8px; text-align: center; background: #fafafa;">
-                            <div style="font-size: 0.7rem; font-weight: 700; color: #00796b; margin-bottom: 6px;">
+                            <div style="font-size: 0.7rem; font-weight: 700; color: #0d3b38; margin-bottom: 6px;">
                                 <i class="fas fa-user"></i> Kamera Depan (Selfie)
                             </div>
                             <div style="width: 100%; height: 160px; border-radius: 6px; overflow: hidden; background: #eee; position: relative;">
@@ -154,7 +154,7 @@
                                 </div>
                             </div>
                             <div style="margin-top: 6px;">
-                                <a id="view-pulang-depan-link" href="#" target="_blank" style="display: none; font-size: 0.68rem; color: #00796b; text-decoration: none; font-weight: 600;">
+                                <a id="view-pulang-depan-link" href="#" target="_blank" style="display: none; font-size: 0.68rem; color: #0d3b38; text-decoration: none; font-weight: 600;">
                                     <i class="fas fa-up-right-from-square"></i> Lihat Ukuran Penuh
                                 </a>
                             </div>
@@ -162,7 +162,7 @@
 
                         <!-- Belakang Pulang -->
                         <div style="border: 1px solid #eee; border-radius: 8px; padding: 8px; text-align: center; background: #fafafa;">
-                            <div style="font-size: 0.7rem; font-weight: 700; color: #1565c0; margin-bottom: 6px;">
+                            <div style="font-size: 0.7rem; font-weight: 700; color: #0d3b38; margin-bottom: 6px;">
                                 <i class="fas fa-street-view"></i> Kamera Belakang (Suasana)
                             </div>
                             <div style="width: 100%; height: 160px; border-radius: 6px; overflow: hidden; background: #eee; position: relative;">
@@ -173,7 +173,7 @@
                                 </div>
                             </div>
                             <div style="margin-top: 6px;">
-                                <a id="view-pulang-belakang-link" href="#" target="_blank" style="display: none; font-size: 0.68rem; color: #1565c0; text-decoration: none; font-weight: 600;">
+                                <a id="view-pulang-belakang-link" href="#" target="_blank" style="display: none; font-size: 0.68rem; color: #0d3b38; text-decoration: none; font-weight: 600;">
                                     <i class="fas fa-up-right-from-square"></i> Lihat Ukuran Penuh
                                 </a>
                             </div>

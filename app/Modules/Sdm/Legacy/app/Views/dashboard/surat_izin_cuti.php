@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $isCuti = stripos($izin['jenis_izin'] ?? '', 'cuti') !== false;
 $judulSurat = $isCuti ? 'SURAT IZIN CUTI' : 'SURAT IZIN TIDAK MASUK KERJA';
 $kodeSurat = $isCuti ? 'j.b' : 'j.a';
@@ -101,7 +101,7 @@ $ketuaNip = trim((string) ($surat_settings['surat_ketua_unit_nip'] ?? ''));
             gap: 6px;
         }
         .btn-print {
-            background: #1565c0;
+            background: #0d3b38;
             color: #fff;
         }
         .btn-print:hover {
@@ -219,7 +219,7 @@ $ketuaNip = trim((string) ($surat_settings['surat_ketua_unit_nip'] ?? ''));
 <body>
     <div class="toolbar">
         <div class="toolbar-hint">
-            <i class="fas fa-info-circle" style="color: #1565c0;"></i>
+            <i class="fas fa-info-circle" style="color: #0d3b38;"></i>
             Klik <strong>Cetak / Download PDF</strong> lalu pilih tujuan <strong>"Save as PDF"</strong> pada dialog cetak browser (centang <em>Background graphics</em> jika belum aktif).
         </div>
         <div class="toolbar-actions">
