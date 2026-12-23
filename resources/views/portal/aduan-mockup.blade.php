@@ -36,7 +36,7 @@
         .aduan-nav {
             position: sticky;
             top: 0;
-            z-index: 100;
+            z-index: 1200;
             background: rgba(255, 255, 255, 0.9);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
@@ -124,7 +124,7 @@
         .hero {
             position: relative;
             background:
-                linear-gradient(145deg, rgba(10, 46, 44, 0.86) 0%, rgba(20, 84, 79, 0.78) 55%, rgba(13, 59, 56, 0.90) 100%),
+                linear-gradient(180deg, rgba(0, 108, 74, 0.86) 0%, rgba(6, 76, 98, 0.90) 100%),
                 url("{{ asset('images/background.jpg') }}") center center / cover no-repeat;
             color: #fff;
             padding: 58px 24px 96px;
@@ -280,6 +280,7 @@
         }
         .map-canvas {
             position: relative;
+            isolation: isolate;
             border-radius: 16px;
             background: #e1efec;
             border: 1.5px solid rgba(255, 255, 255, 0.25);
@@ -298,7 +299,7 @@
             right: 14px;
             bottom: 14px;
             z-index: 500;
-            background: rgba(13, 59, 56, 0.84);
+            background: linear-gradient(180deg, rgba(0, 139, 94, 0.90) 0%, rgba(9, 103, 129, 0.92) 100%);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, 0.2);
@@ -566,7 +567,7 @@
             position: relative;
             border-radius: 16px;
             overflow: hidden;
-            background: linear-gradient(145deg, #0d3b38 0%, #14544f 60%, #1d7068 100%);
+            background: linear-gradient(180deg, #008B5E 0%, #096781 100%);
             min-height: 310px;
             display: flex;
             flex-direction: column;
@@ -705,104 +706,117 @@
             .map-grid, .charts-grid, .flow-grid, .zona-grid, .dual-grid { grid-template-columns: 1fr; }
         }
 
-        /* Keseluruhan Card Portal bertema Hijau Elegan */
-        .stat-box,
-        .panel-card,
-        .map-card:not(.map-card-overlay) {
-            background: linear-gradient(145deg, #0d3b38 0%, #14544f 58%, #1d7068 100%);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            color: #ffffff;
-            box-shadow: 0 14px 34px rgba(10, 46, 44, 0.18);
+        /* Pola Selang-Seling: Hero & Peta Kawasan Berwarna, Stat Card & Card Lain Putih Bersih dengan Aksen #008B5E -> #096781 */
+        .btn-login-nav,
+        .wa-float,
+        .btn-primary,
+        .flow-card.active,
+        .alat-item.active,
+        .info-tab.active,
+        .bar-fill,
+        .prog-fill {
+            background: linear-gradient(180deg, #008B5E 0%, #096781 100%) !important;
         }
-        .stat-box .stat-num,
-        .panel-card h3,
-        .panel-card h4,
-        .map-card:not(.map-card-overlay) h3,
-        .map-card:not(.map-card-overlay) h4,
-        .bar-val,
-        .prog-top strong {
+        .typing-cursor {
+            display: inline-block;
+            width: 3px;
+            height: 0.92em;
+            background: #5eead4;
+            margin-left: 4px;
+            vertical-align: -0.08em;
+            animation: blinkCursor 0.8s step-end infinite;
+        }
+        @keyframes blinkCursor {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        .stat-box {
+            background: #ffffff;
+            border: 1px solid #dfece9;
+            box-shadow: 0 14px 36px rgba(9, 103, 129, 0.12);
+            animation: statFloat 3.6s ease-in-out infinite;
+        }
+        .stat-box:nth-child(2) { animation-delay: 0.45s; }
+        .stat-box:nth-child(3) { animation-delay: 0.9s; }
+        .stat-box:nth-child(4) { animation-delay: 1.35s; }
+        .stat-box:hover { animation-play-state: paused; transform: translateY(-6px); }
+        @keyframes statFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        #section-alur .map-card {
+            background: linear-gradient(180deg, #008B5E 0%, #096781 100%) !important;
+            border: 1px solid rgba(255, 255, 255, 0.18) !important;
+            color: #ffffff !important;
+            box-shadow: 0 14px 34px rgba(9, 103, 129, 0.2) !important;
+        }
+        #section-alur .map-card h3 { color: #ffffff !important; }
+        #section-alur .map-card span[style*="text-muted"] { color: #d5f0ea !important; }
+        #section-alur .sec-tag {
+            background: rgba(255, 255, 255, 0.16) !important;
+            color: #e6f9f5 !important;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+        #section-alur .flow-card {
+            background: rgba(255, 255, 255, 0.12) !important;
+            border-color: rgba(255, 255, 255, 0.22) !important;
             color: #ffffff !important;
         }
-        .stat-box .stat-lbl,
-        .panel-card p,
-        .panel-card .f-label,
-        .map-card:not(.map-card-overlay) span[style*="text-muted"],
-        .bar-lbl,
-        .prog-top span,
-        .info-pane {
-            color: #d0e8e5 !important;
+        #section-alur .flow-card .flow-step { color: #b7f2e1 !important; }
+        #section-alur .flow-card p { color: #dcf5ee !important; }
+        #section-alur .flow-card.active {
+            background: #ffffff !important;
+            border-color: #ffffff !important;
+            color: var(--primary-dark) !important;
         }
+        #section-alur .flow-card.active .flow-step { color: #008B5E !important; }
+        #section-alur .flow-card.active h3 { color: #096781 !important; }
+        #section-alur .flow-card.active p { color: var(--text-muted) !important; }
+        .stat-box .stat-num { color: #096781; }
         .stat-box .stat-ico {
-            background: rgba(255, 255, 255, 0.14);
-            color: #ffffff;
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: #e6f6f2;
+            color: #008B5E;
+            border: 1px solid #ccebe3;
         }
-        .panel-card .sec-tag,
-        .map-card:not(.map-card-overlay) .sec-tag {
-            background: rgba(255, 255, 255, 0.14);
-            color: #d9f2ef;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-        }
-        .bar-chart { border-bottom-color: rgba(255, 255, 255, 0.18); }
-        .bar-fill { background: linear-gradient(180deg, #5eead4, #2aa69a); }
-        .prog-track { background: rgba(255, 255, 255, 0.16); }
-        .prog-fill { background: linear-gradient(90deg, #5eead4, #a7f3d0); }
-        .flow-card {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: rgba(255, 255, 255, 0.18);
-            color: #ffffff;
-        }
-        .flow-card .flow-step { color: #99e6dc; }
-        .flow-card p { color: #d5ece9 !important; }
-        .flow-card.active {
+        .panel-card,
+        .map-card:not(.map-card-overlay) {
             background: #ffffff;
-            color: var(--primary-dark);
-            border-color: #ffffff;
+            border: 1px solid #dfece9;
+            color: var(--text-dark);
+            box-shadow: 0 10px 30px rgba(9, 103, 129, 0.06);
         }
-        .flow-card.active .flow-step { color: var(--primary); }
-        .flow-card.active h3 { color: var(--primary-dark) !important; }
-        .flow-card.active p { color: var(--text-muted) !important; }
-        .alat-item {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: rgba(255, 255, 255, 0.18);
-            color: #ffffff;
+        .flow-card.active,
+        .flow-card.active h3,
+        .flow-card.active .flow-step,
+        .flow-card.active p {
+            color: #ffffff !important;
         }
-        .alat-item:hover { background: rgba(255, 255, 255, 0.18); border-color: rgba(255, 255, 255, 0.35); }
-        .alat-item-ico { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
-        .alat-item-name { color: #ffffff; }
-        .alat-item-sub { color: #cce5e2; }
-        .alat-item-badge { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
-        .alat-item.active { background: #ffffff; border-color: #ffffff; color: var(--primary-dark); }
-        .alat-item.active .alat-item-ico { background: var(--primary-light); color: var(--primary); }
-        .alat-item.active .alat-item-name { color: var(--primary-dark); }
-        .alat-item.active .alat-item-sub { color: var(--text-muted); }
-        .alat-item.active .alat-item-badge { background: var(--primary-light); color: var(--primary-dark); }
-        .track-result {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: rgba(255, 255, 255, 0.2);
-            color: #ffffff;
-        }
-        .track-result strong { color: #ffffff !important; }
-        .timeline li::before { background: rgba(255, 255, 255, 0.35); }
-        .timeline li.done::before { background: #5eead4; }
-        .timeline li::after { background: rgba(255, 255, 255, 0.2); }
-        .info-tab {
-            background: rgba(255, 255, 255, 0.12);
-            border-color: rgba(255, 255, 255, 0.22);
-            color: #d9f2ef;
-        }
-        .info-tab.active { background: #ffffff; border-color: #ffffff; color: var(--primary-dark); }
+        .flow-card.active .flow-step { color: #b7f2e1 !important; }
+        .flow-card.active p { color: #dcf5ee !important; }
         .info-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
         .info-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
         .info-subcard {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: #f6faf9;
+            border: 1px solid #dfece9;
             border-radius: 14px;
             padding: 16px;
+            color: var(--text-dark);
+        }
+        .info-subcard ul,
+        .info-subcard p { color: var(--text-muted) !important; }
+        .info-subcard [style*="color:#99f6e4"],
+        #info-lpj [style*="color:#99f6e4"] {
+            color: #008B5E !important;
+            font-weight: 600;
+        }
+        #info-struktur .info-subcard > div:first-child {
+            background: linear-gradient(180deg, #008B5E 0%, #096781 100%) !important;
+            color: #ffffff !important;
+            box-shadow: 0 6px 14px rgba(9, 103, 129, 0.2);
         }
         .faq-item {
-            background: rgba(255, 255, 255, 0.09);
-            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: #f6faf9;
+            border: 1px solid #dfece9;
             border-radius: 12px;
             margin-bottom: 10px;
             overflow: hidden;
@@ -811,7 +825,7 @@
             width: 100%;
             background: transparent;
             border: none;
-            color: #ffffff;
+            color: var(--primary-dark);
             padding: 13px 16px;
             text-align: left;
             font-family: inherit;
@@ -826,25 +840,76 @@
             display: none;
             padding: 0 16px 14px;
             font-size: 0.79rem;
-            color: #d0e8e5;
+            color: var(--text-muted);
             line-height: 1.6;
         }
         .faq-item.open .faq-a { display: block; }
         .faq-item.open .faq-q i { transform: rotate(180deg); }
-        .faq-q i { transition: transform .2s ease; font-size: 0.75rem; color: #99f6e4; }
+        .faq-q i { transition: transform .2s ease; font-size: 0.75rem; color: #008B5E; }
+        #view-lacak table,
+        #info-lpj table {
+            color: var(--text-dark) !important;
+        }
+        #view-lacak thead tr,
+        #info-lpj thead tr {
+            background: #f2f8f7 !important;
+            color: var(--text-muted) !important;
+        }
+        #view-lacak tbody tr,
+        #info-lpj tbody tr {
+            border-top: 1px solid #e6f0ee !important;
+        }
+        #view-lacak tbody td,
+        #info-lpj tbody td {
+            color: var(--text-dark) !important;
+        }
         @media (max-width: 820px) {
             .info-grid-3, .info-grid-2 { grid-template-columns: 1fr; }
         }
-        .panel-card .btn-primary {
+        .aduan-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: rgba(7, 36, 42, 0.52);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+        .aduan-modal-backdrop.open {
+            display: flex;
+            animation: viewEnter .2s ease;
+        }
+        .aduan-modal-card {
+            width: 100%;
+            max-width: 500px;
             background: #ffffff;
-            color: var(--primary-dark);
-            box-shadow: 0 8px 20px rgba(4, 24, 23, 0.22);
+            border-radius: 18px;
+            border: 1px solid #dfece9;
+            box-shadow: 0 24px 56px rgba(7, 36, 42, 0.28);
+            overflow: hidden;
         }
-        .upload-zone {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: rgba(255, 255, 255, 0.32);
+        .aduan-modal-head {
+            background: linear-gradient(180deg, #008B5E 0%, #096781 100%);
+            color: #ffffff;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
         }
-        .upload-zone i, .upload-zone span { color: #e2f5f2 !important; }
+        .aduan-modal-body {
+            padding: 20px;
+            color: var(--text-dark);
+        }
+        .aduan-modal-foot {
+            padding: 12px 20px;
+            border-top: 1px solid #e6f0ee;
+            display: flex;
+            justify-content: flex-end;
+            background: #f8fbfa;
+        }
     </style>
 </head>
 <body>
@@ -861,10 +926,11 @@
         </div>
         <div class="nav-links">
             <button type="button" class="nav-tab active" data-view="home" onclick="switchPortalView('home')">Beranda</button>
-            <button type="button" class="nav-tab" data-view="lapor" onclick="switchPortalView('lapor')">Lapor</button>
             <button type="button" class="nav-tab" data-view="lacak" onclick="switchPortalView('lacak')">Lacak</button>
             <button type="button" class="nav-tab" data-view="informasi" onclick="switchPortalView('informasi')">Informasi</button>
-            <a href="{{ route('login') }}" class="btn-login-nav"><i class="fas fa-lock"></i> Portal Petugas</a>
+            <button type="button" class="btn-login-nav" style="border:none;cursor:pointer;font-family:inherit;" onclick="switchPortalView('lapor')">
+                <i class="fas fa-bullhorn"></i> Lapor
+            </button>
         </div>
     </div>
 </nav>
@@ -877,7 +943,7 @@
                 <span class="live-dot"></span>
                 <span>Monitoring Operasional Kebersihan &amp; Sarana Prasarana</span>
             </div>
-            <h1>Dashboard Statistik &amp; Peta Kawasan Kampus</h1>
+            <h1><span id="heroTypingText"></span><span class="typing-cursor" aria-hidden="true"></span></h1>
             <p>Pantau kondisi kebersihan, progres penanganan aduan, serta sebaran zona pelayanan STIT Madani secara transparan.</p>
             <div class="hero-cta">
                 <button type="button" class="btn-hero-solid" onclick="switchPortalView('lapor')"><i class="fas fa-paper-plane"></i> Buat Pengaduan</button>
@@ -1139,18 +1205,18 @@
 
         <div class="panel-card" style="max-width:740px;margin:0 auto;">
             {{-- Box Kode Tiket Berhasil (muncul setelah submit) --}}
-            <div id="ticketSuccessBox" style="display:none;background:rgba(255,255,255,0.14);border:1.5px solid rgba(94,234,212,0.5);border-radius:14px;padding:18px 20px;margin-bottom:20px;">
+            <div id="ticketSuccessBox" style="display:none;background:#e6f6f2;border:1.5px solid #008B5E;border-radius:14px;padding:18px 20px;margin-bottom:20px;">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
                     <div>
-                        <div style="font-size:0.74rem;color:#99f6e4;font-weight:600;"><i class="fas fa-circle-check"></i> Laporan Berhasil Dikirim</div>
-                        <div style="font-size:1.35rem;font-weight:700;letter-spacing:1px;color:#ffffff;margin-top:2px;" id="generatedTicketCode">ADU-2026-0000</div>
-                        <div style="font-size:0.74rem;color:#d0e8e5;margin-top:2px;">Simpan atau salin kode tiket ini untuk melacak progres penanganan.</div>
+                        <div style="font-size:0.74rem;color:#008B5E;font-weight:700;"><i class="fas fa-circle-check"></i> Laporan Berhasil Dikirim</div>
+                        <div style="font-size:1.35rem;font-weight:700;letter-spacing:1px;color:#096781;margin-top:2px;" id="generatedTicketCode">ADU-2026-0000</div>
+                        <div style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;">Simpan atau salin kode tiket ini untuk melacak progres penanganan.</div>
                     </div>
                     <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                        <button type="button" id="btnCopyTicket" onclick="copyTicketCode()" class="btn-hero-solid" style="padding:9px 16px;font-size:0.8rem;">
+                        <button type="button" id="btnCopyTicket" onclick="copyTicketCode()" class="btn-primary" style="width:auto;padding:9px 16px;font-size:0.8rem;display:inline-flex;align-items:center;gap:6px;">
                             <i class="fas fa-copy"></i> Salin Kode
                         </button>
-                        <button type="button" onclick="goTrackGeneratedTicket()" class="btn-hero-ghost" style="padding:9px 16px;font-size:0.8rem;">
+                        <button type="button" onclick="goTrackGeneratedTicket()" style="background:#ffffff;color:#096781;border:1.5px solid #096781;border-radius:10px;padding:9px 16px;font-size:0.8rem;font-weight:600;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;">
                             Lacak Tiket <i class="fas fa-arrow-right"></i>
                         </button>
                     </div>
@@ -1207,7 +1273,7 @@
 
         <div class="panel-card">
             {{-- Filter Bar di Atas Tabel --}}
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,0.16);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid #e6f0ee;">
                 <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:1;">
                     <input type="text" id="lacakSearchKode" class="f-input" onkeyup="renderTrackTable()" placeholder="Masukkan kode tiket (mis. ADU-2026-0142)..." style="max-width:300px;height:38px;padding:0 14px;">
                     <select id="lacakFilterKawasan" class="f-select" onchange="renderTrackTable()" style="width:auto;min-width:170px;height:38px;padding:0 12px;">
@@ -1225,16 +1291,16 @@
                         <option value="04. Tuntas">04. Tuntas</option>
                     </select>
                 </div>
-                <button type="button" class="btn-hero-solid" style="padding:8px 16px;font-size:0.8rem;" onclick="switchPortalView('lapor')">
+                <button type="button" class="btn-primary" style="width:auto;padding:9px 16px;font-size:0.8rem;display:inline-flex;align-items:center;gap:6px;" onclick="switchPortalView('lapor')">
                     <i class="fas fa-plus"></i> Buat Laporan
                 </button>
             </div>
 
             {{-- Tabel Pelacakan --}}
-            <div style="overflow-x:auto;border-radius:12px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);">
-                <table style="width:100%;border-collapse:collapse;font-size:0.82rem;color:#ffffff;">
+            <div style="overflow-x:auto;border-radius:12px;border:1px solid #dfece9;background:#ffffff;">
+                <table style="width:100%;border-collapse:collapse;font-size:0.82rem;color:var(--text-dark);">
                     <thead>
-                        <tr style="background:rgba(255,255,255,0.1);text-align:left;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.5px;color:#cde6e3;">
+                        <tr style="background:#f2f8f7;text-align:left;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);">
                             <th style="padding:12px 14px;">Kode Tiket</th>
                             <th style="padding:12px 14px;">Tanggal</th>
                             <th style="padding:12px 14px;">Kawasan</th>
@@ -1247,16 +1313,24 @@
                 </table>
             </div>
 
-            {{-- Panel Detail Timeline Tiket Terpilih --}}
-            <div id="lacakDetailPanel" class="track-result" style="display:none;">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                    <div>
-                        <strong id="ldKode" style="font-size:0.95rem;"></strong>
-                        <span id="ldMeta" style="font-size:0.75rem;color:#cde6e3;margin-left:8px;"></span>
+            {{-- Modal Pop-Up Detail Timeline Tiket --}}
+            <div id="lacakDetailModal" class="aduan-modal-backdrop" onclick="if(event.target===this) closeTicketModal()">
+                <div class="aduan-modal-card" role="dialog" aria-modal="true" aria-labelledby="ldKode">
+                    <div class="aduan-modal-head">
+                        <div>
+                            <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.6px;opacity:0.85;">Detail Progres Tiket</div>
+                            <strong id="ldKode" style="font-size:1.05rem;"></strong>
+                        </div>
+                        <button type="button" onclick="closeTicketModal()" aria-label="Tutup" style="background:rgba(255,255,255,0.16);border:none;color:#ffffff;width:32px;height:32px;border-radius:8px;font-size:1.15rem;cursor:pointer;line-height:1;">&times;</button>
                     </div>
-                    <button type="button" onclick="document.getElementById('lacakDetailPanel').style.display='none'" style="background:none;border:none;color:#fff;font-size:1.1rem;cursor:pointer;">&times;</button>
+                    <div class="aduan-modal-body">
+                        <div id="ldMeta" style="font-size:0.8rem;color:var(--text-muted);background:#f2f8f7;border:1px solid #dfece9;border-radius:10px;padding:10px 12px;margin-bottom:14px;"></div>
+                        <ul class="timeline" id="ldTimeline" style="margin:0;"></ul>
+                    </div>
+                    <div class="aduan-modal-foot">
+                        <button type="button" onclick="closeTicketModal()" style="border:1px solid #ccebe3;background:#ffffff;color:#096781;font-weight:600;padding:8px 16px;border-radius:10px;font-size:0.8rem;cursor:pointer;font-family:inherit;">Tutup</button>
+                    </div>
                 </div>
-                <ul class="timeline" id="ldTimeline"></ul>
             </div>
         </div>
     </section>
@@ -1587,7 +1661,7 @@
         if (img) img.src = photoUrl;
         if (sectionCard) {
             sectionCard.style.background =
-                `linear-gradient(145deg, rgba(10, 46, 44, 0.86) 0%, rgba(20, 84, 79, 0.78) 55%, rgba(13, 59, 56, 0.90) 100%), url("${photoUrl}") center center / cover no-repeat`;
+                `linear-gradient(180deg, rgba(0, 139, 94, 0.84) 0%, rgba(9, 103, 129, 0.88) 100%), url("${photoUrl}") center center / cover no-repeat`;
         }
     }
 
@@ -1727,21 +1801,21 @@
         });
 
         if (filtered.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="6" style="padding:22px;text-align:center;color:#cde6e3;">Tiket tidak ditemukan.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="6" style="padding:22px;text-align:center;color:var(--text-muted);">Tiket tidak ditemukan.</td></tr>';
             return;
         }
 
         tbody.innerHTML = filtered.map(t => `
-            <tr style="border-top:1px solid rgba(255,255,255,0.12);">
-                <td style="padding:12px 14px;font-weight:700;white-space:nowrap;color:#99f6e4;">${t.kode}</td>
-                <td style="padding:12px 14px;white-space:nowrap;color:#d0e8e5;">${t.tgl}</td>
+            <tr style="border-top:1px solid #e6f0ee;">
+                <td style="padding:12px 14px;font-weight:700;white-space:nowrap;color:#096781;">${t.kode}</td>
+                <td style="padding:12px 14px;white-space:nowrap;color:var(--text-muted);">${t.tgl}</td>
                 <td style="padding:12px 14px;white-space:nowrap;">${t.kawasan}</td>
-                <td style="padding:12px 14px;"><span style="font-weight:600;">${t.jenis}</span> &middot; <span style="color:#d0e8e5;">${t.ringkasan}</span></td>
+                <td style="padding:12px 14px;"><span style="font-weight:600;color:var(--primary-dark);">${t.jenis}</span> &middot; <span style="color:var(--text-muted);">${t.ringkasan}</span></td>
                 <td style="padding:12px 14px;white-space:nowrap;">
-                    <span style="font-size:0.7rem;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.16);color:#ffffff;">${t.status}</span>
+                    <span style="font-size:0.72rem;font-weight:600;padding:4px 11px;border-radius:999px;background:#e6f6f2;color:#096781;border:1px solid #ccebe3;">${t.status}</span>
                 </td>
                 <td style="padding:12px 14px;text-align:center;">
-                    <button type="button" onclick="showTicketTimeline('${t.kode}')" style="border:1px solid rgba(255,255,255,0.28);background:rgba(255,255,255,0.12);color:#fff;padding:5px 11px;border-radius:8px;font-size:0.74rem;cursor:pointer;font-family:inherit;">
+                    <button type="button" onclick="showTicketTimeline('${t.kode}')" style="border:1px solid #ccebe3;background:#f2f8f7;color:#096781;font-weight:600;padding:5px 12px;border-radius:8px;font-size:0.74rem;cursor:pointer;font-family:inherit;">
                         Detail
                     </button>
                 </td>
@@ -1762,10 +1836,34 @@
         document.getElementById('ldTimeline').innerHTML = steps.map((txt, idx) =>
             `<li class="${idx < t.step ? 'done' : ''}">${txt}</li>`
         ).join('');
-        document.getElementById('lacakDetailPanel').style.display = 'block';
+        document.getElementById('lacakDetailModal')?.classList.add('open');
     }
 
+    function closeTicketModal() {
+        document.getElementById('lacakDetailModal')?.classList.remove('open');
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeTicketModal();
+    });
+
     document.addEventListener('DOMContentLoaded', renderTrackTable);
+
+    // Animasi Pengetikan Judul Hero
+    (function () {
+        const el = document.getElementById('heroTypingText');
+        if (!el) return;
+        const text = 'Dashboard Statistik & Peta Kawasan Kampus';
+        let idx = 0;
+        function typeNext() {
+            if (idx <= text.length) {
+                el.textContent = text.slice(0, idx);
+                idx++;
+                setTimeout(typeNext, 48);
+            }
+        }
+        typeNext();
+    })();
 
     function switchInfoTab(btn, id) {
         document.querySelectorAll('.info-tab').forEach(b => b.classList.remove('active'));
