@@ -20,7 +20,8 @@
             margin: 0;
         }
         .auth-shell {
-            min-height: 100vh;
+            zoom: 0.9;
+            min-height: 111.12vh;
             display: flex;
             align-items: center;
             justify-content: center;

@@ -3,7 +3,9 @@
     .sitama-loading-overlay {
         position: fixed;
         inset: 0;
-        background: rgba(255, 255, 255, 0.84);
+        background:
+            linear-gradient(145deg, rgba(247, 251, 250, 0.88) 0%, rgba(228, 241, 239, 0.82) 50%, rgba(244, 249, 248, 0.90) 100%),
+            url("{{ asset('images/background-2.jpg') }}") center center / cover no-repeat;
         backdrop-filter: blur(4px);
         -webkit-backdrop-filter: blur(4px);
         display: flex;
@@ -12,7 +14,12 @@
         z-index: 10000;
         opacity: 1;
         visibility: visible;
-        transition: opacity 0.35s ease, visibility 0.35s ease;
+        transition: opacity 0.45s ease, visibility 0.45s ease;
+        animation: sitama-fade-in 0.35s ease;
+    }
+    @keyframes sitama-fade-in {
+        from { opacity: 0; }
+        to { opacity: 1; }
     }
     .sitama-loading-overlay.is-hidden {
         opacity: 0;
