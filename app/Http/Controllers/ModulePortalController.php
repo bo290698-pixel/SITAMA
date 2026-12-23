@@ -14,6 +14,13 @@ class ModulePortalController extends Controller
     public function index()
     {
         $user = auth()->user();
+
+        if ($prevModule = session()->pull('active_module')) {
+            Audit::log('module.exit', subject: $user, properties: [
+                'module' => $prevModule,
+            ], moduleSlug: $prevModule);
+        }
+
         $modules = Modules::accessibleFor($user);
 
         // Role pengguna dikelompokkan per modul untuk halaman pemilihan modul & peran
@@ -102,6 +109,13 @@ class ModulePortalController extends Controller
 
             if ($slug === 'cpanel' && $user->isSuperadmin()) {
                 $rolesByModule[$slug] = [['key' => 'superadmin', 'name' => 'Superadmin']];
+            } elseif ($slug === 'sarpras') {
+                $sarprasChips = [];
+                if ($user->isSuperadmin() || $user->hasRole('sarpras.admin')) {
+                    $sarprasChips[] = ['key' => 'admin', 'name' => 'Admin'];
+                }
+                $sarprasChips[] = ['key' => 'user', 'name' => 'Pegawai'];
+                $rolesByModule[$slug] = $sarprasChips;
             } elseif (empty($module['roles']) && empty($rolesByModule[$slug])) {
                 // Modul dengan registry roles kosong = semua user internal masuk sebagai Admin
                 $rolesByModule[$slug] = [['key' => 'admin', 'name' => 'Admin']];
@@ -123,6 +137,8 @@ class ModulePortalController extends Controller
 
         $accessible = Modules::accessibleFor(auth()->user());
         abort_unless(array_key_exists($slug, $accessible), 403, 'Anda tidak memiliki akses ke modul ini.');
+
+        session(['active_module' => $slug]);
 
         Audit::log('module.enter', subject: auth()->user(), properties: [
             'module' => $slug,

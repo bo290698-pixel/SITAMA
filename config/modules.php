@@ -85,6 +85,7 @@ return [
             'enabled' => false,
             'guard' => 'aduan',
             'public' => true,
+            'connected_module' => 'sarpras',
             'roles' => [],
             'entry' => '/aduan',
             'permissions' => [],

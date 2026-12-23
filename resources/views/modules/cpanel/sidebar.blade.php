@@ -10,6 +10,9 @@
 <a href="{{ route('cpanel.modules') }}" class="nav-item {{ request()->routeIs('cpanel.modules*') ? 'active' : '' }}">
     <i class="fas fa-cubes"></i> <span>Daftar Modul</span>
 </a>
+<a href="{{ route('cpanel.portals') }}" class="nav-item {{ request()->routeIs('cpanel.portals*') ? 'active' : '' }}">
+    <i class="fas fa-globe"></i> <span>Daftar Portal</span>
+</a>
 <a href="{{ route('cpanel.logs') }}" class="nav-item {{ request()->routeIs('cpanel.logs*') ? 'active' : '' }}">
     <i class="fas fa-clock-rotate-left"></i> <span>Log Aktivitas</span>
 </a>

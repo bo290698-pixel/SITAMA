@@ -228,7 +228,11 @@ class CpanelController extends Controller
     {
         $this->ensureSuperadmin($request);
 
-        $allModules = Modules::all();
+        $internalModules = array_filter(
+            Modules::all(),
+            fn (array $m) => ! ($m['public'] ?? false),
+        );
+
         $activityCounts = AuditLog::query()
             ->selectRaw('module_slug, COUNT(*) as total')
             ->groupBy('module_slug')
@@ -236,7 +240,28 @@ class CpanelController extends Controller
             ->all();
 
         return view('modules.cpanel.modules', [
-            'modules' => $allModules,
+            'modules' => $internalModules,
+            'activityCounts' => $activityCounts,
+        ]);
+    }
+
+    public function portals(Request $request)
+    {
+        $this->ensureSuperadmin($request);
+
+        $all = Modules::all();
+        $publicPortals = array_filter($all, fn (array $m) => (bool) ($m['public'] ?? false));
+        $internalModules = array_filter($all, fn (array $m) => ! ($m['public'] ?? false));
+
+        $activityCounts = AuditLog::query()
+            ->selectRaw('module_slug, COUNT(*) as total')
+            ->groupBy('module_slug')
+            ->pluck('total', 'module_slug')
+            ->all();
+
+        return view('modules.cpanel.portals', [
+            'portals' => $publicPortals,
+            'internalModules' => $internalModules,
             'activityCounts' => $activityCounts,
         ]);
     }
@@ -255,15 +280,18 @@ class CpanelController extends Controller
         $newState = $request->boolean('enabled');
         Modules::setEnabled($slug, $newState, (int) $request->user()->id);
 
-        Audit::log('module.toggle', subject: null, properties: [
+        $isPublic = (bool) ($module['public'] ?? false);
+        Audit::log($isPublic ? 'portal.toggle' : 'module.toggle', subject: null, properties: [
             'module' => $slug,
             'name' => $module['name'] ?? $slug,
             'enabled' => $newState,
         ], moduleSlug: 'cpanel');
 
         $statusText = $newState ? 'diaktifkan' : 'dinonaktifkan';
+        $label = $isPublic ? 'Portal' : 'Modul';
+        $targetRoute = $isPublic ? 'cpanel.portals' : 'cpanel.modules';
 
-        return redirect()->route('cpanel.modules')->with('ok', "Modul {$module['name']} berhasil {$statusText}.");
+        return redirect()->route($targetRoute)->with('ok', "{$label} {$module['name']} berhasil {$statusText}.");
     }
 
     public function updateModule(Request $request, string $slug): RedirectResponse
@@ -273,27 +301,40 @@ class CpanelController extends Controller
         $module = Modules::find($slug);
         abort_unless($module !== null, 404, 'Modul tidak ditemukan.');
 
+        $internalSlugs = array_keys(array_filter(Modules::all(), fn (array $m) => ! ($m['public'] ?? false)));
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'description' => ['nullable', 'string', 'max:255'],
+            'connected_module' => ['nullable', 'string', Rule::in($internalSlugs)],
         ], [
-            'name.required' => 'Judul modul wajib diisi.',
+            'name.required' => 'Judul wajib diisi.',
         ]);
 
         $before = [
             'name' => $module['name'] ?? $slug,
             'description' => $module['description'] ?? '',
+            'connected_module' => $module['connected_module'] ?? '',
         ];
 
-        Modules::updateMeta($slug, $validated['name'], $validated['description'] ?? '', (int) $request->user()->id);
-
-        Audit::log('module.update', subject: null, properties: [
+        $isPublic = (bool) ($module['public'] ?? false);
+        Modules::updateMeta(
+            $slug,
+            $validated['name'],
+            $validated['description'] ?? '',
+            (int) $request->user()->id,
+            $isPublic ? ($validated['connected_module'] ?? '') : null,
+        );
+        Audit::log($isPublic ? 'portal.update' : 'module.update', subject: null, properties: [
             'module' => $slug,
             'before' => $before,
             'after' => $validated,
         ], moduleSlug: 'cpanel');
 
-        return redirect()->route('cpanel.modules')->with('ok', "Informasi modul {$validated['name']} berhasil diperbarui.");
+        $label = $isPublic ? 'Portal' : 'Modul';
+        $targetRoute = $isPublic ? 'cpanel.portals' : 'cpanel.modules';
+
+        return redirect()->route($targetRoute)->with('ok', "Informasi {$label} {$validated['name']} berhasil diperbarui.");
     }
 
     public function logs(Request $request)

@@ -62,6 +62,13 @@ class ModuleEnterController extends Controller
                 }
 
                 abort_unless($allowed, 403, 'Peran ini tidak tersedia untuk akun Anda.');
+            } elseif ($slug === 'sarpras') {
+                if ($role === 'admin' && ! $user->isSuperadmin() && ! $user->hasRole('sarpras.admin')) {
+                    abort(403, 'Peran Admin Sarpras tidak tersedia untuk akun Anda.');
+                }
+                if (! in_array($role, ['admin', 'user'], true)) {
+                    $role = 'user';
+                }
             } elseif (empty($module['roles'])) {
                 // Registry roles kosong: semua user internal = admin di modul ini
                 if ($role !== 'admin') {
@@ -85,6 +92,8 @@ class ModuleEnterController extends Controller
 
             session(['module_role_' . $slug => $role]);
         }
+
+        session(['active_module' => $slug]);
 
         Audit::log('module.enter', subject: $user, properties: [
             'module' => $slug,

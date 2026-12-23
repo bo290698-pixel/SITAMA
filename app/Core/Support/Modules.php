@@ -39,6 +39,9 @@ class Modules
                 if ($ov['description'] !== null) {
                     $module['description'] = $ov['description'];
                 }
+                if ($ov['connected_module'] !== null) {
+                    $module['connected_module'] = $ov['connected_module'];
+                }
             }
         }
         unset($module);
@@ -115,29 +118,35 @@ class Modules
     }
 
     /**
-     * Ubah judul & deskripsi modul secara persisten di database.
+     * Ubah judul, deskripsi, dan modul terhubung secara persisten di database.
      */
-    public static function updateMeta(string $slug, string $name, ?string $description, ?int $userId = null): void
-    {
+    public static function updateMeta(
+        string $slug,
+        string $name,
+        ?string $description,
+        ?int $userId = null,
+        ?string $connectedModule = null,
+    ): void {
         $current = static::find($slug);
         $exists = DB::table('module_states')->where('slug', $slug)->exists();
 
+        $data = [
+            'name' => $name,
+            'description' => $description,
+            'updated_by' => $userId,
+            'updated_at' => now(),
+        ];
+        if ($connectedModule !== null) {
+            $data['connected_module'] = $connectedModule;
+        }
+
         if ($exists) {
-            DB::table('module_states')->where('slug', $slug)->update([
-                'name' => $name,
-                'description' => $description,
-                'updated_by' => $userId,
-                'updated_at' => now(),
-            ]);
+            DB::table('module_states')->where('slug', $slug)->update($data);
         } else {
-            DB::table('module_states')->insert([
+            DB::table('module_states')->insert($data + [
                 'slug' => $slug,
                 'enabled' => (bool) ($current['enabled'] ?? true),
-                'name' => $name,
-                'description' => $description,
-                'updated_by' => $userId,
                 'created_at' => now(),
-                'updated_at' => now(),
             ]);
         }
 
@@ -150,7 +159,7 @@ class Modules
     }
 
     /**
-     * @return array<string, array{enabled: bool, name: ?string, description: ?string}>
+     * @return array<string, array{enabled: bool, name: ?string, description: ?string, connected_module: ?string}>
      */
     private static function stateOverrides(): array
     {
@@ -163,13 +172,14 @@ class Modules
                 return static::$stateOverrides = [];
             }
 
-            $rows = DB::table('module_states')->get(['slug', 'enabled', 'name', 'description']);
+            $rows = DB::table('module_states')->get(['slug', 'enabled', 'name', 'description', 'connected_module']);
             $map = [];
             foreach ($rows as $r) {
                 $map[$r->slug] = [
                     'enabled' => (bool) $r->enabled,
                     'name' => $r->name,
                     'description' => $r->description,
+                    'connected_module' => $r->connected_module,
                 ];
             }
             static::$stateOverrides = $map;

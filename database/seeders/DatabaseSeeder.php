@@ -83,6 +83,11 @@ class DatabaseSeeder extends Seeder
         ]);
         $sarprasAdmin->permissions()->sync(Permission::where('module_slug', 'sarpras')->pluck('id'));
 
+        $sarprasStaff = Role::firstOrCreate(['slug' => 'sarpras.staff'], [
+            'name' => 'Pegawai Sarpras', 'module_slug' => 'sarpras',
+        ]);
+        $sarprasStaff->permissions()->sync(Permission::where('slug', 'sarpras.aset.view')->pluck('id'));
+
         $kontrolingAdmin = Role::firstOrCreate(['slug' => 'kontroling.admin'], [
             'name' => 'Admin Kontroling', 'module_slug' => 'kontroling',
         ]);

@@ -5,15 +5,37 @@ namespace App\Modules\Sarpras\Controllers;
 use App\Core\Audit\Audit;
 use App\Http\Controllers\Controller;
 use App\Modules\Sarpras\Models\Aset;
+use App\Modules\Sarpras\Models\Kategori;
+use App\Modules\Sarpras\Models\KodeSetting;
+use App\Modules\Sarpras\Models\Ruang;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class AsetController extends Controller
 {
+    private function isAdmin(Request $request): bool
+    {
+        $user = $request->user();
+        if (! $user) {
+            return false;
+        }
+        $sessionRole = session('module_role_sarpras');
+        if ($sessionRole === 'user') {
+            return false;
+        }
+
+        return $user->isSuperadmin() || $user->hasRole('sarpras.admin');
+    }
+
     public function index(Request $request)
     {
+        $isAdmin = $this->isAdmin($request);
+        $kategoriList = Kategori::where('is_active', true)->orderBy('nama')->pluck('nama')->all();
+        if ($kategoriList === []) {
+            $kategoriList = Aset::KATEGORI;
+        }
+
         $q = Aset::query()
             ->when($request->q, fn ($query, $s) => $query->where(fn ($w) => $w
                 ->where('kode', 'like', "%{$s}%")
@@ -24,27 +46,35 @@ class AsetController extends Controller
             ->orderBy('kode');
 
         return view('modules.sarpras.index', [
+            'isAdmin' => $isAdmin,
             'stats' => [
                 'total' => Aset::count(),
                 'baik' => Aset::where('kondisi', 'baik')->count(),
                 'perbaikan' => Aset::whereIn('kondisi', ['rusak_ringan', 'rusak_berat'])->count(),
                 'dipinjam' => Aset::where('status', 'dipinjam')->count(),
             ],
-            'items' => (clone $q)->paginate(15)->withQueryString(),
-            'lokasiList' => Aset::select('lokasi')->distinct()->whereNotNull('lokasi')->pluck('lokasi'),
-            'kategori' => Aset::KATEGORI,
+            'items' => (clone $q)->paginate(10)->withQueryString(),
+            'lokasiList' => Ruang::where('is_active', true)->orderBy('nama')->pluck('nama')
+                ->merge(Aset::select('lokasi')->distinct()->whereNotNull('lokasi')->pluck('lokasi'))
+                ->unique()->values(),
+            'kategori' => $kategoriList,
             'kondisi' => Aset::KONDISI,
             'status' => Aset::STATUS,
+            'kodePreview' => KodeSetting::current()->previewCode(),
             'filters' => $request->only(['q', 'kategori', 'kondisi', 'lokasi']),
-            'editing' => $request->filled('edit') ? Aset::findOrFail($request->edit) : null,
+            'editing' => ($isAdmin && $request->filled('edit')) ? Aset::findOrFail($request->edit) : null,
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
+        abort_unless($this->isAdmin($request), 403, 'Hanya Admin Sarpras yang dapat menambah inventaris.');
+
         $data = $this->validated($request);
 
-        $data['kode'] = $data['kode'] ?? ('SPT-' . strtoupper(Str::random(4)));
+        $data['kode'] = ! empty($data['kode'])
+            ? $data['kode']
+            : KodeSetting::current()->generateNextCode();
         $aset = Aset::create($data);
 
         Audit::log('sarpras.aset.create', subject: $aset, properties: ['data' => $data], moduleSlug: 'sarpras');
@@ -54,6 +84,8 @@ class AsetController extends Controller
 
     public function update(Request $request, Aset $aset): RedirectResponse
     {
+        abort_unless($this->isAdmin($request), 403, 'Hanya Admin Sarpras yang dapat mengubah inventaris.');
+
         $data = $this->validated($request, $aset->id);
         $before = $aset->only(array_keys($data));
 
@@ -67,6 +99,8 @@ class AsetController extends Controller
 
     public function destroy(Request $request, Aset $aset): RedirectResponse
     {
+        abort_unless($this->isAdmin($request), 403, 'Hanya Admin Sarpras yang dapat menonaktifkan inventaris.');
+
         // Tidak dihapus permanen — ditandai rusak berat & dikeluarkan dari sirkulasi
         $aset->update(['status' => 'diperbaiki', 'kondisi' => 'rusak_berat']);
 
@@ -77,17 +111,20 @@ class AsetController extends Controller
 
     private function validated(Request $request, ?int $ignoreId = null): array
     {
-        $data = $request->validate([
+        $kategoriList = Kategori::where('is_active', true)->pluck('nama')->all();
+        if ($kategoriList === []) {
+            $kategoriList = Aset::KATEGORI;
+        }
+
+        return $request->validate([
             'kode' => ['nullable', 'string', 'max:32', Rule::unique('sarpras_aset', 'kode')->ignore($ignoreId)],
             'nama' => ['required', 'string', 'max:150'],
-            'kategori' => ['required', Rule::in(Aset::KATEGORI)],
+            'kategori' => ['required', Rule::in($kategoriList)],
             'lokasi' => ['nullable', 'string', 'max:120'],
             'kondisi' => ['required', Rule::in(array_keys(Aset::KONDISI))],
             'penanggung_jawab' => ['nullable', 'string', 'max:120'],
             'status' => ['required', Rule::in(array_keys(Aset::STATUS))],
             'catatan' => ['nullable', 'string', 'max:500'],
         ]);
-
-        return $data;
     }
 }

@@ -1,12 +1,30 @@
-@extends('layouts.sdm-theme', ['judul' => 'Sarana & Prasarana', 'ikon_modul' => 'fa-building'])
+@php
+    $sarprasIsAdmin = $isAdmin ?? \App\Modules\Sarpras\Controllers\SarprasController::isAdmin(request());
+@endphp
 
-@section('sidebar')
-    <div class="menu-label">Inventaris</div>
-    <a href="{{ route('sarpras.index') }}" class="nav-item active"><i class="fas fa-boxes-stacked"></i> <span>Data Aset</span></a>
-    <div class="menu-label">Transaksi</div>
-    <a href="{{ route('sarpras.peminjaman') }}" class="nav-item"><i class="fas fa-calendar-check"></i> <span>Peminjaman</span></a>
-    <a href="{{ route('sarpras.pemeliharaan') }}" class="nav-item"><i class="fas fa-screwdriver-wrench"></i> <span>Pemeliharaan</span></a>
-    <a href="{{ route('sarpras.mutasi') }}" class="nav-item"><i class="fas fa-right-left"></i> <span>Mutasi Aset</span></a>
-    <div class="menu-label">Laporan</div>
-    <a href="{{ route('sarpras.laporan') }}" class="nav-item"><i class="fas fa-file-invoice"></i> <span>Laporan Sarpras</span></a>
-@endsection
+<div class="menu-label">Menu Utama</div>
+<a href="{{ route('sarpras.dashboard') }}" class="nav-item {{ request()->routeIs('sarpras.dashboard') ? 'active' : '' }}">
+    <i class="fas fa-gauge-high"></i> <span>Dashboard</span>
+</a>
+
+<div class="menu-label">Inventaris</div>
+<a href="{{ route('sarpras.index') }}" class="nav-item {{ request()->routeIs('sarpras.index') ? 'active' : '' }}">
+    <i class="fas fa-boxes-stacked"></i> <span>Data Inventaris</span>
+</a>
+
+@if ($sarprasIsAdmin)
+    <a href="{{ route('sarpras.ruang') }}" class="nav-item {{ request()->routeIs('sarpras.ruang*') ? 'active' : '' }}">
+        <i class="fas fa-door-open"></i> <span>Data Ruang</span>
+    </a>
+    <a href="{{ route('sarpras.kawasan') }}" class="nav-item {{ request()->routeIs('sarpras.kawasan*') ? 'active' : '' }}">
+        <i class="fas fa-map-location-dot"></i> <span>Data Kawasan</span>
+    </a>
+
+    <div class="menu-label">Pengaturan</div>
+    <a href="{{ route('sarpras.master') }}" class="nav-item {{ request()->routeIs('sarpras.master*') ? 'active' : '' }}">
+        <i class="fas fa-sliders"></i> <span>Master Data</span>
+    </a>
+    <a href="{{ route('sarpras.akun') }}" class="nav-item {{ request()->routeIs('sarpras.akun*') ? 'active' : '' }}">
+        <i class="fas fa-users-gear"></i> <span>Data Akun</span>
+    </a>
+@endif

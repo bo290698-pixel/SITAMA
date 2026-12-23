@@ -17,8 +17,9 @@ Route::prefix('cpanel')->name('cpanel.')->middleware('module:cpanel')->group(fun
     Route::delete('/users/{user}', [CpanelController::class, 'deactivateUser'])->name('users.deactivate');
     Route::post('/users/bulk-deactivate', [CpanelController::class, 'bulkDeactivateUsers'])->name('users.bulk-deactivate');
 
-    // Manajemen Daftar Modul (aktif / non-aktif & edit metadata)
+    // Manajemen Daftar Modul (internal) & Daftar Portal (publik)
     Route::get('/modules', [CpanelController::class, 'modules'])->name('modules');
+    Route::get('/portals', [CpanelController::class, 'portals'])->name('portals');
     Route::put('/modules/{slug}', [CpanelController::class, 'updateModule'])->name('modules.update');
     Route::post('/modules/{slug}/toggle', [CpanelController::class, 'toggleModule'])->name('modules.toggle');
 
