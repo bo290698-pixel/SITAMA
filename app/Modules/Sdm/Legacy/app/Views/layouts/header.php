@@ -12,8 +12,8 @@
     <!-- Leaflet JS & CSS for Map Calibration -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-    <link rel="stylesheet" href="<?= legacy_sdm_url('css/global-sdm.css'); ?>?v=<?= filemtime('../public/css/global-sdm.css'); ?>">
-    <script src="<?= legacy_sdm_url('js/global-sdm.js'); ?>?v=<?= filemtime('../public/js/global-sdm.js'); ?>"></script>
+    <link rel="stylesheet" href="<?= legacy_sdm_url('css/global-sdm.css'); ?>?v=<?= @filemtime(public_path('assets/sdm/css/global-sdm.css')) ?: '1'; ?>">
+    <script src="<?= legacy_sdm_url('js/global-sdm.js'); ?>?v=<?= @filemtime(public_path('assets/sdm/js/global-sdm.js')) ?: '1'; ?>"></script>
     <script>
         window.BASE_URL = "<?= legacy_sdm_url(''); ?>";
         window.USER_ROLE = "<?= htmlspecialchars($user_role ?? 'user', ENT_QUOTES, 'UTF-8'); ?>";
