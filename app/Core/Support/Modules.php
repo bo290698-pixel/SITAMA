@@ -2,20 +2,56 @@
 
 namespace App\Core\Support;
 
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
- * Registry modul — sumber tunggal daftar modul, guard, dan halaman publik.
- * Konfigurasi ada di config/modules.php; class ini hanya pembaca + helper.
+ * Registry modul — sumber tunggal daftar modul, guard, dan status aktif/nonaktif.
+ * Konfigurasi dasar ada di config/modules.php; override status aktif/nonaktif
+ * disimpan di tabel module_states agar tetap aman saat config:cache aktif.
  */
 class Modules
 {
+    /** @var array<string, array{enabled: bool, name: ?string, description: ?string}>|null */
+    private static ?array $stateOverrides = null;
+
+    /**
+     * Semua modul terdaftar beserta status enabled dan metadata efektifnya.
+     */
+    public static function all(): array
+    {
+        $configured = config('modules.modules', []);
+        $overrides = static::stateOverrides();
+
+        foreach ($configured as $slug => &$module) {
+            $ov = $overrides[$slug] ?? null;
+
+            if ($slug === 'cpanel') {
+                $module['enabled'] = true; // Control Panel wajib aktif
+            } elseif ($ov !== null) {
+                $module['enabled'] = $ov['enabled'];
+            }
+
+            if ($ov !== null) {
+                if ($ov['name'] !== null && $ov['name'] !== '') {
+                    $module['name'] = $ov['name'];
+                }
+                if ($ov['description'] !== null) {
+                    $module['description'] = $ov['description'];
+                }
+            }
+        }
+        unset($module);
+
+        return $configured;
+    }
+
     /**
      * Daftar modul yang aktif untuk guard internal (muncul di halaman pemilihan modul).
      */
     public static function enabled(): array
     {
-        return collect(config('modules.modules', []))
+        return collect(static::all())
             ->filter(fn (array $m) => $m['enabled'] ?? false)
             ->all();
     }
@@ -50,7 +86,98 @@ class Modules
 
     public static function find(string $slug): ?array
     {
-        return config("modules.modules.{$slug}");
+        return static::all()[$slug] ?? null;
+    }
+
+    /**
+     * Ubah status aktif/nonaktif modul secara persisten di database.
+     */
+    public static function setEnabled(string $slug, bool $enabled, ?int $userId = null): void
+    {
+        $exists = DB::table('module_states')->where('slug', $slug)->exists();
+        if ($exists) {
+            DB::table('module_states')->where('slug', $slug)->update([
+                'enabled' => $enabled,
+                'updated_by' => $userId,
+                'updated_at' => now(),
+            ]);
+        } else {
+            DB::table('module_states')->insert([
+                'slug' => $slug,
+                'enabled' => $enabled,
+                'updated_by' => $userId,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        static::$stateOverrides = null;
+    }
+
+    /**
+     * Ubah judul & deskripsi modul secara persisten di database.
+     */
+    public static function updateMeta(string $slug, string $name, ?string $description, ?int $userId = null): void
+    {
+        $current = static::find($slug);
+        $exists = DB::table('module_states')->where('slug', $slug)->exists();
+
+        if ($exists) {
+            DB::table('module_states')->where('slug', $slug)->update([
+                'name' => $name,
+                'description' => $description,
+                'updated_by' => $userId,
+                'updated_at' => now(),
+            ]);
+        } else {
+            DB::table('module_states')->insert([
+                'slug' => $slug,
+                'enabled' => (bool) ($current['enabled'] ?? true),
+                'name' => $name,
+                'description' => $description,
+                'updated_by' => $userId,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        static::$stateOverrides = null;
+    }
+
+    public static function clearCache(): void
+    {
+        static::$stateOverrides = null;
+    }
+
+    /**
+     * @return array<string, array{enabled: bool, name: ?string, description: ?string}>
+     */
+    private static function stateOverrides(): array
+    {
+        if (static::$stateOverrides !== null) {
+            return static::$stateOverrides;
+        }
+
+        try {
+            if (! Schema::hasTable('module_states')) {
+                return static::$stateOverrides = [];
+            }
+
+            $rows = DB::table('module_states')->get(['slug', 'enabled', 'name', 'description']);
+            $map = [];
+            foreach ($rows as $r) {
+                $map[$r->slug] = [
+                    'enabled' => (bool) $r->enabled,
+                    'name' => $r->name,
+                    'description' => $r->description,
+                ];
+            }
+            static::$stateOverrides = $map;
+        } catch (\Throwable) {
+            return [];
+        }
+
+        return static::$stateOverrides;
     }
 
     /**

@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Sdm;
 
+use App\Core\Audit\Audit;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 
 /**
  * Jembatan modul SDM legacy (PHP native) ke dalam Laravel.
@@ -99,6 +101,11 @@ class SdmBridgeController extends Controller
 
         $status = http_response_code() ?: 200;
 
+        // Catat semua aksi mutasi di modul SDM legacy (tambah/ubah/hapus/approve/sync)
+        if (! $request->isMethod('GET') && ! $request->isMethod('HEAD')) {
+            $this->recordLegacyMutationAudit($request, (string) $legacyUrl, $status, $output);
+        }
+
         // Teruskan header legacy (Location untuk redirect antar halaman, JSON, dll.)
         $response = response($output !== '' ? $output : ' ', $status)
             ->header('Content-Type', 'text/html; charset=UTF-8');
@@ -113,5 +120,61 @@ class SdmBridgeController extends Controller
         }
 
         return $response;
+    }
+
+    /**
+     * Rekam aktivitas mutasi (POST/PUT/PATCH/DELETE) modul SDM legacy ke audit_logs.
+     * Data rahasia (password, token, NIK, NPWP, rekening, BPJS) otomatis disaring.
+     */
+    private function recordLegacyMutationAudit(Request $request, string $legacyUrl, int $status, string $output): void
+    {
+        try {
+            $segments = array_values(array_filter(explode('/', trim($legacyUrl, '/'))));
+            $actionParts = array_slice($segments, 0, 2);
+            $action = 'sdm.' . ($actionParts ? implode('.', $actionParts) : 'action');
+            $action = substr(preg_replace('/[^a-zA-Z0-9._-]/', '_', $action), 0, 96);
+
+            // Abaikan endpoint baca-saja yang kebetulan memakai POST (mis. get_*, list_*, load_*)
+            $lastSeg = strtolower((string) ($actionParts[1] ?? $actionParts[0] ?? ''));
+            if (preg_match('/^(get_|list_|load_|check_|fetch_)/', $lastSeg)) {
+                return;
+            }
+
+            $excluded = [
+                '_token', 'csrf_token', 'password', 'password_confirmation', 'current_password',
+                'new_password', 'old_password', 'nik', 'npwp', 'no_rekening', 'bpjs_tk', 'bpjs_kes',
+            ];
+            $payload = Arr::except($request->post(), $excluded);
+
+            // Ringkas nilai panjang agar audit_logs tetap ringan
+            foreach ($payload as $k => $v) {
+                if (is_string($v) && mb_strlen($v) > 120) {
+                    $payload[$k] = mb_substr($v, 0, 120) . '…';
+                }
+            }
+
+            $decoded = json_decode($output, true);
+            $props = [
+                'method' => $request->method(),
+                'endpoint' => $legacyUrl,
+                'status' => $status,
+            ];
+            if (is_array($decoded) && array_key_exists('success', $decoded)) {
+                $props['success'] = (bool) $decoded['success'];
+                if (! empty($decoded['message']) && is_string($decoded['message'])) {
+                    $props['message'] = mb_substr($decoded['message'], 0, 160);
+                }
+            }
+            if (! empty($segments[2])) {
+                $props['target'] = $segments[2];
+            }
+            if (! empty($payload)) {
+                $props['payload'] = $payload;
+            }
+
+            Audit::log($action, subject: null, properties: $props, moduleSlug: 'sdm');
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 }

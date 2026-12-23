@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Core\Audit\Audit;
 use App\Core\Support\Modules;
 
 /**
@@ -99,8 +100,10 @@ class ModulePortalController extends Controller
         foreach ($modules as $slug => $module) {
             $entriesByModule[$slug] = $module['entry'];
 
-            // Modul dengan registry roles kosong = semua user internal masuk sebagai Admin
-            if (empty($module['roles']) && empty($rolesByModule[$slug])) {
+            if ($slug === 'cpanel' && $user->isSuperadmin()) {
+                $rolesByModule[$slug] = [['key' => 'superadmin', 'name' => 'Superadmin']];
+            } elseif (empty($module['roles']) && empty($rolesByModule[$slug])) {
+                // Modul dengan registry roles kosong = semua user internal masuk sebagai Admin
                 $rolesByModule[$slug] = [['key' => 'admin', 'name' => 'Admin']];
             }
         }
@@ -120,6 +123,10 @@ class ModulePortalController extends Controller
 
         $accessible = Modules::accessibleFor(auth()->user());
         abort_unless(array_key_exists($slug, $accessible), 403, 'Anda tidak memiliki akses ke modul ini.');
+
+        Audit::log('module.enter', subject: auth()->user(), properties: [
+            'module' => $slug,
+        ], moduleSlug: $slug);
 
         return redirect($module['entry']);
     }

@@ -60,7 +60,7 @@ Route::middleware('auth')->group(function () {
     | - modul belum dibangun memakai halaman placeholder
     */
     $modulesPath = app_path('Modules');
-    foreach (Modules::enabled() as $slug => $module) {
+    foreach (Modules::all() as $slug => $module) {
         if (($module['guard'] ?? 'internal') !== 'internal') {
             continue; // modul guard lain mendaftar route-nya sendiri nanti
         }

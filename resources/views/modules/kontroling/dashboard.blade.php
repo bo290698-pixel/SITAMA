@@ -9,7 +9,6 @@
 @section('sidebar')
     <div class="menu-label">Menu Utama</div>
     <a href="{{ route('kontroling.dashboard') }}" class="nav-item active"><i class="fas fa-chart-line"></i> <span>Dashboard</span></a>
-    <a href="{{ route('portal') }}" class="nav-item"><i class="fas fa-table-cells-large"></i> <span>Pilih Modul</span></a>
     <div class="menu-label">Pemantauan</div>
     <a href="{{ route('kontroling.dashboard') }}#tugas" class="nav-item"><i class="fas fa-list-check"></i> <span>Tugas &amp; Tindak Lanjut</span></a>
     <a href="{{ route('kontroling.dashboard') }}#rekap" class="nav-item"><i class="fas fa-chart-pie"></i> <span>Rekap Modul</span></a>

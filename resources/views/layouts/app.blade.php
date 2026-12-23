@@ -25,9 +25,6 @@
         </div>
         <nav class="sidebar-menu">
             <div class="menu-label">Menu Utama</div>
-            <a href="{{ route('portal') }}" class="nav-item {{ request()->routeIs('portal') ? 'active' : '' }}">
-                <i class="bi bi-grid-1x2"></i> <span>Pilih Modul</span>
-            </a>
 
             @php($accessible = \App\Core\Support\Modules::accessibleFor(auth()->user()))
             @forelse ($accessible as $slug => $module)

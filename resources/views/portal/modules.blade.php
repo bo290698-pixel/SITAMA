@@ -359,11 +359,13 @@
     const rolesByModule = @json($rolesByModule);
     const entriesByModule = @json($entriesByModule);
     const roleDesc = {
+        'superadmin': 'Kelola akun & pantau log seluruh modul',
         'admin': 'Kelola data, validasi & persetujuan',
         'user': 'Presensi, izin & pengajuan pribadi',
         'viewer': 'Pantau laporan & rekap (lihat saja)',
     };
     const roleIcon = {
+        'superadmin': 'bi-sliders',
         'admin': 'bi-person-gear',
         'user': 'bi-person',
         'viewer': 'bi-eye',

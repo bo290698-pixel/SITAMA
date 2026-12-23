@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Core\Audit\Audit;
 use App\Core\Support\Modules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -84,6 +85,11 @@ class ModuleEnterController extends Controller
 
             session(['module_role_' . $slug => $role]);
         }
+
+        Audit::log('module.enter', subject: $user, properties: [
+            'module' => $slug,
+            'role' => $role ?: 'default',
+        ], moduleSlug: $slug);
 
         return redirect()->to($module['entry']);
     }

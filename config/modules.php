@@ -64,6 +64,18 @@ return [
             'permissions' => ['kontroling.view', 'kontroling.tindaklanjut'],
         ],
 
+        'cpanel' => [
+            'name' => 'Control Panel',
+            'description' => 'Dashboard administrator, manajemen akun, dan log aktivitas seluruh modul',
+            'icon' => 'bi-sliders',
+            'enabled' => true,
+            'guard' => 'internal',
+            'public' => false,
+            'roles' => ['superadmin'],
+            'entry' => '/cpanel',
+            'permissions' => ['cpanel.view', 'cpanel.users.manage', 'cpanel.audit.view'],
+        ],
+
         // Contoh modul dengan portal login sendiri (guard terpisah, pihak eksternal).
         // Aktifkan setelah modul aduan dibangun.
         'aduan' => [
