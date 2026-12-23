@@ -1,0 +1,33 @@
+<?php
+
+namespace App\Modules\Sarpras\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Aduan extends Model
+{
+    protected $table = 'sarpras_aduan';
+
+    protected $fillable = [
+        'kode_tiket',
+        'nama_pelapor',
+        'no_wa',
+        'kawasan',
+        'jenis',
+        'detail',
+        'foto_path',
+        'foto_selesai_path',
+        'status',
+        'petugas',
+        'catatan_verifikasi',
+        'catatan_admin',
+        'alasan_tolak',
+        'verified_at',
+        'completed_at',
+    ];
+
+    protected $casts = [
+        'verified_at' => 'datetime',
+        'completed_at' => 'datetime',
+    ];
+}

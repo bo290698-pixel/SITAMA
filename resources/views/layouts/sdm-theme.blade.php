@@ -27,7 +27,7 @@
             <img src="{{ asset('images/logo-stitma.jpg') }}" alt="Logo">
             <div class="brand-text">
                 <span class="main-title">Sistem Informasi</span>
-                <span class="sub-title">{{ $judul }}</span>
+                <span class="sub-title">{{ $judul ?? 'SITAMA' }}</span>
             </div>
         </div>
         <nav class="sidebar-menu">

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Masuk — SITAMA STIT Madani</title>
+    <title>Login — MadaniONE</title>
     <link rel="shortcut icon" href="{{ asset('images/logo-stitma.jpg') }}" type="image/x-icon">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -14,7 +14,7 @@
         body {
             font-family: 'Poppins', sans-serif;
             background:
-                linear-gradient(145deg, rgba(10, 46, 44, 0.78) 0%, rgba(20, 84, 79, 0.68) 50%, rgba(13, 59, 56, 0.82) 100%),
+                linear-gradient(180deg, rgba(5, 36, 40, 0.82) 0%, rgba(9, 72, 88, 0.88) 100%),
                 url("{{ asset('images/background.jpg') }}") center center / cover no-repeat fixed;
             min-height: 100vh;
             margin: 0;
@@ -32,14 +32,15 @@
             max-width: 960px;
             background: #ffffff;
             border-radius: 22px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
             overflow: hidden;
-            box-shadow: 0 28px 70px rgba(4, 24, 23, 0.42);
+            box-shadow: 0 30px 75px rgba(3, 20, 24, 0.55);
             display: grid;
             grid-template-columns: 1.05fr 1fr;
         }
         .auth-brand {
             position: relative;
-            background: linear-gradient(155deg, #0d3b38 0%, #14544f 52%, #1d7068 100%);
+            background: linear-gradient(180deg, #008B5E 0%, #096781 100%);
             color: #ffffff;
             padding: 3rem 2.5rem;
             display: flex;
@@ -115,7 +116,7 @@
             transition: border-color .2s, box-shadow .2s, background-color .2s;
         }
         .auth-input:focus {
-            border-color: var(--primary-dark, #14544f);
+            border-color: var(--primary-dark, #096781);
             background-color: #ffffff;
             box-shadow: 0 0 0 4px rgba(20, 84, 79, 0.1);
         }
@@ -132,14 +133,14 @@
             cursor: pointer;
         }
         .auth-toggle-pw:hover {
-            color: var(--primary-dark, #14544f);
+            color: var(--primary-dark, #096781);
         }
         .auth-submit {
             padding: .78rem 1rem;
             border-radius: 12px;
             font-weight: 600;
             font-size: .92rem;
-            background: linear-gradient(135deg, #14544f 0%, #1d7068 100%);
+            background: linear-gradient(180deg, #008B5E 0%, #096781 100%);
             border: none;
             color: #ffffff;
             box-shadow: 0 10px 20px rgba(20, 84, 79, 0.22);
@@ -184,8 +185,8 @@
                 <div class="d-flex align-items-center gap-3 mb-4">
                     <img src="{{ asset('images/logo-stitma.jpg') }}" alt="Logo STITMA" class="auth-brand-logo">
                     <div>
-                        <div class="fw-bold" style="font-size:1.15rem;letter-spacing:.4px">SITAMA</div>
-                        <div style="font-size:.75rem;color:#c9e3e0">STIT Madani Yogyakarta</div>
+                        <div class="fw-bold" style="font-size:1.15rem;letter-spacing:.4px">MadaniONE</div>
+                        <div style="font-size:.75rem;color:#c9e3e0">STITMA Yogyakarta</div>
                     </div>
                 </div>
 
@@ -211,7 +212,7 @@
         {{-- Panel Kanan: Form Login --}}
         <section class="auth-form-pane">
             <div class="mb-4">
-                <h1 class="h4 fw-semibold mb-1" style="color:var(--primary-dark, #14544f)">Selamat Datang</h1>
+                <h1 class="h4 fw-semibold mb-1" style="color:var(--primary-dark, #096781)">Selamat Datang</h1>
                 <p class="small text-muted mb-0">Masuk dengan akun terdaftar untuk melanjutkan ke portal modul.</p>
             </div>
 

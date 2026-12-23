@@ -28,6 +28,101 @@ Route::get('/aduan', function () {
     ]);
 })->name('portal.aduan');
 
+Route::post('/aduan/lacak', function (\Illuminate\Http\Request $request) {
+    $data = $request->validate([
+        'kode_tiket' => 'required|string|max:32',
+    ]);
+
+    $kode = trim($data['kode_tiket']);
+    $a = \App\Modules\Sarpras\Models\Aduan::whereRaw('BINARY kode_tiket = ?', [$kode])->first();
+    if (! $a || $a->kode_tiket !== $kode) {
+        return response()->json([
+            'ok' => false,
+            'message' => 'Kode tiket tidak ditemukan.',
+        ], 404);
+    }
+
+    $stepMap = [
+        'Kirim Laporan' => 1,
+        'Verifikasi Admin' => 2,
+        'Tindakan Lapangan' => 3,
+        'Konfirmasi Selesai' => 4,
+        'Ditolak' => 0,
+    ];
+
+    return response()->json([
+        'ok' => true,
+        'ticket' => [
+            'kode' => $a->kode_tiket,
+            'tgl' => $a->created_at ? $a->created_at->format('d/m/Y') : '-',
+            'kawasan' => $a->kawasan,
+            'jenis' => $a->jenis,
+            'ringkasan' => $a->detail,
+            'status' => $a->status,
+            'step' => $stepMap[$a->status] ?? 1,
+            'petugas' => $a->petugas,
+            'catatan_verifikasi' => $a->catatan_verifikasi,
+            'catatan_admin' => $a->catatan_admin,
+            'alasan_tolak' => $a->alasan_tolak,
+            'foto_selesai_url' => $a->foto_selesai_path ? route('portal.aduan.fotoSelesai', $a->kode_tiket) : null,
+        ],
+    ]);
+})->middleware('throttle:30,1')->name('portal.aduan.lacak');
+
+Route::get('/aduan/tiket/{kode}/foto-selesai', function (string $kode) {
+    $a = \App\Modules\Sarpras\Models\Aduan::whereRaw('BINARY kode_tiket = ?', [$kode])->first();
+    abort_unless($a && $a->foto_selesai_path && \Illuminate\Support\Facades\Storage::disk('local')->exists($a->foto_selesai_path), 404);
+    return \Illuminate\Support\Facades\Storage::disk('local')->response($a->foto_selesai_path);
+})->name('portal.aduan.fotoSelesai');
+
+Route::post('/aduan', function (\Illuminate\Http\Request $request) {
+    $data = $request->validate([
+        'nama_pelapor' => 'required|string|max:120',
+        'no_wa' => 'required|string|max:30',
+        'kawasan' => 'required|string|max:120',
+        'jenis' => 'required|string|max:60',
+        'detail' => 'required|string|max:2000',
+        'foto' => 'nullable|image|max:2048',
+    ]);
+
+    $fotoPath = null;
+    if ($request->hasFile('foto')) {
+        $fotoPath = $request->file('foto')->store('sarpras/aduan', 'local');
+    }
+
+    $chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+    do {
+        $kode = '';
+        for ($i = 0; $i < 8; $i++) {
+            $kode .= $chars[random_int(0, 61)];
+        }
+    } while (\App\Modules\Sarpras\Models\Aduan::where('kode_tiket', $kode)->exists());
+
+    $aduan = \App\Modules\Sarpras\Models\Aduan::create([
+        'kode_tiket' => $kode,
+        'nama_pelapor' => $data['nama_pelapor'],
+        'no_wa' => $data['no_wa'],
+        'kawasan' => $data['kawasan'],
+        'jenis' => $data['jenis'],
+        'detail' => $data['detail'],
+        'foto_path' => $fotoPath,
+        'status' => 'Kirim Laporan',
+    ]);
+
+    return response()->json([
+        'ok' => true,
+        'ticket' => [
+            'kode' => $aduan->kode_tiket,
+            'tgl' => $aduan->created_at->format('d/m/Y'),
+            'kawasan' => $aduan->kawasan,
+            'jenis' => $aduan->jenis,
+            'ringkasan' => $aduan->detail,
+            'status' => $aduan->status,
+            'step' => 1,
+        ],
+    ]);
+})->middleware('throttle:20,1')->name('portal.aduan.store');
+
 Route::get('/aduan/kawasan/{kawasan}/foto', function (\App\Modules\Sarpras\Models\Kawasan $kawasan) {
     abort_unless($kawasan->foto && \Illuminate\Support\Facades\Storage::disk('local')->exists($kawasan->foto), 404);
     return \Illuminate\Support\Facades\Storage::disk('local')->response($kawasan->foto);

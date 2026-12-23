@@ -19,6 +19,9 @@
     <a href="{{ route('sarpras.kawasan') }}" class="nav-item {{ request()->routeIs('sarpras.kawasan*') ? 'active' : '' }}">
         <i class="fas fa-map-location-dot"></i> <span>Data Kawasan</span>
     </a>
+    <a href="{{ route('sarpras.aduan.index') }}" class="nav-item {{ request()->routeIs('sarpras.aduan*') ? 'active' : '' }}">
+        <i class="fas fa-bullhorn"></i> <span>Daftar Aduan</span>
+    </a>
 
     <div class="menu-label">Pengaturan</div>
     <a href="{{ route('sarpras.master') }}" class="nav-item {{ request()->routeIs('sarpras.master*') ? 'active' : '' }}">

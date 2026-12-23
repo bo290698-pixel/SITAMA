@@ -14,7 +14,7 @@
         body {
             font-family: 'Poppins', sans-serif;
             background:
-                linear-gradient(145deg, rgba(10, 46, 44, 0.78) 0%, rgba(20, 84, 79, 0.68) 50%, rgba(13, 59, 56, 0.82) 100%),
+                linear-gradient(180deg, rgba(0, 139, 94, 0.80) 0%, rgba(9, 103, 129, 0.88) 100%),
                 url("{{ asset('images/background.jpg') }}") center center / cover no-repeat fixed;
             min-height: 100vh;
             margin: 0;
@@ -36,7 +36,7 @@
             box-shadow: 0 28px 70px rgba(4, 24, 23, 0.42);
         }
         .account-header {
-            background: linear-gradient(135deg, #0d3b38 0%, #14544f 55%, #1d7068 100%);
+            background: linear-gradient(180deg, #008B5E 0%, #096781 100%);
             color: #ffffff;
             padding: 1.5rem 2rem;
             display: flex;
@@ -79,7 +79,7 @@
             width: 52px;
             height: 52px;
             border-radius: 50%;
-            background: linear-gradient(135deg, #14544f 0%, #1d7068 100%);
+            background: linear-gradient(180deg, #008B5E 0%, #096781 100%);
             color: #ffffff;
             font-size: 1.25rem;
             font-weight: 600;
@@ -96,7 +96,7 @@
             background: #fbfdfd;
         }
         .form-control:focus {
-            border-color: #14544f;
+            border-color: #008B5E;
             box-shadow: 0 0 0 3px rgba(20, 84, 79, 0.12);
             background: #ffffff;
         }
@@ -118,7 +118,7 @@
             padding: 4px;
         }
         .btn-save-account {
-            background: linear-gradient(135deg, #0d3b38 0%, #14544f 100%);
+            background: linear-gradient(180deg, #008B5E 0%, #096781 100%);
             color: #ffffff;
             border: none;
             border-radius: 11px;

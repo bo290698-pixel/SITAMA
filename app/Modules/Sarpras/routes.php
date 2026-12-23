@@ -45,4 +45,11 @@ Route::prefix('sarpras')->name('sarpras.')->middleware('module:sarpras')->group(
     Route::get('/akun', [SarprasController::class, 'akun'])->name('akun');
     Route::post('/akun', [SarprasController::class, 'storeAkun'])->name('akun.store');
     Route::delete('/akun/{user}', [SarprasController::class, 'revokeAkun'])->name('akun.revoke');
+
+    // Daftar Aduan (masuk dari Portal Aduan — workflow berurutan)
+    Route::get('/aduan', [SarprasController::class, 'aduanIndex'])->name('aduan.index');
+    Route::put('/aduan/{aduan}', [SarprasController::class, 'aduanUpdate'])->name('aduan.update');
+    Route::delete('/aduan/bulk', [SarprasController::class, 'aduanBulkDestroy'])->name('aduan.bulkDestroy');
+    Route::get('/aduan/{aduan}/foto', [SarprasController::class, 'aduanFoto'])->name('aduan.foto');
+    Route::get('/aduan/{aduan}/foto-selesai', [SarprasController::class, 'aduanFotoSelesai'])->name('aduan.fotoSelesai');
 });

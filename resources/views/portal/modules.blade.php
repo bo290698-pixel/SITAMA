@@ -14,7 +14,7 @@
         body {
             font-family: 'Poppins', sans-serif;
             background:
-                linear-gradient(145deg, rgba(10, 46, 44, 0.78) 0%, rgba(20, 84, 79, 0.68) 50%, rgba(13, 59, 56, 0.82) 100%),
+                linear-gradient(180deg, rgba(0, 139, 94, 0.80) 0%, rgba(9, 103, 129, 0.88) 100%),
                 url("{{ asset('images/background.jpg') }}") center center / cover no-repeat fixed;
             min-height: 100vh;
             margin: 0;
@@ -37,7 +37,7 @@
         }
         .portal-header {
             position: relative;
-            background: linear-gradient(135deg, #0d3b38 0%, #14544f 55%, #1d7068 100%);
+            background: linear-gradient(180deg, #008B5E 0%, #096781 100%);
             color: #ffffff;
             padding: 1.75rem 2.25rem;
             overflow: hidden;
@@ -94,7 +94,7 @@
             height: 24px;
             border-radius: 50%;
             background: #e6f1f0;
-            color: #14544f;
+            color: #008B5E;
             font-size: .74rem;
             font-weight: 700;
             display: inline-flex;
@@ -102,7 +102,7 @@
             justify-content: center;
         }
         .step-badge.active {
-            background: linear-gradient(135deg, #14544f 0%, #1d7068 100%);
+            background: linear-gradient(180deg, #008B5E 0%, #096781 100%);
             color: #ffffff;
         }
         .step-title {
@@ -127,13 +127,13 @@
             height: 100%;
         }
         .portal-module:hover {
-            border-color: #1d7068;
+            border-color: #096781;
             background: #ffffff;
             transform: translateY(-2px);
             box-shadow: 0 10px 22px rgba(15, 50, 48, 0.08);
         }
         .portal-module.selected {
-            border-color: #14544f;
+            border-color: #008B5E;
             background: #f0f8f7;
             box-shadow: 0 10px 22px rgba(20, 84, 79, 0.14);
         }
@@ -142,7 +142,7 @@
             height: 46px;
             border-radius: 12px;
             background: #e4f1ef;
-            color: #14544f;
+            color: #008B5E;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -151,12 +151,12 @@
             transition: background .18s, color .18s;
         }
         .portal-module.selected .mc-icon {
-            background: linear-gradient(135deg, #14544f 0%, #1d7068 100%);
+            background: linear-gradient(180deg, #008B5E 0%, #096781 100%);
             color: #ffffff;
         }
         .portal-module .mc-check {
             margin-left: auto;
-            color: #14544f;
+            color: #008B5E;
             font-size: 1.1rem;
             opacity: 0;
             transition: opacity .18s;
@@ -179,14 +179,14 @@
             height: 100%;
         }
         .role-chip:hover {
-            border-color: #1d7068;
+            border-color: #096781;
             background: #ffffff;
             transform: translateY(-2px);
             box-shadow: 0 10px 22px rgba(15, 50, 48, 0.08);
         }
         .role-chip.selected {
-            background: linear-gradient(135deg, #14544f 0%, #1d7068 100%);
-            border-color: #14544f;
+            background: linear-gradient(180deg, #008B5E 0%, #096781 100%);
+            border-color: #008B5E;
             color: #ffffff;
             box-shadow: 0 12px 24px rgba(20, 84, 79, 0.25);
         }
@@ -195,7 +195,7 @@
             height: 40px;
             border-radius: 11px;
             background: #e4f1ef;
-            color: #14544f;
+            color: #008B5E;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -242,7 +242,7 @@
             border-radius: 11px;
             font-weight: 600;
             font-size: .86rem;
-            background: linear-gradient(135deg, #14544f 0%, #1d7068 100%);
+            background: linear-gradient(180deg, #008B5E 0%, #096781 100%);
             border: none;
             color: #ffffff;
             box-shadow: 0 8px 18px rgba(20, 84, 79, 0.22);

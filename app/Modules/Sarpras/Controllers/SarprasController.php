@@ -497,4 +497,125 @@ class SarprasController extends Controller
 
         return redirect()->route('sarpras.akun')->with('ok', "Akses Sarpras untuk {$user->name} dicabut.");
     }
+
+    // ==================== DAFTAR ADUAN ====================
+
+    public function aduanIndex(Request $request)
+    {
+        $this->requireAdmin($request);
+
+        $aduans = \App\Modules\Sarpras\Models\Aduan::latest()->get();
+
+        return view('modules.sarpras.aduan', [
+            'judul' => 'Sarpras',
+            'aduans' => $aduans,
+            'isAdmin' => true,
+        ]);
+    }
+
+    public function aduanUpdate(Request $request, \App\Modules\Sarpras\Models\Aduan $aduan): RedirectResponse
+    {
+        $this->requireAdmin($request);
+
+        $action = $request->input('workflow_action');
+
+        $loggedInName = $request->user()?->name ?? 'Admin Sarpras';
+
+        if ($action === 'terima') {
+            $data = $request->validate([
+                'petugas' => 'nullable|string|max:120',
+                'catatan_verifikasi' => 'nullable|string|max:1000',
+            ]);
+            $aduan->update([
+                'status' => 'Tindakan Lapangan',
+                'petugas' => trim((string) ($data['petugas'] ?? '')) ?: $loggedInName,
+                'catatan_verifikasi' => $data['catatan_verifikasi'] ?? null,
+                'alasan_tolak' => null,
+                'verified_at' => now(),
+            ]);
+            Audit::log('sarpras.aduan.verify_accept', subject: $aduan, properties: ['kode_tiket' => $aduan->kode_tiket], moduleSlug: 'sarpras');
+
+            return redirect()->route('sarpras.aduan.index')->with('ok', "Aduan {$aduan->kode_tiket} diterima dan masuk tahap Tindakan Lapangan.");
+        }
+
+        if ($action === 'tolak') {
+            $data = $request->validate([
+                'catatan_verifikasi' => 'required|string|max:1000',
+            ]);
+            $aduan->update([
+                'status' => 'Ditolak',
+                'petugas' => $loggedInName,
+                'alasan_tolak' => $data['catatan_verifikasi'],
+                'verified_at' => now(),
+            ]);
+            Audit::log('sarpras.aduan.verify_reject', subject: $aduan, properties: ['kode_tiket' => $aduan->kode_tiket], moduleSlug: 'sarpras');
+
+            return redirect()->route('sarpras.aduan.index')->with('ok', "Aduan {$aduan->kode_tiket} ditolak.");
+        }
+
+        if ($action === 'selesai') {
+            $data = $request->validate([
+                'petugas' => 'nullable|string|max:120',
+                'catatan_admin' => 'required|string|max:1000',
+                'foto_selesai' => 'nullable|image|max:2048',
+            ]);
+
+            $fotoSelesaiPath = $aduan->foto_selesai_path;
+            if ($request->hasFile('foto_selesai')) {
+                if ($fotoSelesaiPath && \Illuminate\Support\Facades\Storage::disk('local')->exists($fotoSelesaiPath)) {
+                    \Illuminate\Support\Facades\Storage::disk('local')->delete($fotoSelesaiPath);
+                }
+                $fotoSelesaiPath = $request->file('foto_selesai')->store('sarpras/aduan/selesai', 'local');
+            }
+
+            $aduan->update([
+                'status' => 'Konfirmasi Selesai',
+                'petugas' => trim((string) ($data['petugas'] ?? '')) ?: $loggedInName,
+                'catatan_admin' => $data['catatan_admin'],
+                'foto_selesai_path' => $fotoSelesaiPath,
+                'completed_at' => now(),
+            ]);
+            Audit::log('sarpras.aduan.complete', subject: $aduan, properties: ['kode_tiket' => $aduan->kode_tiket], moduleSlug: 'sarpras');
+
+            return redirect()->route('sarpras.aduan.index')->with('ok', "Aduan {$aduan->kode_tiket} telah diselesaikan.");
+        }
+
+        return redirect()->route('sarpras.aduan.index');
+    }
+
+    public function aduanBulkDestroy(Request $request): RedirectResponse
+    {
+        $this->requireAdmin($request);
+
+        $ids = array_filter(array_map('intval', (array) $request->input('ids', [])));
+        if ($ids !== []) {
+            $items = \App\Modules\Sarpras\Models\Aduan::whereIn('id', $ids)->get();
+            foreach ($items as $item) {
+                if ($item->foto_path && \Illuminate\Support\Facades\Storage::disk('local')->exists($item->foto_path)) {
+                    \Illuminate\Support\Facades\Storage::disk('local')->delete($item->foto_path);
+                }
+                if ($item->foto_selesai_path && \Illuminate\Support\Facades\Storage::disk('local')->exists($item->foto_selesai_path)) {
+                    \Illuminate\Support\Facades\Storage::disk('local')->delete($item->foto_selesai_path);
+                }
+                $item->delete();
+            }
+            Audit::log('sarpras.aduan.bulk_delete', properties: ['count' => count($ids)], moduleSlug: 'sarpras');
+        }
+
+        return redirect()->route('sarpras.aduan.index')->with('ok', 'Aduan terpilih berhasil dihapus.');
+    }
+
+    public function aduanFoto(Request $request, \App\Modules\Sarpras\Models\Aduan $aduan)
+    {
+        $this->requireAdmin($request);
+        abort_unless($aduan->foto_path && \Illuminate\Support\Facades\Storage::disk('local')->exists($aduan->foto_path), 404);
+        return \Illuminate\Support\Facades\Storage::disk('local')->response($aduan->foto_path);
+    }
+
+    public function aduanFotoSelesai(Request $request, \App\Modules\Sarpras\Models\Aduan $aduan)
+    {
+        $this->requireAdmin($request);
+        abort_unless($aduan->foto_selesai_path && \Illuminate\Support\Facades\Storage::disk('local')->exists($aduan->foto_selesai_path), 404);
+        return \Illuminate\Support\Facades\Storage::disk('local')->response($aduan->foto_selesai_path);
+    }
 }

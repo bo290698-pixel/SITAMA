@@ -941,10 +941,10 @@
         <div class="hero-inner">
             <div class="live-pill">
                 <span class="live-dot"></span>
-                <span>Monitoring Operasional Kebersihan &amp; Sarana Prasarana</span>
+                <span>Monitoring Operasional</span>
             </div>
             <h1><span id="heroTypingText"></span><span class="typing-cursor" aria-hidden="true"></span></h1>
-            <p>Pantau kondisi kebersihan, progres penanganan aduan, serta sebaran zona pelayanan STIT Madani secara transparan.</p>
+            <p>Pantau kondisi kebersihan, progres penanganan aduan pelayanan Sekolah Tinggi Ilmu Tarbiyah Madani secara transparan.</p>
             <div class="hero-cta">
                 <button type="button" class="btn-hero-solid" onclick="switchPortalView('lapor')"><i class="fas fa-paper-plane"></i> Buat Pengaduan</button>
                 <button type="button" class="btn-hero-ghost" onclick="switchPortalView('lacak')"><i class="fas fa-magnifying-glass"></i> Lacak Tiket</button>
@@ -1251,7 +1251,7 @@
                 <div class="f-group">
                     <label class="f-label">Bukti Foto</label>
                     <label class="upload-zone">
-                        <input type="file" accept="image/*" style="display:none;" onchange="previewPhoto(this)">
+                        <input type="file" id="laporFoto" accept="image/*" style="display:none;" onchange="previewPhoto(this)">
                         <i class="fas fa-cloud-arrow-up" style="font-size:1.25rem;display:block;margin-bottom:5px;"></i>
                         <span id="uploadLabel" style="font-size:0.78rem;">Klik untuk unggah foto (JPG/PNG, maks 2MB)</span>
                     </label>
@@ -1272,32 +1272,22 @@
         </div>
 
         <div class="panel-card">
-            {{-- Filter Bar di Atas Tabel --}}
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid #e6f0ee;">
-                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:1;">
-                    <input type="text" id="lacakSearchKode" class="f-input" onkeyup="renderTrackTable()" placeholder="Masukkan kode tiket (mis. ADU-2026-0142)..." style="max-width:300px;height:38px;padding:0 14px;">
-                    <select id="lacakFilterKawasan" class="f-select" onchange="renderTrackTable()" style="width:auto;min-width:170px;height:38px;padding:0 12px;">
-                        <option value="">Semua Kawasan</option>
-                        <option value="Kompleks Kuden">Kompleks Kuden</option>
-                        <option value="Kompleks Aisyah">Kompleks Aisyah</option>
-                        <option value="Kompleks Khadijah">Kompleks Khadijah</option>
-                        <option value="Kompleks Juday">Kompleks Juday</option>
-                    </select>
-                    <select id="lacakFilterStatus" class="f-select" onchange="renderTrackTable()" style="width:auto;min-width:155px;height:38px;padding:0 12px;">
-                        <option value="">Semua Status</option>
-                        <option value="01. Lapor">01. Lapor</option>
-                        <option value="02. Disposisi">02. Disposisi</option>
-                        <option value="03. Eksekusi">03. Eksekusi</option>
-                        <option value="04. Tuntas">04. Tuntas</option>
-                    </select>
-                </div>
-                <button type="button" class="btn-primary" style="width:auto;padding:9px 16px;font-size:0.8rem;display:inline-flex;align-items:center;gap:6px;" onclick="switchPortalView('lapor')">
-                    <i class="fas fa-plus"></i> Buat Laporan
+            {{-- Kolom Pencarian Tunggal + Tombol Cari --}}
+            <form onsubmit="event.preventDefault(); searchTicketDb();" style="display:flex;align-items:center;gap:10px;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid #e6f0ee;">
+                <input type="text" id="lacakSearchKode" class="f-input" placeholder="Masukkan 8 karakter kode tiket (mis. aB3k9Zp2)..." maxlength="32" style="flex:1;height:42px;padding:0 16px;" required>
+                <button type="submit" id="btnCariTiket" class="btn-primary" style="width:auto;height:42px;padding:0 22px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;">
+                    <i class="fas fa-magnifying-glass"></i> Cari
                 </button>
+            </form>
+
+            {{-- Prompt Awal Sebelum Pencarian --}}
+            <div id="lacakEmptyPrompt" style="text-align:center;padding:34px 16px;color:var(--text-muted);font-size:0.84rem;background:#f8fbfa;border:1px dashed #ccebe3;border-radius:12px;">
+                <i class="fas fa-magnifying-glass" style="font-size:1.35rem;color:#008B5E;display:block;margin-bottom:8px;"></i>
+                Masukkan kode tiket atau pilih filter di atas untuk menampilkan hasil pelacakan.
             </div>
 
-            {{-- Tabel Pelacakan --}}
-            <div style="overflow-x:auto;border-radius:12px;border:1px solid #dfece9;background:#ffffff;">
+            {{-- Tabel Pelacakan (muncul setelah user mencari) --}}
+            <div id="lacakTableWrap" style="display:none;overflow-x:auto;border-radius:12px;border:1px solid #dfece9;background:#ffffff;">
                 <table style="width:100%;border-collapse:collapse;font-size:0.82rem;color:var(--text-dark);">
                     <thead>
                         <tr style="background:#f2f8f7;text-align:left;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);">
@@ -1729,39 +1719,60 @@
         }
     }
 
-    const mockupTickets = [
-        { kode: 'ADU-2026-0142', tgl: '23/12/2026', kawasan: 'Kompleks Kuden', jenis: 'Kebersihan', ringkasan: 'Pembersihan ruang kuliah lantai 2', status: '03. Eksekusi', step: 3 },
-        { kode: 'ADU-2026-0141', tgl: '23/12/2026', kawasan: 'Kompleks Aisyah', jenis: 'Sarana', ringkasan: 'Kran air tempat wudhu bocor', status: '02. Disposisi', step: 2 },
-        { kode: 'ADU-2026-0139', tgl: '22/12/2026', kawasan: 'Kompleks Khadijah', jenis: 'Pengajuan Alat', ringkasan: 'Permintaan sapu & kain pel koridor', status: '04. Tuntas', step: 4 },
-        { kode: 'ADU-2026-0137', tgl: '22/12/2026', kawasan: 'Kompleks Juday', jenis: 'Kebersihan', ringkasan: 'Pengangkutan sampah area taman belakang', status: '04. Tuntas', step: 4 },
-    ];
+    const mockupTickets = [];
 
     let lastGeneratedCode = '';
 
-    function submitMockupAduan(e) {
+    async function submitMockupAduan(e) {
         e.preventDefault();
-        const code = 'ADU-2026-' + String(Math.floor(1000 + Math.random() * 9000));
-        lastGeneratedCode = code;
+        const btn = e.target.querySelector('button[type="submit"]');
+        const origHtml = btn ? btn.innerHTML : '';
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin" style="margin-right:6px;"></i> Mengirim...';
+        }
 
-        const kawasan = document.getElementById('formZoneSelect')?.value || 'Kompleks Kuden';
-        const jenis = document.getElementById('laporJenis')?.value || 'Kebersihan';
-        const detail = (document.getElementById('laporDetail')?.value || '').trim();
+        const fd = new FormData();
+        fd.append('nama_pelapor', document.getElementById('laporNama')?.value || '');
+        fd.append('no_wa', document.getElementById('laporWa')?.value || '');
+        fd.append('kawasan', document.getElementById('formZoneSelect')?.value || 'Kompleks Kuden');
+        fd.append('jenis', document.getElementById('laporJenis')?.value || 'Kebersihan');
+        fd.append('detail', (document.getElementById('laporDetail')?.value || '').trim());
+        const fotoInput = document.getElementById('laporFoto');
+        if (fotoInput && fotoInput.files && fotoInput.files[0]) {
+            fd.append('foto', fotoInput.files[0]);
+        }
 
-        mockupTickets.unshift({
-            kode: code,
-            tgl: new Date().toLocaleDateString('id-ID'),
-            kawasan: kawasan,
-            jenis: jenis,
-            ringkasan: detail || 'Laporan baru',
-            status: '01. Lapor',
-            step: 1,
-        });
+        try {
+            const res = await fetch('{{ route('portal.aduan.store') }}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json',
+                },
+                body: fd,
+            });
+            const json = await res.json();
+            if (!res.ok || !json.ok) {
+                throw new Error(json.message || 'Gagal mengirim pengaduan.');
+            }
 
-        document.getElementById('generatedTicketCode').textContent = code;
-        document.getElementById('ticketSuccessBox').style.display = 'block';
-        document.getElementById('aduanSubmitForm').reset();
-        document.getElementById('uploadLabel').textContent = 'Klik untuk unggah foto (JPG/PNG, maks 2MB)';
-        renderTrackTable();
+            lastGeneratedCode = json.ticket.kode;
+            mockupTickets.unshift(json.ticket);
+
+            document.getElementById('generatedTicketCode').textContent = json.ticket.kode;
+            document.getElementById('ticketSuccessBox').style.display = 'block';
+            document.getElementById('aduanSubmitForm').reset();
+            document.getElementById('uploadLabel').textContent = 'Klik untuk unggah foto (JPG/PNG, maks 2MB)';
+            renderTrackTable();
+        } catch (err) {
+            alert(err.message || 'Terjadi kesalahan saat mengirim pengaduan.');
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        }
     }
 
     function copyTicketCode() {
@@ -1781,45 +1792,84 @@
         const input = document.getElementById('lacakSearchKode');
         if (input && lastGeneratedCode) {
             input.value = lastGeneratedCode;
+            searchTicketDb();
         }
-        renderTrackTable();
-        if (lastGeneratedCode) showTicketTimeline(lastGeneratedCode);
     }
 
-    function renderTrackTable() {
+    async function searchTicketDb() {
+        const input = document.getElementById('lacakSearchKode');
+        const btn = document.getElementById('btnCariTiket');
+        const wrap = document.getElementById('lacakTableWrap');
+        const prompt = document.getElementById('lacakEmptyPrompt');
         const tbody = document.getElementById('lacakTableBody');
-        if (!tbody) return;
-        const q = (document.getElementById('lacakSearchKode')?.value || '').toLowerCase().trim();
-        const kw = document.getElementById('lacakFilterKawasan')?.value || '';
-        const st = document.getElementById('lacakFilterStatus')?.value || '';
+        const kode = (input?.value || '').trim();
 
-        const filtered = mockupTickets.filter(t => {
-            const matchQ = !q || t.kode.toLowerCase().includes(q) || t.ringkasan.toLowerCase().includes(q);
-            const matchKw = !kw || t.kawasan === kw;
-            const matchSt = !st || t.status === st;
-            return matchQ && matchKw && matchSt;
-        });
-
-        if (filtered.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="6" style="padding:22px;text-align:center;color:var(--text-muted);">Tiket tidak ditemukan.</td></tr>';
+        if (!kode) {
+            if (wrap) wrap.style.display = 'none';
+            if (prompt) prompt.style.display = 'block';
             return;
         }
 
-        tbody.innerHTML = filtered.map(t => `
-            <tr style="border-top:1px solid #e6f0ee;">
-                <td style="padding:12px 14px;font-weight:700;white-space:nowrap;color:#096781;">${t.kode}</td>
-                <td style="padding:12px 14px;white-space:nowrap;color:var(--text-muted);">${t.tgl}</td>
-                <td style="padding:12px 14px;white-space:nowrap;">${t.kawasan}</td>
-                <td style="padding:12px 14px;"><span style="font-weight:600;color:var(--primary-dark);">${t.jenis}</span> &middot; <span style="color:var(--text-muted);">${t.ringkasan}</span></td>
-                <td style="padding:12px 14px;white-space:nowrap;">
-                    <span style="font-size:0.72rem;font-weight:600;padding:4px 11px;border-radius:999px;background:#e6f6f2;color:#096781;border:1px solid #ccebe3;">${t.status}</span>
-                </td>
-                <td style="padding:12px 14px;text-align:center;">
-                    <button type="button" onclick="showTicketTimeline('${t.kode}')" style="border:1px solid #ccebe3;background:#f2f8f7;color:#096781;font-weight:600;padding:5px 12px;border-radius:8px;font-size:0.74rem;cursor:pointer;font-family:inherit;">
-                        Detail
-                    </button>
-                </td>
-            </tr>`).join('');
+        const origHtml = btn ? btn.innerHTML : '';
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mencari...';
+        }
+
+        try {
+            const res = await fetch('{{ route('portal.aduan.lacak') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json',
+                },
+                body: JSON.stringify({ kode_tiket: kode }),
+            });
+            const json = await res.json();
+
+            if (wrap) wrap.style.display = 'block';
+            if (prompt) prompt.style.display = 'none';
+
+            if (!res.ok || !json.ok || !json.ticket) {
+                tbody.innerHTML = '<tr><td colspan="6" style="padding:22px;text-align:center;color:var(--text-muted);">Kode tiket tidak ditemukan.</td></tr>';
+                return;
+            }
+
+            const t = json.ticket;
+            const idx = mockupTickets.findIndex(x => x.kode === t.kode);
+            if (idx >= 0) mockupTickets[idx] = t;
+            else mockupTickets.unshift(t);
+
+            tbody.innerHTML = `
+                <tr style="border-top:1px solid #e6f0ee;">
+                    <td style="padding:12px 14px;font-weight:700;white-space:nowrap;color:#096781;">${t.kode}</td>
+                    <td style="padding:12px 14px;white-space:nowrap;color:var(--text-muted);">${t.tgl}</td>
+                    <td style="padding:12px 14px;white-space:nowrap;">${t.kawasan}</td>
+                    <td style="padding:12px 14px;"><span style="font-weight:600;color:var(--primary-dark);">${t.jenis}</span> &middot; <span style="color:var(--text-muted);">${t.ringkasan}</span></td>
+                    <td style="padding:12px 14px;white-space:nowrap;">
+                        <span style="font-size:0.72rem;font-weight:600;padding:4px 11px;border-radius:999px;background:#e6f6f2;color:#096781;border:1px solid #ccebe3;">${t.status}</span>
+                    </td>
+                    <td style="padding:12px 14px;text-align:center;">
+                        <button type="button" onclick="showTicketTimeline('${t.kode}')" style="border:1px solid #ccebe3;background:#f2f8f7;color:#096781;font-weight:600;padding:5px 12px;border-radius:8px;font-size:0.74rem;cursor:pointer;font-family:inherit;">
+                            Detail
+                        </button>
+                    </td>
+                </tr>`;
+        } catch (err) {
+            if (wrap) wrap.style.display = 'block';
+            if (prompt) prompt.style.display = 'none';
+            tbody.innerHTML = '<tr><td colspan="6" style="padding:22px;text-align:center;color:var(--text-muted);">Gagal memeriksa kode tiket.</td></tr>';
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        }
+    }
+
+    function renderTrackTable() {
+        // Dipertahankan untuk kompatibilitas pemanggilan setelah submit
     }
 
     function showTicketTimeline(kode) {
@@ -1827,15 +1877,44 @@
         if (!t) return;
         document.getElementById('ldKode').textContent = t.kode;
         document.getElementById('ldMeta').textContent = `${t.kawasan} · ${t.jenis} · ${t.ringkasan}`;
-        const steps = [
-            '<strong>01. Lapor</strong> — Laporan diterima sistem',
-            '<strong>02. Disposisi</strong> — Diverifikasi Admin Sarpras',
-            '<strong>03. Eksekusi</strong> — Petugas menangani di lokasi',
-            '<strong>04. Tuntas</strong> — Konfirmasi penanganan selesai',
-        ];
-        document.getElementById('ldTimeline').innerHTML = steps.map((txt, idx) =>
-            `<li class="${idx < t.step ? 'done' : ''}">${txt}</li>`
-        ).join('');
+        if (t.status === 'Ditolak') {
+            document.getElementById('ldTimeline').innerHTML = `
+                <li class="done"><strong>01. Kirim Laporan</strong> — Laporan diterima sistem</li>
+                <li style="color:#a32929;">
+                    <strong>02. Verifikasi Admin — Ditolak</strong>
+                    <div style="margin-top:6px;padding:8px 10px;background:#faf5f5;border:1px solid #efd8d8;border-radius:8px;font-size:0.76rem;color:#a32929;">
+                        ${t.petugas ? `<div style="font-weight:600;">Petugas: ${t.petugas}</div>` : ''}
+                        ${t.alasan_tolak ? `<div style="margin-top:2px;">Alasan: ${t.alasan_tolak}</div>` : ''}
+                    </div>
+                </li>
+            `;
+        } else {
+            const verifySub = (t.step >= 2 && (t.catatan_verifikasi || t.petugas))
+                ? `<div style="margin-top:6px;padding:8px 10px;background:#f2f8f7;border:1px solid #dfece9;border-radius:8px;font-size:0.76rem;color:var(--text-dark);">
+                        ${t.petugas ? `<div style="font-weight:600;color:#096781;">Petugas: ${t.petugas}</div>` : ''}
+                        ${t.catatan_verifikasi ? `<div style="margin-top:2px;color:var(--text-muted);">Catatan: ${t.catatan_verifikasi}</div>` : ''}
+                   </div>`
+                : '';
+
+            const tindakanSub = (t.step >= 3 && (t.catatan_admin || t.foto_selesai_url))
+                ? `<div style="margin-top:6px;padding:8px 10px;background:#e6f6f2;border:1px solid #ccebe3;border-radius:8px;font-size:0.76rem;color:var(--text-dark);">
+                        ${t.petugas ? `<div style="font-weight:600;color:#096781;">Petugas: ${t.petugas}</div>` : ''}
+                        ${t.catatan_admin ? `<div style="margin-top:2px;">Catatan Perbaikan: ${t.catatan_admin}</div>` : ''}
+                        ${t.foto_selesai_url ? `<img src="${t.foto_selesai_url}" alt="Dokumentasi Perbaikan" style="margin-top:8px;max-width:100%;max-height:170px;border-radius:8px;border:1px solid #ccebe3;object-fit:cover;display:block;">` : ''}
+                   </div>`
+                : '';
+
+            const stepItems = [
+                '<strong>01. Kirim Laporan</strong> — Laporan diterima sistem',
+                `<strong>02. Verifikasi Admin</strong> — Laporan diterima &amp; diverifikasi Admin Sarpras${verifySub}`,
+                `<strong>03. Tindakan Lapangan</strong> — Petugas menangani &amp; mendokumentasikan perbaikan${tindakanSub}`,
+                '<strong>04. Konfirmasi Selesai</strong> — Proses perbaikan selesai',
+            ];
+
+            document.getElementById('ldTimeline').innerHTML = stepItems.map((txt, idx) =>
+                `<li class="${idx < t.step ? 'done' : ''}">${txt}</li>`
+            ).join('');
+        }
         document.getElementById('lacakDetailModal')?.classList.add('open');
     }
 
@@ -1853,7 +1932,7 @@
     (function () {
         const el = document.getElementById('heroTypingText');
         if (!el) return;
-        const text = 'Dashboard Statistik & Peta Kawasan Kampus';
+        const text = 'Portal Aduan Kebersihan & Sarana Prasarana';
         let idx = 0;
         function typeNext() {
             if (idx <= text.length) {

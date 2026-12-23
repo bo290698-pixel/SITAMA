@@ -3,7 +3,7 @@
     .sitama-loading-overlay {
         position: fixed;
         inset: 0;
-        background-color: #0d3b38;
+        background-color: #096781;
         display: flex;
         justify-content: center;
         align-items: center;
@@ -26,13 +26,13 @@
     }
     .sitama-loading-overlay::before {
         background-image:
-            linear-gradient(145deg, rgba(10, 46, 44, 0.80) 0%, rgba(20, 84, 79, 0.72) 50%, rgba(13, 59, 56, 0.84) 100%),
+            linear-gradient(180deg, rgba(0, 139, 94, 0.84) 0%, rgba(9, 103, 129, 0.90) 100%),
             url("{{ asset('images/background.jpg') }}");
         z-index: 0;
     }
     .sitama-loading-overlay::after {
         background-image:
-            linear-gradient(145deg, rgba(10, 46, 44, 0.80) 0%, rgba(20, 84, 79, 0.72) 50%, rgba(13, 59, 56, 0.84) 100%),
+            linear-gradient(180deg, rgba(0, 139, 94, 0.84) 0%, rgba(9, 103, 129, 0.90) 100%),
             url("{{ asset('images/background-2.jpg') }}");
         z-index: 1;
         animation: sitama-bg-crossfade 5s ease-in-out infinite;
@@ -72,7 +72,7 @@
         width: 108px;
         height: 108px;
         border: 2px solid #d9eae7;
-        border-top: 2px solid #14544f;
+        border-top: 2px solid #008B5E;
         border-radius: 50%;
         animation: sitama-spin 0.8s linear infinite;
     }

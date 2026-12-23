@@ -3,19 +3,19 @@
 }
 
 :root {
-    --primary: #14544f;
-    --primary-dark: #0d3b38;
-    --primary-accent: #1d7068;
-    --primary-light: #e4f1ef;
+    --primary: #008B5E;
+    --primary-dark: #096781;
+    --primary-accent: #008B5E;
+    --primary-light: #e6f6f2;
     --accent: #ffc107;
     --text-dark: #143836;
     --text-muted: #6c8280;
     --text-light: #f5f9f8;
     --bg-light: #f3f6f5;
-    --border-soft: #e2ebe9;
+    --border-soft: #dfece9;
     --white: #ffffff;
-    --primary-shadow: rgba(15, 50, 48, 0.14);
-    --card-shadow: 0 8px 24px rgba(15, 50, 48, 0.06);
+    --primary-shadow: rgba(9, 103, 129, 0.14);
+    --card-shadow: 0 8px 24px rgba(9, 103, 129, 0.06);
     --sidebar-width: 260px;
 }
 
@@ -36,7 +36,7 @@ body {
 /* Sidebar Styling */
 .sidebar {
     width: var(--sidebar-width);
-    background: linear-gradient(170deg, var(--primary-dark) 0%, var(--primary) 55%, var(--primary-accent) 100%);
+    background: linear-gradient(180deg, #008B5E 0%, #096781 100%);
     color: var(--white);
     display: flex;
     flex-direction: column;
@@ -2183,7 +2183,7 @@ input[type="radio"] {
    ===================================================================== */
 .sdm-hero-banner {
     position: relative;
-    background: linear-gradient(135deg, #0d3b38 0%, #14544f 55%, #1d7068 100%);
+    background: linear-gradient(180deg, #008B5E 0%, #096781 100%);
     color: #ffffff;
     border-radius: 20px;
     padding: 24px 28px;
@@ -2195,7 +2195,7 @@ input[type="radio"] {
     gap: 20px;
     flex-wrap: wrap;
     overflow: hidden;
-    box-shadow: 0 16px 36px rgba(13, 59, 56, 0.18);
+    box-shadow: 0 16px 36px rgba(9, 103, 129, 0.2);
 }
 
 .sdm-hero-banner::before {
