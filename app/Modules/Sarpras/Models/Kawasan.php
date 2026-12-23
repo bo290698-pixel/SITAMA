@@ -10,10 +10,11 @@ class Kawasan extends Model
     protected $table = 'sarpras_kawasan';
 
     protected $fillable = [
-        'kode', 'nama', 'luas', 'penanggung_jawab', 'keterangan', 'is_active',
+        'kode', 'nama', 'foto', 'luas', 'latitude', 'longitude', 'penanggung_jawab', 'keterangan', 'dokumen', 'is_active',
     ];
 
     protected $casts = [
+        'dokumen' => 'array',
         'is_active' => 'boolean',
     ];
 

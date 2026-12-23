@@ -15,6 +15,7 @@ use App\Modules\Sdm\Compat\LegacyDb;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -183,13 +184,21 @@ class SarprasController extends Controller
         $data = $request->validate([
             'kode' => ['required', 'string', 'max:32', 'unique:sarpras_kawasan,kode'],
             'nama' => ['required', 'string', 'max:120'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'luas' => ['nullable', 'string', 'max:64'],
-            'penanggung_jawab' => ['nullable', 'string', 'max:120'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'keterangan' => ['nullable', 'string', 'max:500'],
+            'dokumen_files' => ['nullable', 'array', 'max:5'],
+            'dokumen_files.*' => ['file', 'mimes:pdf,jpg,jpeg,png,webp,doc,docx,xls,xlsx', 'max:4096'],
         ]);
 
-        $kawasan = Kawasan::create($data + ['is_active' => true]);
-        Audit::log('sarpras.kawasan.create', subject: $kawasan, properties: ['data' => $data], moduleSlug: 'sarpras');
+        $fotoPath = $this->storeKawasanFoto($request);
+        $docs = $this->storeKawasanDocuments($request);
+        unset($data['dokumen_files'], $data['foto']);
+
+        $kawasan = Kawasan::create($data + ['foto' => $fotoPath, 'dokumen' => $docs, 'is_active' => true]);
+        Audit::log('sarpras.kawasan.create', subject: $kawasan, properties: ['data' => $data, 'docs' => count($docs)], moduleSlug: 'sarpras');
 
         return redirect()->route('sarpras.kawasan')->with('ok', "Kawasan {$kawasan->nama} berhasil ditambahkan.");
     }
@@ -201,15 +210,82 @@ class SarprasController extends Controller
         $data = $request->validate([
             'kode' => ['required', 'string', 'max:32', Rule::unique('sarpras_kawasan', 'kode')->ignore($kawasan->id)],
             'nama' => ['required', 'string', 'max:120'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'luas' => ['nullable', 'string', 'max:64'],
-            'penanggung_jawab' => ['nullable', 'string', 'max:120'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'keterangan' => ['nullable', 'string', 'max:500'],
+            'dokumen_files' => ['nullable', 'array', 'max:5'],
+            'dokumen_files.*' => ['file', 'mimes:pdf,jpg,jpeg,png,webp,doc,docx,xls,xlsx', 'max:4096'],
         ]);
+
+        $newFoto = $this->storeKawasanFoto($request);
+        $newDocs = $this->storeKawasanDocuments($request);
+        unset($data['dokumen_files'], $data['foto']);
+
+        if ($newFoto !== null) {
+            if ($kawasan->foto && Storage::disk('local')->exists($kawasan->foto)) {
+                Storage::disk('local')->delete($kawasan->foto);
+            }
+            $data['foto'] = $newFoto;
+        }
+
+        $existingDocs = is_array($kawasan->dokumen) ? $kawasan->dokumen : [];
+        $data['dokumen'] = array_merge($existingDocs, $newDocs);
 
         $kawasan->update($data);
         Audit::log('sarpras.kawasan.update', subject: $kawasan, properties: ['data' => $data], moduleSlug: 'sarpras');
 
         return redirect()->route('sarpras.kawasan')->with('ok', "Kawasan {$kawasan->nama} berhasil diperbarui.");
+    }
+
+    public function showKawasanFoto(Request $request, Kawasan $kawasan)
+    {
+        abort_unless($kawasan->foto && Storage::disk('local')->exists($kawasan->foto), 404);
+
+        return Storage::disk('local')->response($kawasan->foto);
+    }
+
+    private function storeKawasanFoto(Request $request): ?string
+    {
+        $file = $request->file('foto');
+        if (! $file || ! $file->isValid()) {
+            return null;
+        }
+        $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
+
+        return $file->storeAs('private/sarpras/kawasan/foto', Str::uuid()->toString() . '.' . $ext, 'local');
+    }
+
+    public function downloadKawasanDokumen(Request $request, Kawasan $kawasan, int $index)
+    {
+        $this->requireAdmin($request);
+
+        $docs = is_array($kawasan->dokumen) ? $kawasan->dokumen : [];
+        $doc = $docs[$index] ?? null;
+        abort_unless($doc && ! empty($doc['path']) && Storage::disk('local')->exists($doc['path']), 404);
+
+        return Storage::disk('local')->download($doc['path'], $doc['name'] ?? basename($doc['path']));
+    }
+
+    private function storeKawasanDocuments(Request $request): array
+    {
+        $saved = [];
+        foreach ($request->file('dokumen_files', []) as $file) {
+            if (! $file || ! $file->isValid()) {
+                continue;
+            }
+            $ext = strtolower($file->getClientOriginalExtension() ?: 'bin');
+            $filename = Str::uuid()->toString() . '.' . $ext;
+            $path = $file->storeAs('private/sarpras/kawasan', $filename, 'local');
+            $saved[] = [
+                'name' => Str::limit($file->getClientOriginalName(), 120),
+                'path' => $path,
+                'size' => $file->getSize(),
+            ];
+        }
+
+        return $saved;
     }
 
     public function destroyKawasan(Request $request, Kawasan $kawasan): RedirectResponse

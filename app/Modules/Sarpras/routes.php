@@ -31,6 +31,8 @@ Route::prefix('sarpras')->name('sarpras.')->middleware('module:sarpras')->group(
     Route::post('/kawasan', [SarprasController::class, 'storeKawasan'])->name('kawasan.store');
     Route::put('/kawasan/{kawasan}', [SarprasController::class, 'updateKawasan'])->name('kawasan.update');
     Route::delete('/kawasan/{kawasan}', [SarprasController::class, 'destroyKawasan'])->name('kawasan.destroy');
+    Route::get('/kawasan/{kawasan}/foto', [SarprasController::class, 'showKawasanFoto'])->name('kawasan.foto');
+    Route::get('/kawasan/{kawasan}/dokumen/{index}', [SarprasController::class, 'downloadKawasanDokumen'])->name('kawasan.dokumen.download');
 
     // Master Data: Kode Inventaris & Kategori Barang (Admin)
     Route::get('/master-data', [SarprasController::class, 'masterData'])->name('master');

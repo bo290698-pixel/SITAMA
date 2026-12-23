@@ -3,19 +3,44 @@
     .sitama-loading-overlay {
         position: fixed;
         inset: 0;
-        background:
-            linear-gradient(145deg, rgba(10, 46, 44, 0.80) 0%, rgba(20, 84, 79, 0.72) 50%, rgba(13, 59, 56, 0.84) 100%),
-            url("{{ asset('images/background-2.jpg') }}") center center / cover no-repeat;
-        backdrop-filter: blur(4px);
-        -webkit-backdrop-filter: blur(4px);
+        background-color: #0d3b38;
         display: flex;
         justify-content: center;
         align-items: center;
         z-index: 10000;
         opacity: 1;
         visibility: visible;
+        overflow: hidden;
         transition: opacity 0.45s ease, visibility 0.45s ease;
         animation: sitama-fade-in 0.35s ease;
+    }
+    .sitama-loading-overlay::before,
+    .sitama-loading-overlay::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-position: center center;
+        background-size: cover;
+        background-repeat: no-repeat;
+        pointer-events: none;
+    }
+    .sitama-loading-overlay::before {
+        background-image:
+            linear-gradient(145deg, rgba(10, 46, 44, 0.80) 0%, rgba(20, 84, 79, 0.72) 50%, rgba(13, 59, 56, 0.84) 100%),
+            url("{{ asset('images/background.jpg') }}");
+        z-index: 0;
+    }
+    .sitama-loading-overlay::after {
+        background-image:
+            linear-gradient(145deg, rgba(10, 46, 44, 0.80) 0%, rgba(20, 84, 79, 0.72) 50%, rgba(13, 59, 56, 0.84) 100%),
+            url("{{ asset('images/background-2.jpg') }}");
+        z-index: 1;
+        animation: sitama-bg-crossfade 5s ease-in-out infinite;
+    }
+    @keyframes sitama-bg-crossfade {
+        0%, 15% { opacity: 0; }
+        45%, 65% { opacity: 1; }
+        95%, 100% { opacity: 0; }
     }
     @keyframes sitama-fade-in {
         from { opacity: 0; }
@@ -28,6 +53,7 @@
     }
     .sitama-loading-box {
         position: relative;
+        z-index: 2;
         width: 132px;
         height: 132px;
         border-radius: 50%;

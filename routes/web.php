@@ -15,6 +15,24 @@ use Illuminate\Support\Facades\Route;
 | Area publik (tanpa login)
 |--------------------------------------------------------------------------
 */
+Route::get('/aduan', function () {
+    $portal = Modules::find('aduan');
+    $kawasans = \App\Modules\Sarpras\Models\Kawasan::where('is_active', true)
+        ->withCount('ruangs')
+        ->orderBy('kode')
+        ->get();
+
+    return view('portal.aduan-mockup', [
+        'portal' => $portal,
+        'kawasans' => $kawasans,
+    ]);
+})->name('portal.aduan');
+
+Route::get('/aduan/kawasan/{kawasan}/foto', function (\App\Modules\Sarpras\Models\Kawasan $kawasan) {
+    abort_unless($kawasan->foto && \Illuminate\Support\Facades\Storage::disk('local')->exists($kawasan->foto), 404);
+    return \Illuminate\Support\Facades\Storage::disk('local')->response($kawasan->foto);
+})->name('portal.aduan.kawasan.foto');
+
 Route::middleware('guest')->group(function () {
     Route::get('/', fn () => redirect()->route('login'));
 
