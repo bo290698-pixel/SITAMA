@@ -117,6 +117,7 @@
             overlay.classList.add('is-hidden');
         };
 
+        document.addEventListener('DOMContentLoaded', window.sitamaHideLoading);
         window.addEventListener('load', window.sitamaHideLoading);
         window.addEventListener('beforeunload', window.sitamaShowLoading);
         window.addEventListener('pageshow', function (e) {

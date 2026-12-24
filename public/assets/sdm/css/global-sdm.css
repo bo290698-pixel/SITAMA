@@ -27,6 +27,16 @@ body {
     overflow-x: hidden;
 }
 
+select:has(option[value=""]:checked) {
+    color: #94a3b8 !important;
+}
+select option {
+    color: var(--text-dark);
+}
+select option[value=""] {
+    color: #94a3b8;
+}
+
 /* Layout Container */
 .app-container {
     display: flex;

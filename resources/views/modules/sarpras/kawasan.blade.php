@@ -45,7 +45,7 @@
                             <td>
                                 <div style="display:flex;align-items:center;gap:10px;">
                                     @if ($kw->foto)
-                                        <img src="{{ route('sarpras.kawasan.foto', $kw) }}" alt="{{ $kw->nama }}"
+                                        <img src="{{ route('sarpras.kawasan.foto', $kw) }}" alt="{{ $kw->nama }}" loading="lazy" decoding="async"
                                              style="width:40px;height:40px;border-radius:10px;object-fit:cover;border:1.5px solid #dbe6e4;flex-shrink:0;">
                                     @else
                                         <div style="width:40px;height:40px;border-radius:10px;background:#e4f1ef;color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
@@ -102,7 +102,7 @@
                                         onclick='openKawasanModal(@json($kwPayload))'>
                                     <i class="fas fa-pen"></i>
                                 </button>
-                                <form method="POST" action="{{ route('sarpras.kawasan.destroy', $kw) }}" style="display:inline" onsubmit="return confirm('Non-aktifkan kawasan {{ $kw->nama }}?')">
+                                <form method="POST" action="{{ route('sarpras.kawasan.destroy', $kw) }}" style="display:inline" data-confirm="Hapus kawasan {{ $kw->nama }}?" data-confirm-title="Konfirmasi Hapus" data-confirm-ok="Ya, Hapus" data-confirm-danger="1">
                                     @csrf @method('DELETE')
                                     <button class="action-btn btn-delete" title="Non-aktifkan"><i class="fas fa-trash"></i></button>
                                 </form>
@@ -125,7 +125,7 @@
 
     {{-- Modal Popup Tambah / Edit Kawasan --}}
     <div id="kawasanModal" class="modal-overlay" style="display:none;" onclick="if(event.target===this) closeKawasanModal()">
-        <div class="modal-content" style="max-width:560px;padding:0;overflow:hidden;">
+        <div class="modal-content" style="max-width:560px;max-height:90vh;display:flex;flex-direction:column;padding:0;overflow:hidden;">
             <div class="modal-header" style="padding:15px 20px;display:flex;justify-content:space-between;align-items:center;">
                 <h4 id="kawasanModalTitle" class="modal-title" style="margin:0;font-size:0.95rem;">Tambah Kawasan</h4>
                 <button type="button" onclick="closeKawasanModal()" style="background:none;border:none;color:#fff;font-size:1.3rem;cursor:pointer;line-height:1;">&times;</button>
@@ -133,7 +133,7 @@
             <form id="kawasanModalForm" method="POST" action="{{ route('sarpras.kawasan.store') }}" enctype="multipart/form-data">
                 @csrf
                 <input type="hidden" name="_method" id="kawasanMethod" value="POST">
-                <div style="padding:18px 20px;">
+                <div style="padding:18px 20px;overflow-y:auto;max-height:calc(90vh - 125px);">
                     {{-- Foto Profil Kawasan --}}
                     <div style="display:flex;align-items:center;gap:14px;padding:12px 14px;background:#f6faf9;border:1px solid #e2ebe9;border-radius:14px;margin-bottom:14px;">
                         <div style="position:relative;width:68px;height:68px;flex-shrink:0;">

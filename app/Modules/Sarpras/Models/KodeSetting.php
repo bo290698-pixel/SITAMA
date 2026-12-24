@@ -25,9 +25,12 @@ class KodeSetting extends Model
         ]);
     }
 
-    public function generateNextCode(): string
+    public function generateNextCode(?string $kategoriKode = null): string
     {
         $parts = [strtoupper($this->prefix ?: 'SPT')];
+        if ($kategoriKode) {
+            $parts[] = strtoupper($kategoriKode);
+        }
         if ($this->include_year) {
             $parts[] = date('Y');
         }
@@ -37,9 +40,12 @@ class KodeSetting extends Model
         return implode($this->separator ?? '-', $parts);
     }
 
-    public function previewCode(): string
+    public function previewCode(?string $kategoriKode = null): string
     {
         $parts = [strtoupper($this->prefix ?: 'SPT')];
+        if ($kategoriKode) {
+            $parts[] = strtoupper($kategoriKode);
+        }
         if ($this->include_year) {
             $parts[] = date('Y');
         }

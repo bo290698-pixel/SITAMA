@@ -40,6 +40,8 @@ Route::prefix('sarpras')->name('sarpras.')->middleware('module:sarpras')->group(
     Route::post('/master-data/kategori', [SarprasController::class, 'storeKategori'])->name('master.kategori.store');
     Route::put('/master-data/kategori/{kategori}', [SarprasController::class, 'updateKategori'])->name('master.kategori.update');
     Route::delete('/master-data/kategori/{kategori}', [SarprasController::class, 'destroyKategori'])->name('master.kategori.destroy');
+    Route::get('/master-data/template/{type}', [SarprasController::class, 'downloadMasterTemplate'])->name('master.template');
+    Route::post('/master-data/import', [SarprasController::class, 'importMasterData'])->name('master.import');
 
     // Data Akun Sarpras — daftar & tambah dari data SDM (Admin)
     Route::get('/akun', [SarprasController::class, 'akun'])->name('akun');
@@ -50,9 +52,19 @@ Route::prefix('sarpras')->name('sarpras.')->middleware('module:sarpras')->group(
     Route::get('/aduan', [SarprasController::class, 'aduanIndex'])->name('aduan.index');
     Route::put('/aduan/{aduan}', [SarprasController::class, 'aduanUpdate'])->name('aduan.update');
     Route::delete('/aduan/bulk', [SarprasController::class, 'aduanBulkDestroy'])->name('aduan.bulkDestroy');
+    Route::delete('/aduan/{aduan}', [SarprasController::class, 'aduanDestroy'])->name('aduan.destroy');
     Route::get('/aduan/{aduan}/foto', [SarprasController::class, 'aduanFoto'])->name('aduan.foto');
     Route::get('/aduan/{aduan}/foto-selesai', [SarprasController::class, 'aduanFotoSelesai'])->name('aduan.fotoSelesai');
 
-    // Daftar Peminjaman (Permintaan Peralatan / Peminjaman Sarpras)
+    // Peminjaman Barang (Sirkulasi)
     Route::get('/peminjaman', [SarprasController::class, 'peminjamanIndex'])->name('peminjaman.index');
+    Route::post('/peminjaman', [SarprasController::class, 'peminjamanStore'])->name('peminjaman.store');
+
+    // Peminjaman Ruang (Sirkulasi)
+    Route::get('/peminjaman-ruang', [SarprasController::class, 'peminjamanRuangIndex'])->name('peminjaman_ruang.index');
+    Route::post('/peminjaman-ruang', [SarprasController::class, 'peminjamanRuangStore'])->name('peminjaman_ruang.store');
+
+    // Pengajuan Barang (Sirkulasi)
+    Route::get('/pengajuan', [SarprasController::class, 'pengajuanIndex'])->name('pengajuan.index');
+    Route::post('/pengajuan', [SarprasController::class, 'pengajuanStore'])->name('pengajuan.store');
 });

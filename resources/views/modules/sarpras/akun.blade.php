@@ -9,35 +9,53 @@
 @section('content')
     <h2 class="page-title">Data Akun</h2>
 
-    @if ($errors->any())
-        <div style="background:#fdecec;color:#a32929;border:1px solid #f5cfcf;border-radius:10px;padding:12px 16px;font-size:0.82rem;margin-bottom:14px;">
-            <i class="fas fa-exclamation-circle"></i> {{ $errors->first() }}
-        </div>
-    @endif
-
     <div class="card">
-        {{-- Form Tambah Akun dari Data SDM --}}
-        <form method="POST" action="{{ route('sarpras.akun.store') }}"
-              style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid #eef3f2;">
-            @csrf
-            <select name="sdm_pegawai_id" required aria-label="Pilih Pegawai SDM"
-                    style="height:38px;flex:1;min-width:260px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fbfdfd;color:#143836;cursor:pointer;">
-                <option value="">Pilih pegawai dari SDM...</option>
-                @foreach ($sdmPegawai as $pg)
-                    <option value="{{ $pg['id'] }}">
-                        {{ $pg['nama_lengkap'] }} ({{ $pg['nip'] ?: '-' }}){{ !empty($pg['email']) ? ' — ' . $pg['email'] : '' }}
-                    </option>
-                @endforeach
-            </select>
-            <select name="role_slug" required aria-label="Pilih Peran"
-                    style="height:38px;width:180px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fbfdfd;color:#143836;cursor:pointer;">
-                <option value="sarpras.staff">Pegawai</option>
-                <option value="sarpras.admin">Admin</option>
-            </select>
-            <button type="submit" class="btn-save" style="height:38px;padding:0 18px;display:inline-flex;align-items:center;gap:6px;border-radius:10px;font-size:0.82rem;cursor:pointer;">
-                <i class="fas fa-user-plus"></i> Daftarkan Akun
+        <div class="flex-between-responsive" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid #eef3f2;">
+            <span style="font-size:0.82rem;color:var(--text-muted);">Daftar akun pegawai dari SDM yang memiliki akses modul Sarpras.</span>
+            <button type="button" class="btn-save" onclick="document.getElementById('modalAkunSarpras').classList.add('active')"
+                    style="height:38px;padding:0 18px;display:inline-flex;align-items:center;gap:6px;border-radius:10px;font-size:0.82rem;cursor:pointer;">
+                <i class="fas fa-user-plus"></i> Tambah Akun
             </button>
-        </form>
+        </div>
+
+        {{-- Modal Pop-Up Tambah Akun dari Data SDM --}}
+        <div class="modal-overlay {{ $errors->any() ? 'active' : '' }}" id="modalAkunSarpras" onclick="if(event.target===this) this.classList.remove('active')">
+            <div class="modal-content" style="max-width:480px;padding:0;overflow:hidden;">
+                <div class="modal-header" style="padding:15px 20px;">
+                    <h4 class="modal-title" style="margin:0;font-size:0.95rem;">Tambah Akun Sarpras</h4>
+                    <button type="button" class="btn-close-modal" onclick="document.getElementById('modalAkunSarpras').classList.remove('active')" style="color:#fff;">&times;</button>
+                </div>
+                <form method="POST" action="{{ route('sarpras.akun.store') }}">
+                    @csrf
+                    <div class="modal-body" style="padding:20px;">
+                        <div style="margin-bottom:12px;">
+                            <label style="display:block;font-size:0.75rem;font-weight:600;color:#5b7371;margin-bottom:4px;">Pegawai (dari SDM)</label>
+                            <select name="sdm_pegawai_id" required aria-label="Pilih Pegawai SDM"
+                                    style="width:100%;height:38px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fff;color:#143836;cursor:pointer;">
+                                <option value="">Pilih pegawai dari SDM...</option>
+                                @foreach ($sdmPegawai as $pg)
+                                    <option value="{{ $pg['id'] }}">
+                                        {{ $pg['nama_lengkap'] }} ({{ $pg['nip'] ?: '-' }}){{ !empty($pg['email']) ? ' — ' . $pg['email'] : '' }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label style="display:block;font-size:0.75rem;font-weight:600;color:#5b7371;margin-bottom:4px;">Peran</label>
+                            <select name="role_slug" required aria-label="Pilih Peran"
+                                    style="width:100%;height:38px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fff;color:#143836;cursor:pointer;">
+                                <option value="sarpras.staff">Pegawai</option>
+                                <option value="sarpras.admin">Admin</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer" style="padding:12px 20px;display:flex;justify-content:flex-end;gap:8px;">
+                        <button type="button" class="btn-cancel" onclick="document.getElementById('modalAkunSarpras').classList.remove('active')">Batal</button>
+                        <button type="submit" class="btn-save">Daftarkan Akun</button>
+                    </div>
+                </form>
+            </div>
+        </div>
 
         <div class="table-container">
             <table class="custom-table">
@@ -73,7 +91,7 @@
                             </td>
                             <td style="text-align:center;">
                                 <form method="POST" action="{{ route('sarpras.akun.revoke', $u) }}" style="display:inline"
-                                      onsubmit="return confirm('Cabut akses Sarpras untuk {{ $u->name }}?')">
+                                      data-confirm="Hapus akses Sarpras untuk {{ $u->name }}?" data-confirm-title="Konfirmasi Hapus" data-confirm-ok="Ya, Hapus" data-confirm-danger="1">
                                     @csrf @method('DELETE')
                                     <button class="action-btn btn-delete" title="Cabut Akses"><i class="fas fa-user-minus"></i></button>
                                 </form>

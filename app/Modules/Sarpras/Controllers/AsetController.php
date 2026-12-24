@@ -31,9 +31,16 @@ class AsetController extends Controller
     public function index(Request $request)
     {
         $isAdmin = $this->isAdmin($request);
-        $kategoriList = Kategori::where('is_active', true)->orderBy('nama')->pluck('nama')->all();
+        $kategoriRows = Kategori::where('is_active', true)->orderBy('nama')->get();
+        $kategoriList = $kategoriRows->pluck('nama')->all();
         if ($kategoriList === []) {
             $kategoriList = Aset::KATEGORI;
+        }
+
+        $kodeSetting = KodeSetting::current();
+        $kategoriKodeMap = [];
+        foreach ($kategoriRows as $kr) {
+            $kategoriKodeMap[$kr->nama] = $kodeSetting->generateNextCode($kr->kode);
         }
 
         $q = Aset::query()
@@ -60,7 +67,8 @@ class AsetController extends Controller
             'kategori' => $kategoriList,
             'kondisi' => Aset::KONDISI,
             'status' => Aset::STATUS,
-            'kodePreview' => KodeSetting::current()->previewCode(),
+            'kodePreview' => $kodeSetting->generateNextCode(),
+            'kategoriKodeMap' => $kategoriKodeMap,
             'filters' => $request->only(['q', 'kategori', 'kondisi', 'lokasi']),
             'editing' => ($isAdmin && $request->filled('edit')) ? Aset::findOrFail($request->edit) : null,
         ]);
@@ -72,9 +80,8 @@ class AsetController extends Controller
 
         $data = $this->validated($request);
 
-        $data['kode'] = ! empty($data['kode'])
-            ? $data['kode']
-            : KodeSetting::current()->generateNextCode();
+        $kat = Kategori::where('nama', $data['kategori'])->first();
+        $data['kode'] = KodeSetting::current()->generateNextCode($kat?->kode);
         $aset = Aset::create($data);
 
         Audit::log('sarpras.aset.create', subject: $aset, properties: ['data' => $data], moduleSlug: 'sarpras');
@@ -99,14 +106,13 @@ class AsetController extends Controller
 
     public function destroy(Request $request, Aset $aset): RedirectResponse
     {
-        abort_unless($this->isAdmin($request), 403, 'Hanya Admin Sarpras yang dapat menonaktifkan inventaris.');
+        abort_unless($this->isAdmin($request), 403, 'Hanya Admin Sarpras yang dapat menghapus inventaris.');
 
-        // Tidak dihapus permanen — ditandai rusak berat & dikeluarkan dari sirkulasi
-        $aset->update(['status' => 'diperbaiki', 'kondisi' => 'rusak_berat']);
+        $kode = $aset->kode;
+        Audit::log('sarpras.aset.delete', subject: $aset, properties: ['kode' => $kode], moduleSlug: 'sarpras');
+        $aset->delete();
 
-        Audit::log('sarpras.aset.deactivate', subject: $aset, moduleSlug: 'sarpras');
-
-        return redirect()->route('sarpras.index')->with('ok', "Aset {$aset->kode} ditandai non-aktif (rusak berat).");
+        return redirect()->route('sarpras.index')->with('ok', "Inventaris {$kode} berhasil dihapus.");
     }
 
     private function validated(Request $request, ?int $ignoreId = null): array

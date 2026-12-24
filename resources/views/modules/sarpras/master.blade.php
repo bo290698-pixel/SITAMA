@@ -56,33 +56,53 @@
 
         {{-- Kategori Barang --}}
         <div class="card flex-2">
-            <div class="sdm-card-head">
-                <h4 class="card-title-sm" style="margin:0;">Kategori Barang</h4>
-                <span class="sdm-chip-muted">{{ $kategoris->count() }} Kategori</span>
+            <div class="sdm-card-head" style="margin-bottom:14px;">
+                <div>
+                    <h4 class="card-title-sm" style="margin:0;">Kategori Barang</h4>
+                    <span class="sdm-chip-muted">{{ $kategoris->count() }} Kategori</span>
+                </div>
+                <button type="button" class="btn-save" onclick="openKategoriModal()"
+                        style="height:36px;padding:0 16px;display:inline-flex;align-items:center;gap:6px;border-radius:10px;font-size:0.8rem;cursor:pointer;">
+                    <i class="fas fa-plus"></i> Tambah Kategori
+                </button>
             </div>
 
-            <form method="POST"
-                  action="{{ $editingKat ? route('sarpras.master.kategori.update', $editingKat) : route('sarpras.master.kategori.store') }}"
-                  style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid #eef3f2;">
-                @csrf
-                @if ($editingKat) @method('PUT') @endif
-                <input type="text" name="kode" value="{{ old('kode', $editingKat?->kode) }}" placeholder="Kode (mis. ELK)" required maxlength="32"
-                       style="height:38px;width:130px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fbfdfd;">
-                <input type="text" name="nama" value="{{ old('nama', $editingKat?->nama) }}" placeholder="Nama kategori barang" required maxlength="100"
-                       style="height:38px;flex:1;min-width:180px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fbfdfd;">
-                @if ($editingKat)
-                    <select name="is_active" style="height:38px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fbfdfd;">
-                        <option value="1" @selected($editingKat->is_active)>Aktif</option>
-                        <option value="0" @selected(! $editingKat->is_active)>Non-Aktif</option>
-                    </select>
-                @endif
-                <button type="submit" class="btn-save" style="height:38px;padding:0 16px;border-radius:10px;font-size:0.82rem;cursor:pointer;">
-                    {{ $editingKat ? 'Simpan' : 'Tambah' }}
-                </button>
-                @if ($editingKat)
-                    <a href="{{ route('sarpras.master') }}" class="btn-cancel" style="height:38px;padding:0 12px;display:inline-flex;align-items:center;text-decoration:none;border-radius:10px;font-size:0.82rem;">Batal</a>
-                @endif
-            </form>
+            {{-- Modal Pop-Up Tambah / Edit Kategori --}}
+            <div class="modal-overlay {{ $errors->any() ? 'active' : '' }}" id="modalKategori" onclick="if(event.target===this) this.classList.remove('active')">
+                <div class="modal-content" style="max-width:440px;padding:0;overflow:hidden;">
+                    <div class="modal-header" style="padding:15px 20px;">
+                        <h4 class="modal-title" id="modalKategoriTitle" style="margin:0;font-size:0.95rem;">Tambah Kategori Barang</h4>
+                        <button type="button" class="btn-close-modal" onclick="document.getElementById('modalKategori').classList.remove('active')" style="color:#fff;">&times;</button>
+                    </div>
+                    <form method="POST" id="formKategori" action="{{ route('sarpras.master.kategori.store') }}">
+                        @csrf
+                        <input type="hidden" name="_method" id="katFormMethod" value="POST">
+                        <div class="modal-body" style="padding:20px;">
+                            <div style="margin-bottom:12px;">
+                                <label style="display:block;font-size:0.75rem;font-weight:600;color:#5b7371;margin-bottom:4px;">Kode Kategori</label>
+                                <input type="text" name="kode" id="katKode" value="{{ old('kode') }}" placeholder="mis. ELK" required maxlength="32"
+                                       style="width:100%;height:38px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fff;">
+                            </div>
+                            <div style="margin-bottom:12px;">
+                                <label style="display:block;font-size:0.75rem;font-weight:600;color:#5b7371;margin-bottom:4px;">Nama Kategori</label>
+                                <input type="text" name="nama" id="katNama" value="{{ old('nama') }}" placeholder="Nama kategori barang" required maxlength="100"
+                                       style="width:100%;height:38px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fff;">
+                            </div>
+                            <div id="katStatusWrap" style="display:none;">
+                                <label style="display:block;font-size:0.75rem;font-weight:600;color:#5b7371;margin-bottom:4px;">Status</label>
+                                <select name="is_active" id="katStatus" style="width:100%;height:38px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fff;">
+                                    <option value="1">Aktif</option>
+                                    <option value="0">Non-Aktif</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer" style="padding:12px 20px;display:flex;justify-content:flex-end;gap:8px;">
+                            <button type="button" class="btn-cancel" onclick="document.getElementById('modalKategori').classList.remove('active')">Batal</button>
+                            <button type="submit" class="btn-save">Simpan</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
 
             <div class="table-container">
                 <table class="custom-table">
@@ -90,6 +110,7 @@
                         <tr>
                             <th>Kode</th>
                             <th>Nama Kategori</th>
+                            <th>Preview Kode</th>
                             <th>Status</th>
                             <th style="width:90px;text-align:center;">Aksi</th>
                         </tr>
@@ -100,13 +121,26 @@
                                 <td style="font-weight:600;color:var(--primary-dark);">{{ $kat->kode }}</td>
                                 <td style="font-weight:500;">{{ $kat->nama }}</td>
                                 <td>
+                                    <code style="font-size:0.76rem;font-weight:600;color:#096781;background:#e6f6f2;border:1px solid #ccebe3;padding:3px 9px;border-radius:8px;white-space:nowrap;">
+                                        {{ $kodeSetting->previewCode($kat->kode) }}
+                                    </code>
+                                </td>
+                                <td>
                                     <span class="badge {{ $kat->is_active ? 'bg-green' : 'bg-red' }}" style="font-size:0.65rem;padding:2px 9px;">
                                         {{ $kat->is_active ? 'Aktif' : 'Non-Aktif' }}
                                     </span>
                                 </td>
                                 <td style="text-align:center;white-space:nowrap;">
-                                    <a href="{{ route('sarpras.master', ['edit_kat' => $kat->id]) }}" class="action-btn btn-edit" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;" title="Edit"><i class="fas fa-pen"></i></a>
-                                    <form method="POST" action="{{ route('sarpras.master.kategori.destroy', $kat) }}" style="display:inline" onsubmit="return confirm('Non-aktifkan kategori {{ $kat->nama }}?')">
+                                    @php
+                                        $katPayload = [
+                                            'kode' => $kat->kode,
+                                            'nama' => $kat->nama,
+                                            'is_active' => $kat->is_active ? '1' : '0',
+                                            'action' => route('sarpras.master.kategori.update', $kat),
+                                        ];
+                                    @endphp
+                                    <button type="button" class="action-btn btn-edit" title="Edit" onclick='openKategoriModal(@json($katPayload))'><i class="fas fa-pen"></i></button>
+                                    <form method="POST" action="{{ route('sarpras.master.kategori.destroy', $kat) }}" style="display:inline" data-confirm="Hapus kategori {{ $kat->nama }}?" data-confirm-title="Konfirmasi Hapus" data-confirm-ok="Ya, Hapus" data-confirm-danger="1">
                                         @csrf @method('DELETE')
                                         <button class="action-btn btn-delete" title="Non-aktifkan"><i class="fas fa-trash"></i></button>
                                     </form>
@@ -118,4 +152,30 @@
             </div>
         </div>
     </div>
+
+<script>
+function openKategoriModal(data) {
+    const modal = document.getElementById('modalKategori');
+    const form = document.getElementById('formKategori');
+    const title = document.getElementById('modalKategoriTitle');
+    const method = document.getElementById('katFormMethod');
+    const statusWrap = document.getElementById('katStatusWrap');
+    if (data) {
+        title.textContent = 'Edit Kategori Barang';
+        form.action = data.action;
+        method.value = 'PUT';
+        document.getElementById('katKode').value = data.kode || '';
+        document.getElementById('katNama').value = data.nama || '';
+        document.getElementById('katStatus').value = data.is_active || '1';
+        statusWrap.style.display = 'block';
+    } else {
+        title.textContent = 'Tambah Kategori Barang';
+        form.action = '{{ route('sarpras.master.kategori.store') }}';
+        method.value = 'POST';
+        form.reset();
+        statusWrap.style.display = 'none';
+    }
+    modal.classList.add('active');
+}
+</script>
 @endsection

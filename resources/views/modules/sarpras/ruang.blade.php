@@ -27,61 +27,70 @@
                 </button>
             </form>
 
-            <button type="button" class="btn-save" onclick="var f=document.getElementById('form-ruang'); f.style.display = f.style.display==='none' ? 'block' : 'none';"
+            <button type="button" class="btn-save" onclick="openRuangModal()"
                     style="height:38px;padding:0 18px;display:inline-flex;align-items:center;gap:6px;border-radius:10px;font-size:0.82rem;cursor:pointer;">
-                <i class="fas fa-plus"></i> {{ $editing ? 'Edit Ruang' : 'Tambah Ruang' }}
+                <i class="fas fa-plus"></i> Tambah Ruang
             </button>
         </div>
 
-        <form method="POST" id="form-ruang"
-              action="{{ $editing ? route('sarpras.ruang.update', $editing) : route('sarpras.ruang.store') }}"
-              style="{{ ($editing || $errors->any()) ? 'display:block;' : 'display:none;' }} background:#f6faf9;border:1px solid #e2ebe9;border-radius:14px;padding:16px;margin-bottom:18px;">
-            @csrf
-            @if ($editing) @method('PUT') @endif
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:14px;">
-                <div>
-                    <label style="display:block;font-size:0.75rem;font-weight:600;color:#5b7371;margin-bottom:4px;">Kode Ruang</label>
-                    <input type="text" name="kode" value="{{ old('kode', $editing?->kode) }}" required placeholder="R-101"
-                           style="width:100%;height:38px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fff;">
+        {{-- Modal Pop-Up Tambah / Edit Ruang --}}
+        <div class="modal-overlay {{ $errors->any() ? 'active' : '' }}" id="modalRuang" onclick="if(event.target===this) this.classList.remove('active')">
+            <div class="modal-content" style="max-width:560px;padding:0;overflow:hidden;">
+                <div class="modal-header" style="padding:15px 20px;">
+                    <h4 class="modal-title" id="modalRuangTitle" style="margin:0;font-size:0.95rem;">Tambah Ruang</h4>
+                    <button type="button" class="btn-close-modal" onclick="document.getElementById('modalRuang').classList.remove('active')" style="color:#fff;">&times;</button>
                 </div>
-                <div>
-                    <label style="display:block;font-size:0.75rem;font-weight:600;color:#5b7371;margin-bottom:4px;">Nama Ruang</label>
-                    <input type="text" name="nama" value="{{ old('nama', $editing?->nama) }}" required placeholder="Ruang Kuliah 1"
-                           style="width:100%;height:38px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fff;">
-                </div>
-                <div>
-                    <label style="display:block;font-size:0.75rem;font-weight:600;color:#5b7371;margin-bottom:4px;">Kawasan</label>
-                    <select name="kawasan_id" style="width:100%;height:38px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fff;">
-                        <option value="">Pilih kawasan</option>
-                        @foreach ($kawasanList as $kw)
-                            <option value="{{ $kw->id }}" @selected((string) old('kawasan_id', $editing?->kawasan_id) === (string) $kw->id)>{{ $kw->nama }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label style="display:block;font-size:0.75rem;font-weight:600;color:#5b7371;margin-bottom:4px;">Kapasitas</label>
-                    <input type="number" name="kapasitas" min="0" value="{{ old('kapasitas', $editing?->kapasitas) }}" placeholder="40"
-                           style="width:100%;height:38px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fff;">
-                </div>
-                <div>
-                    <label style="display:block;font-size:0.75rem;font-weight:600;color:#5b7371;margin-bottom:4px;">Kondisi</label>
-                    <select name="kondisi" style="width:100%;height:38px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fff;">
-                        @foreach ($kondisi as $k => $label)
-                            <option value="{{ $k }}" @selected(old('kondisi', $editing?->kondisi ?? 'baik') === $k)>{{ $label }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label style="display:block;font-size:0.75rem;font-weight:600;color:#5b7371;margin-bottom:4px;">Penanggung Jawab</label>
-                    <input type="text" name="penanggung_jawab" value="{{ old('penanggung_jawab', $editing?->penanggung_jawab) }}"
-                           style="width:100%;height:38px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fff;">
-                </div>
+                <form method="POST" id="form-ruang" action="{{ route('sarpras.ruang.store') }}">
+                    @csrf
+                    <input type="hidden" name="_method" id="ruangFormMethod" value="POST">
+                    <div class="modal-body" style="padding:20px;max-height:72vh;overflow-y:auto;">
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;">
+                            <div>
+                                <label style="display:block;font-size:0.75rem;font-weight:600;color:#5b7371;margin-bottom:4px;">Kode Ruang</label>
+                                <input type="text" name="kode" id="ruangKode" value="{{ old('kode') }}" required placeholder="R-101"
+                                       style="width:100%;height:38px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fff;">
+                            </div>
+                            <div>
+                                <label style="display:block;font-size:0.75rem;font-weight:600;color:#5b7371;margin-bottom:4px;">Nama Ruang</label>
+                                <input type="text" name="nama" id="ruangNama" value="{{ old('nama') }}" required placeholder="Ruang Kuliah 1"
+                                       style="width:100%;height:38px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fff;">
+                            </div>
+                            <div>
+                                <label style="display:block;font-size:0.75rem;font-weight:600;color:#5b7371;margin-bottom:4px;">Kawasan</label>
+                                <select name="kawasan_id" id="ruangKawasan" style="width:100%;height:38px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fff;">
+                                    <option value="">Pilih kawasan</option>
+                                    @foreach ($kawasanList as $kw)
+                                        <option value="{{ $kw->id }}" @selected((string) old('kawasan_id') === (string) $kw->id)>{{ $kw->nama }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div>
+                                <label style="display:block;font-size:0.75rem;font-weight:600;color:#5b7371;margin-bottom:4px;">Kapasitas</label>
+                                <input type="number" name="kapasitas" id="ruangKapasitas" min="0" value="{{ old('kapasitas') }}" placeholder="40"
+                                       style="width:100%;height:38px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fff;">
+                            </div>
+                            <div>
+                                <label style="display:block;font-size:0.75rem;font-weight:600;color:#5b7371;margin-bottom:4px;">Kondisi</label>
+                                <select name="kondisi" id="ruangKondisi" style="width:100%;height:38px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fff;">
+                                    @foreach ($kondisi as $k => $label)
+                                        <option value="{{ $k }}" @selected(old('kondisi', 'baik') === $k)>{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div>
+                                <label style="display:block;font-size:0.75rem;font-weight:600;color:#5b7371;margin-bottom:4px;">Penanggung Jawab</label>
+                                <input type="text" name="penanggung_jawab" id="ruangPj" value="{{ old('penanggung_jawab') }}"
+                                       style="width:100%;height:38px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fff;">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer" style="padding:12px 20px;display:flex;justify-content:flex-end;gap:8px;">
+                        <button type="button" class="btn-cancel" onclick="document.getElementById('modalRuang').classList.remove('active')">Batal</button>
+                        <button type="submit" class="btn-save">Simpan</button>
+                    </div>
+                </form>
             </div>
-            <div style="display:flex;justify-content:flex-end;gap:8px;">
-                <a href="{{ route('sarpras.ruang') }}" class="btn-cancel" style="height:36px;padding:0 14px;display:inline-flex;align-items:center;text-decoration:none;border-radius:10px;font-size:0.8rem;">Batal</a>
-                <button type="submit" class="btn-save" style="height:36px;padding:0 18px;border-radius:10px;font-size:0.8rem;cursor:pointer;">Simpan</button>
-            </div>
-        </form>
+        </div>
 
         <div class="table-container">
             <table class="custom-table">
@@ -110,8 +119,19 @@
                             </td>
                             <td>{{ $r->penanggung_jawab ?? '-' }}</td>
                             <td style="text-align:center;white-space:nowrap;">
-                                <a href="{{ route('sarpras.ruang', ['edit' => $r->id] + $filters) }}" class="action-btn btn-edit" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;" title="Edit"><i class="fas fa-pen"></i></a>
-                                <form method="POST" action="{{ route('sarpras.ruang.destroy', $r) }}" style="display:inline" onsubmit="return confirm('Non-aktifkan ruang {{ $r->nama }}?')">
+                                @php
+                                    $rPayload = [
+                                        'kode' => $r->kode,
+                                        'nama' => $r->nama,
+                                        'kawasan_id' => $r->kawasan_id ?? '',
+                                        'kapasitas' => $r->kapasitas ?? '',
+                                        'kondisi' => $r->kondisi ?? 'baik',
+                                        'penanggung_jawab' => $r->penanggung_jawab ?? '',
+                                        'action' => route('sarpras.ruang.update', $r),
+                                    ];
+                                @endphp
+                                <button type="button" class="action-btn btn-edit" title="Edit" onclick='openRuangModal(@json($rPayload))'><i class="fas fa-pen"></i></button>
+                                <form method="POST" action="{{ route('sarpras.ruang.destroy', $r) }}" style="display:inline" data-confirm="Hapus ruang {{ $r->nama }}?" data-confirm-title="Konfirmasi Hapus" data-confirm-ok="Ya, Hapus" data-confirm-danger="1">
                                     @csrf @method('DELETE')
                                     <button class="action-btn btn-delete" title="Non-aktifkan"><i class="fas fa-trash"></i></button>
                                 </form>
@@ -131,4 +151,31 @@
             <div>{{ $items->links() }}</div>
         </div>
     </div>
+
+<script>
+function openRuangModal(data) {
+    const modal = document.getElementById('modalRuang');
+    const form = document.getElementById('form-ruang');
+    const title = document.getElementById('modalRuangTitle');
+    const method = document.getElementById('ruangFormMethod');
+    if (data) {
+        title.textContent = 'Edit Ruang';
+        form.action = data.action;
+        method.value = 'PUT';
+        document.getElementById('ruangKode').value = data.kode || '';
+        document.getElementById('ruangNama').value = data.nama || '';
+        document.getElementById('ruangKawasan').value = data.kawasan_id || '';
+        document.getElementById('ruangKapasitas').value = data.kapasitas || '';
+        document.getElementById('ruangKondisi').value = data.kondisi || 'baik';
+        document.getElementById('ruangPj').value = data.penanggung_jawab || '';
+    } else {
+        title.textContent = 'Tambah Ruang';
+        form.action = '{{ route('sarpras.ruang.store') }}';
+        method.value = 'POST';
+        form.reset();
+        document.getElementById('ruangKondisi').value = 'baik';
+    }
+    modal.classList.add('active');
+}
+</script>
 @endsection

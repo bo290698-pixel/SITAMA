@@ -251,12 +251,17 @@
         }
         const checked = document.querySelectorAll('.cp-row-check:checked');
         if (checked.length === 0) {
-            alert('Pilih minimal satu akun terlebih dahulu.');
+            window.sitamaToast('Pilih minimal satu akun terlebih dahulu.', 'error');
             return;
         }
-        if (confirm(`Non-aktifkan ${checked.length} akun terpilih?`)) {
-            document.getElementById('cpanelBulkForm').submit();
-        }
+        window.sitamaConfirm({
+            title: 'Konfirmasi Hapus',
+            message: `Hapus ${checked.length} akun terpilih?`,
+            confirmText: 'Ya, Hapus',
+            danger: true,
+        }).then((ok) => {
+            if (ok) document.getElementById('cpanelBulkForm').submit();
+        });
     }
 </script>
 @endpush

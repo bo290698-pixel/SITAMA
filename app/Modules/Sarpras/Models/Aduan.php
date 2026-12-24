@@ -22,6 +22,7 @@ class Aduan extends Model
         'catatan_verifikasi',
         'catatan_admin',
         'alasan_tolak',
+        'gcal_event_id',
         'verified_at',
         'completed_at',
     ];
