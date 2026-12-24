@@ -152,3 +152,5 @@
         hideTimer = setTimeout(window.sitamaHideLoading, 15000);
     })();
 </script>
+@include('partials.toast-notify')
+@include('partials.confirm-modal')

@@ -8,12 +8,7 @@
 
 @section('content')
     <h2 class="page-title">Master Data</h2>
-
-    @if ($errors->any())
-        <div style="background:#fdecec;color:#a32929;border:1px solid #f5cfcf;border-radius:10px;padding:12px 16px;font-size:0.82rem;margin-bottom:14px;">
-            <i class="fas fa-exclamation-circle"></i> {{ $errors->first() }}
-        </div>
-    @endif
+    @include('modules.sarpras.partials.master-tabs')
 
     <div class="dashboard-flex-row">
         {{-- Pengaturan Kode Inventaris --}}

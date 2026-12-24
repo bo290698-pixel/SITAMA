@@ -91,11 +91,6 @@
         </header>
 
         <main class="content-body">
-            @if (session('ok'))
-                <div class="alert-success-sdm" style="background:#dcfce7; color:#15803d; border-radius:8px; padding:12px 16px; font-size:.8rem; margin-bottom:14px;">
-                    <i class="fas fa-check-circle"></i> {{ session('ok') }}
-                </div>
-            @endif
             @yield('content')
         </main>
         <footer class="sdm-footer">

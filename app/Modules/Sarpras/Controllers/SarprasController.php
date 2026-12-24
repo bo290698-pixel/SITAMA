@@ -618,4 +618,20 @@ class SarprasController extends Controller
         abort_unless($aduan->foto_selesai_path && \Illuminate\Support\Facades\Storage::disk('local')->exists($aduan->foto_selesai_path), 404);
         return \Illuminate\Support\Facades\Storage::disk('local')->response($aduan->foto_selesai_path);
     }
+
+    // ==================== DAFTAR PEMINJAMAN ====================
+
+    public function peminjamanIndex(Request $request)
+    {
+        $isAdmin = self::isAdmin($request);
+        $peminjamans = \App\Modules\Sarpras\Models\Aduan::where('jenis', 'Pengajuan Alat')
+            ->latest()
+            ->get();
+
+        return view('modules.sarpras.peminjaman', [
+            'judul' => 'Sarana & Prasarana',
+            'peminjamans' => $peminjamans,
+            'isAdmin' => $isAdmin,
+        ]);
+    }
 }

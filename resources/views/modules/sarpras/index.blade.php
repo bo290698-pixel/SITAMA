@@ -7,5 +7,7 @@
 @endsection
 
 @section('content')
+    <h2 class="page-title">Master Data</h2>
+    @include('modules.sarpras.partials.master-tabs')
     @include('modules.sarpras.content')
 @endsection

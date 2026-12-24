@@ -13,12 +13,6 @@
     </div>
 </div>
 
-@if (session('ok'))
-    <div class="alert-success" style="margin-bottom:16px;padding:12px 16px;border-radius:12px;background:#e6f6f2;color:#096781;border:1px solid #ccebe3;font-size:0.84rem;">
-        <i class="fas fa-circle-check"></i> {{ session('ok') }}
-    </div>
-@endif
-
 <div class="card">
     {{-- Toolbar Filter & Hapus Massal di dalam Card --}}
     <div class="flex-between-responsive" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px;">
@@ -337,12 +331,17 @@ function aduanHandleBulk() {
     }
     const checked = document.querySelectorAll('.aduan-row-check:checked').length;
     if (checked === 0) {
-        alert('Pilih minimal satu aduan yang ingin dihapus.');
+        window.sitamaToast('Pilih minimal satu aduan yang ingin dihapus.', 'error');
         return;
     }
-    if (confirm(`Hapus ${checked} aduan terpilih?`)) {
-        document.getElementById('aduanBulkForm').submit();
-    }
+    window.sitamaConfirm({
+        title: 'Hapus Aduan Terpilih',
+        message: `Hapus ${checked} aduan terpilih secara permanen?`,
+        confirmText: 'Ya, Hapus',
+        danger: true,
+    }).then((ok) => {
+        if (ok) document.getElementById('aduanBulkForm').submit();
+    });
 }
 
 function aduanExitBulk() {

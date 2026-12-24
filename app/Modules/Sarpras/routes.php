@@ -52,4 +52,7 @@ Route::prefix('sarpras')->name('sarpras.')->middleware('module:sarpras')->group(
     Route::delete('/aduan/bulk', [SarprasController::class, 'aduanBulkDestroy'])->name('aduan.bulkDestroy');
     Route::get('/aduan/{aduan}/foto', [SarprasController::class, 'aduanFoto'])->name('aduan.foto');
     Route::get('/aduan/{aduan}/foto-selesai', [SarprasController::class, 'aduanFotoSelesai'])->name('aduan.fotoSelesai');
+
+    // Daftar Peminjaman (Permintaan Peralatan / Peminjaman Sarpras)
+    Route::get('/peminjaman', [SarprasController::class, 'peminjamanIndex'])->name('peminjaman.index');
 });

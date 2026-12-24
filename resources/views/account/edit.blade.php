@@ -155,18 +155,6 @@
                 </div>
             </div>
 
-            @if (session('ok'))
-                <div class="alert alert-success py-2 px-3 rounded-3 small mb-3">
-                    <i class="bi bi-check-circle-fill me-1"></i> {{ session('ok') }}
-                </div>
-            @endif
-
-            @if ($errors->any())
-                <div class="alert alert-danger py-2 px-3 rounded-3 small mb-3">
-                    <i class="bi bi-exclamation-circle-fill me-1"></i> {{ $errors->first() }}
-                </div>
-            @endif
-
             <form method="POST" action="{{ route('account.update') }}" autocomplete="off">
                 @csrf
                 @method('PUT')
