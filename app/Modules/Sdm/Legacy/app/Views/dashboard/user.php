@@ -1228,8 +1228,8 @@
                     <div class="form-group">
                         <label style="display: block; margin-bottom: 4px; font-weight: 700; font-size: 0.72rem; color: #555;">KATEGORI ABSEN <span style="color: #d32f2f;">*</span></label>
                         <select class="form-control" id="absen-kategori" name="kategori" required style="padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; border: 1px solid #ddd; width: 100%; font-weight: 600;">
-                            <option value="masuk">ðŸŸ¢ Presensi Masuk</option>
-                            <option value="pulang">ðŸ”´ Presensi Pulang</option>
+                            <option value="masuk">Presensi Masuk</option>
+                            <option value="pulang">Presensi Pulang</option>
                         </select>
                     </div>
                 </div>
@@ -1424,7 +1424,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const canvas = document.getElementById('userAttendanceChart');
     if (canvas) {
         const ctx = canvas.getContext('2d');
-        const trendData = <?= json_encode($trend); ?>;
+        const trendData = <?= json_encode($trend ?? ['labels' => [], 'data' => []], JSON_INVALID_UTF8_SUBSTITUTE) ?: '{"labels":[],"data":[]}'; ?>;
         
         new Chart(ctx, {
             type: 'line',
@@ -1593,13 +1593,13 @@ const KAMPUS_RADIUS = <?= (int)$defaultRadius; ?>;
 const KAMPUS_NAME = "<?= addslashes(htmlspecialchars($defaultLocName)); ?>";
 const LOKASI_AKTIF = <?= json_encode(array_map(function($l) {
     return [
-        'id'     => (int)$l['id_lokasi'],
-        'nama'   => $l['nama_lokasi'],
-        'lat'    => (float)$l['latitude'],
-        'lng'    => (float)$l['longitude'],
-        'radius' => (int)$l['radius_meter']
+        'id'     => (int)($l['id_lokasi'] ?? 0),
+        'nama'   => (string)($l['nama_lokasi'] ?? ''),
+        'lat'    => (float)($l['latitude'] ?? 0),
+        'lng'    => (float)($l['longitude'] ?? 0),
+        'radius' => (int)($l['radius_meter'] ?? 150)
     ];
-}, !empty($lokasi_list) ? $lokasi_list : [])); ?>;
+}, !empty($lokasi_list) ? $lokasi_list : []), JSON_INVALID_UTF8_SUBSTITUTE) ?: '[]'; ?>;
 
 function updateAbsenLiveClock() {
     const waktuEl = document.getElementById('absen-waktu');
@@ -1913,7 +1913,7 @@ function detectUserLocationGps() {
                 const newLatLng = new L.LatLng(uLat, uLng);
                 userAbsenMarker.setLatLng(newLatLng);
                 userAbsenMap.panTo(newLatLng);
-                userAbsenMarker.bindPopup(`<b>Posisi GPS</b><br>Lat: ${uLat.toFixed(6)}, Lng: ${uLng.toFixed(6)}${accuracy ? `<br>Akurasi: Â±${accuracy}m` : ''}`).openPopup();
+                userAbsenMarker.bindPopup(`<b>Posisi GPS</b><br>Lat: ${uLat.toFixed(6)}, Lng: ${uLng.toFixed(6)}${accuracy ? `<br>Akurasi: ±${accuracy}m` : ''}`).openPopup();
             }
 
             // Hitung jarak ke lokasi resmi kampus yang aktif
@@ -2009,15 +2009,15 @@ function detectUserLocationGps() {
 
 function getDistanceMeters(lat1, lon1, lat2, lon2) {
     const R = 6371e3;
-    const Ï†1 = lat1 * Math.PI / 180;
-    const Ï†2 = lat2 * Math.PI / 180;
-    const Î”Ï† = (lat2 - lat1) * Math.PI / 180;
-    const Î”Î» = (lon2 - lon1) * Math.PI / 180;
+    const phi1 = lat1 * Math.PI / 180;
+    const phi2 = lat2 * Math.PI / 180;
+    const deltaPhi = (lat2 - lat1) * Math.PI / 180;
+    const deltaLambda = (lon2 - lon1) * Math.PI / 180;
 
-    const a = Math.sin(Î”Ï†/2) * Math.sin(Î”Ï†/2) +
-              Math.cos(Ï†1) * Math.cos(Ï†2) *
-              Math.sin(Î”Î»/2) * Math.sin(Î”Î»/2);
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    const a = Math.sin(deltaPhi / 2) * Math.sin(deltaPhi / 2) +
+              Math.cos(phi1) * Math.cos(phi2) *
+              Math.sin(deltaLambda / 2) * Math.sin(deltaLambda / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     return R * c;
 }
 

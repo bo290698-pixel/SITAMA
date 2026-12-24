@@ -16,6 +16,7 @@ Route::prefix('cpanel')->name('cpanel.')->middleware('module:cpanel')->group(fun
     Route::put('/users/{user}', [CpanelController::class, 'updateUser'])->name('users.update');
     Route::delete('/users/{user}', [CpanelController::class, 'deactivateUser'])->name('users.deactivate');
     Route::post('/users/bulk-deactivate', [CpanelController::class, 'bulkDeactivateUsers'])->name('users.bulk-deactivate');
+    Route::post('/users/bulk-delete', [CpanelController::class, 'bulkDeleteUsers'])->name('users.bulk-delete');
 
     // Manajemen Daftar Modul (internal) & Daftar Portal (publik)
     Route::get('/modules', [CpanelController::class, 'modules'])->name('modules');
@@ -25,4 +26,9 @@ Route::prefix('cpanel')->name('cpanel.')->middleware('module:cpanel')->group(fun
 
     // Log Aktivitas Lintas Modul (append-only, read-only)
     Route::get('/logs', [CpanelController::class, 'logs'])->name('logs');
+
+    // Daftar Blacklist IP
+    Route::get('/blacklist', [CpanelController::class, 'blacklist'])->name('blacklist');
+    Route::post('/blacklist', [CpanelController::class, 'storeBlacklist'])->name('blacklist.store');
+    Route::post('/blacklist/bulk-delete', [CpanelController::class, 'bulkDeleteBlacklist'])->name('blacklist.bulk-delete');
 });

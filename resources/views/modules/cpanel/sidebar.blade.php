@@ -16,3 +16,6 @@
 <a href="{{ route('cpanel.logs') }}" class="nav-item {{ request()->routeIs('cpanel.logs*') ? 'active' : '' }}">
     <i class="fas fa-clock-rotate-left"></i> <span>Log Aktivitas</span>
 </a>
+<a href="{{ route('cpanel.blacklist') }}" class="nav-item {{ request()->routeIs('cpanel.blacklist*') ? 'active' : '' }}">
+    <i class="fas fa-ban"></i> <span>Daftar Blacklist</span>
+</a>

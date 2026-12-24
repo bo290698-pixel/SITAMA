@@ -178,10 +178,13 @@
                     <div class="user-profile" onclick="toggleProfileMenu()">
 
                         <div class="user-avatar-wrapper">
+                            <?php $avatarInitial = strtoupper(substr($user_name, 0, 1)); ?>
                             <?php if (isset($user_foto) && $user_foto): ?>
-                                <img src="<?= legacy_sdm_url($user_foto); ?>" alt="Profile" class="user-avatar-image">
+                                <img src="<?= legacy_sdm_url($user_foto); ?>" alt="Profile" class="user-avatar-image"
+                                     onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">
+                                <div class="avatar-circle" style="display:none;"><?= $avatarInitial; ?></div>
                             <?php else: ?>
-                                <div class="avatar-circle"><?= strtoupper(substr($user_name, 0, 1)); ?></div>
+                                <div class="avatar-circle"><?= $avatarInitial; ?></div>
                             <?php endif; ?>
                         </div>
                         <i class="fas fa-chevron-down" style="font-size: 0.65rem; color: #bbb; margin-left: 2px;"></i>

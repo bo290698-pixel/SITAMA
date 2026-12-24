@@ -69,20 +69,22 @@ class Modules
         }
 
         $roleSlugs = $user->roles->pluck('slug')->all();
+        $roleModules = $user->roles->pluck('module_slug')->filter()->unique()->all();
         $isSuper = $user->roles->contains('is_superadmin', true);
 
         return collect(static::enabled())
-            ->filter(function (array $module) use ($roleSlugs, $isSuper) {
+            ->filter(function (array $module, string $slug) use ($roleSlugs, $roleModules, $isSuper) {
                 if ($isSuper) {
                     return true;
                 }
 
                 $required = $module['roles'] ?? [];
-                if ($required === []) {
-                    return true; // modul tanpa aturan role: semua user internal
+                if ($required !== []) {
+                    return count(array_intersect($required, $roleSlugs)) > 0;
                 }
 
-                return count(array_intersect($required, $roleSlugs)) > 0;
+                // Default-deny: user wajib memiliki minimal 1 role di modul ini
+                return in_array($slug, $roleModules, true);
             })
             ->all();
     }

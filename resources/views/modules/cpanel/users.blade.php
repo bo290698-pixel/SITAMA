@@ -9,12 +9,6 @@
 @section('content')
     <h2 class="page-title">Daftar Akun</h2>
 
-    @if ($errors->any())
-        <div style="background:#fdecec;color:#a32929;border:1px solid #f5cfcf;border-radius:10px;padding:12px 16px;font-size:0.82rem;margin-bottom:14px;">
-            <i class="fas fa-exclamation-circle"></i> {{ $errors->first() }}
-        </div>
-    @endif
-
     <div class="card">
         {{-- Toolbar Filter & Aksi di Dalam Card --}}
         <div class="flex-between-responsive" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid #eef3f2;">
@@ -47,69 +41,97 @@
                 </button>
                 <button id="cpanelBulkBtn" type="button" onclick="cpanelHandleBulk()"
                         style="height:38px;padding:0 16px;display:inline-flex;align-items:center;gap:6px;background:#faf5f5;color:#a32929;border:1px solid #efd8d8;border-radius:10px;font-size:0.82rem;cursor:pointer;">
-                    <i class="fas fa-user-slash"></i> <span id="cpanelBulkLabel">Non-Aktifkan</span>
+                    <i class="fas fa-trash"></i> <span id="cpanelBulkLabel">Hapus</span>
                 </button>
-                <button type="button" class="btn-save" onclick="toggleUserForm()"
+                <button type="button" class="btn-save" onclick="openCpanelUserModal()"
                         style="height:38px;padding:0 18px;display:inline-flex;align-items:center;gap:6px;border-radius:10px;font-size:0.82rem;cursor:pointer;">
-                    <i class="fas fa-plus"></i> {{ $editing ? 'Edit Akun' : 'Tambah Akun' }}
+                    <i class="fas fa-plus"></i> Tambah Akun
                 </button>
             </div>
         </div>
 
-        {{-- Form Tambah / Edit Akun --}}
-        <form id="cpanelUserForm" method="POST"
-              action="{{ $editing ? route('cpanel.users.update', $editing) : route('cpanel.users.store') }}"
-              style="{{ ($editing || $errors->any()) ? 'display:block;' : 'display:none;' }} background:#f6faf9;border:1px solid #e2ebe9;border-radius:14px;padding:18px;margin-bottom:18px;">
-            @csrf
-            @if ($editing) @method('PUT') @endif
+        {{-- Modal Pop-Up Tambah / Edit Akun --}}
+        <div class="modal-overlay {{ $errors->any() ? 'active' : '' }}" id="cpanelUserModal" onclick="if(event.target===this) this.classList.remove('active')">
+            <div class="modal-content" style="max-width:560px;max-height:90vh;display:flex;flex-direction:column;padding:0;overflow:hidden;border-radius:18px;box-shadow:0 24px 60px rgba(7,36,42,0.28);">
+                <div class="modal-header" style="padding:15px 20px;flex-shrink:0;background:linear-gradient(180deg,#008B5E 0%,#096781 100%);">
+                    <h4 class="modal-title" id="cpModalTitle" style="margin:0;font-size:0.95rem;">Tambah Akun</h4>
+                    <button type="button" class="btn-close-modal" onclick="document.getElementById('cpanelUserModal').classList.remove('active')" style="color:#fff;">&times;</button>
+                </div>
+                <form id="cpanelUserForm" method="POST" action="{{ route('cpanel.users.store') }}" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+                    @csrf
+                    <input type="hidden" name="_method" id="cpFormMethod" value="POST">
+                    <div class="modal-body" style="padding:20px;overflow-y:auto;flex:1;min-height:0;">
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px;">
+                            <div>
+                                <label style="display:block;font-size:0.75rem;font-weight:600;color:#5b7371;margin-bottom:5px;">Nama Lengkap</label>
+                                <input type="text" name="name" id="cpName" value="{{ old('name') }}" required
+                                       style="width:100%;height:38px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fff;">
+                            </div>
+                            <div>
+                                <label style="display:block;font-size:0.75rem;font-weight:600;color:#5b7371;margin-bottom:5px;">Email</label>
+                                <input type="email" name="email" id="cpEmail" value="{{ old('email') }}" required
+                                       style="width:100%;height:38px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fff;">
+                            </div>
+                            <div>
+                                <label id="cpPassLabel" style="display:block;font-size:0.75rem;font-weight:600;color:#5b7371;margin-bottom:5px;">Password</label>
+                                <input type="password" name="password" id="cpPassword" placeholder="Minimal 8 karakter"
+                                       style="width:100%;height:38px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fff;">
+                            </div>
+                            <div>
+                                <label style="display:block;font-size:0.75rem;font-weight:600;color:#5b7371;margin-bottom:5px;">Status</label>
+                                <select name="is_active" id="cpStatus" style="width:100%;height:38px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fff;">
+                                    <option value="1">Aktif</option>
+                                    <option value="0">Non-Aktif</option>
+                                </select>
+                            </div>
+                        </div>
 
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px;">
-                <div>
-                    <label style="display:block;font-size:0.76rem;font-weight:600;color:#5b7371;margin-bottom:5px;">Nama Lengkap</label>
-                    <input type="text" name="name" value="{{ old('name', $editing?->name) }}" required
-                           style="width:100%;height:38px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fff;">
-                </div>
-                <div>
-                    <label style="display:block;font-size:0.76rem;font-weight:600;color:#5b7371;margin-bottom:5px;">Email</label>
-                    <input type="email" name="email" value="{{ old('email', $editing?->email) }}" required
-                           style="width:100%;height:38px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fff;">
-                </div>
-                <div>
-                    <label style="display:block;font-size:0.76rem;font-weight:600;color:#5b7371;margin-bottom:5px;">
-                        Password {{ $editing ? '(opsional)' : '' }}
-                    </label>
-                    <input type="password" name="password" {{ $editing ? '' : 'required' }} placeholder="Minimal 8 karakter"
-                           style="width:100%;height:38px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fff;">
-                </div>
-                <div>
-                    <label style="display:block;font-size:0.76rem;font-weight:600;color:#5b7371;margin-bottom:5px;">Status</label>
-                    <select name="is_active" style="width:100%;height:38px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fff;">
-                        <option value="1" @selected((string) old('is_active', $editing ? (int) $editing->is_active : 1) === '1')>Aktif</option>
-                        <option value="0" @selected((string) old('is_active', $editing ? (int) $editing->is_active : 1) === '0')>Non-Aktif</option>
-                    </select>
-                </div>
+                        <div>
+                            <label style="display:block;font-size:0.75rem;font-weight:600;color:#5b7371;margin-bottom:6px;">Role per Modul</label>
+                            @php
+                                $rolesByModule = $roles
+                                    ->reject(fn ($r) => $r->module_slug === 'core' || $r->slug === 'superadmin')
+                                    ->groupBy(fn ($r) => $r->module_slug ?: 'lainnya');
+                                $moduleLabels = [
+                                    'sdm' => 'SDM',
+                                    'sarpras' => 'Sarpras',
+                                    'keuangan' => 'Keuangan',
+                                    'kontroling' => 'Kontroling',
+                                ];
+                                $roleCatalog = $roles
+                                    ->reject(fn ($r) => $r->module_slug === 'core' || $r->slug === 'superadmin')
+                                    ->map(fn ($r) => [
+                                        'id' => (int) $r->id,
+                                        'name' => $r->name,
+                                        'module' => $moduleLabels[$r->module_slug] ?? ucfirst($r->module_slug),
+                                    ])->values()->all();
+                            @endphp
+                            <div style="display:flex;gap:8px;margin-bottom:10px;">
+                                <select id="cpRolePicker" onchange="addCpanelRoleFromDropdown()"
+                                        style="flex:1;height:38px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fbfdfd;color:#143836;cursor:pointer;">
+                                    <option value="">Pilih Role per Modul...</option>
+                                    @foreach ($rolesByModule as $modSlug => $modRoles)
+                                        <optgroup label="{{ $moduleLabels[$modSlug] ?? ucfirst($modSlug) }}">
+                                            @foreach ($modRoles as $r)
+                                                <option value="{{ $r->id }}">{{ $r->name }}</option>
+                                            @endforeach
+                                        </optgroup>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div id="cpSelectedRolesWrap" style="display:flex;flex-wrap:wrap;gap:7px;min-height:36px;padding:8px 10px;border:1.5px dashed #ccebe3;border-radius:12px;background:#f8fbfa;">
+                                <span style="font-size:0.75rem;color:#94a3b8;">Belum ada role dipilih.</span>
+                            </div>
+                            <div id="cpSelectedRolesInputs"></div>
+                        </div>
+                    </div>
+                    <div class="modal-footer" style="padding:12px 20px;display:flex;justify-content:flex-end;gap:8px;flex-shrink:0;background:#f8fbfa;border-top:1px solid #e6f0ee;">
+                        <button type="button" class="btn-cancel" onclick="document.getElementById('cpanelUserModal').classList.remove('active')" style="border-radius:10px;padding:0 16px;height:36px;">Batal</button>
+                        <button type="submit" class="btn-save" style="border-radius:10px;padding:0 18px;height:36px;">Simpan</button>
+                    </div>
+                </form>
             </div>
-
-            <div style="margin-bottom:14px;">
-                <label style="display:block;font-size:0.76rem;font-weight:600;color:#5b7371;margin-bottom:8px;">Role</label>
-                @php
-                    $assigned = old('roles', $editing ? $editing->roles->pluck('id')->all() : []);
-                @endphp
-                <div style="display:flex;flex-wrap:wrap;gap:8px;">
-                    @foreach ($roles as $r)
-                        <label style="display:inline-flex;align-items:center;gap:6px;border:1.5px solid #dbe6e4;border-radius:999px;padding:5px 13px;font-size:0.76rem;background:#fff;cursor:pointer;color:#143836;">
-                            <input type="checkbox" name="roles[]" value="{{ $r->id }}" @checked(in_array($r->id, $assigned)) style="margin:0;">
-                            <span>{{ $r->name }}</span>
-                        </label>
-                    @endforeach
-                </div>
-            </div>
-
-            <div style="display:flex;justify-content:flex-end;gap:8px;">
-                <a href="{{ route('cpanel.users') }}" class="btn-cancel" style="height:36px;padding:0 14px;display:inline-flex;align-items:center;text-decoration:none;border-radius:10px;font-size:0.8rem;">Batal</a>
-                <button type="submit" class="btn-save" style="height:36px;padding:0 18px;border-radius:10px;font-size:0.8rem;cursor:pointer;">Simpan</button>
-            </div>
-        </form>
+        </div>
 
         {{-- Tabel Daftar Akun --}}
         @php
@@ -117,7 +139,7 @@
             $sortUrl = fn ($col) => route('cpanel.users', array_merge($filters, ['sort' => $col, 'dir' => $nextDir($col)]));
         @endphp
 
-        <form id="cpanelBulkForm" method="POST" action="{{ route('cpanel.users.bulk-deactivate') }}">
+        <form id="cpanelBulkForm" method="POST" action="{{ route('cpanel.users.bulk-delete') }}">
             @csrf
             <div class="table-container">
                 <table class="custom-table">
@@ -128,7 +150,6 @@
                             </th>
                             <th><a href="{{ $sortUrl('name') }}" style="color:inherit;text-decoration:none;">Nama <i class="fas fa-sort" style="opacity:0.45;margin-left:3px;"></i></a></th>
                             <th><a href="{{ $sortUrl('email') }}" style="color:inherit;text-decoration:none;">Email <i class="fas fa-sort" style="opacity:0.45;margin-left:3px;"></i></a></th>
-                            <th>Role</th>
                             <th><a href="{{ $sortUrl('is_active') }}" style="color:inherit;text-decoration:none;">Status <i class="fas fa-sort" style="opacity:0.45;margin-left:3px;"></i></a></th>
                             <th><a href="{{ $sortUrl('last_login_at') }}" style="color:inherit;text-decoration:none;">Login Terakhir <i class="fas fa-sort" style="opacity:0.45;margin-left:3px;"></i></a></th>
                             <th style="width:72px;text-align:center;">Aksi</th>
@@ -145,15 +166,6 @@
                                 <td style="font-weight:600;color:var(--primary-dark);">{{ $u->name }}</td>
                                 <td>{{ $u->email }}</td>
                                 <td>
-                                    <div style="display:flex;flex-wrap:wrap;gap:4px;">
-                                        @forelse ($u->roles as $r)
-                                            <span class="badge" style="font-size:0.65rem;padding:2px 8px;">{{ $r->name }}</span>
-                                        @empty
-                                            <span style="font-size:0.74rem;color:var(--text-muted);">-</span>
-                                        @endforelse
-                                    </div>
-                                </td>
-                                <td>
                                     @if ($u->is_active)
                                         <span class="badge bg-green" style="font-size:0.66rem;padding:3px 9px;">Aktif</span>
                                     @else
@@ -164,15 +176,24 @@
                                     {{ $u->last_login_at ? $u->last_login_at->format('d/m/Y H:i') : 'Belum pernah' }}
                                 </td>
                                 <td style="text-align:center;">
-                                    <a href="{{ route('cpanel.users', array_merge($filters, ['edit' => $u->id])) }}"
-                                       class="action-btn btn-edit" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;" title="Edit Akun">
+                                    @php
+                                        $uPayload = [
+                                            'name' => $u->name,
+                                            'email' => $u->email,
+                                            'is_active' => $u->is_active ? '1' : '0',
+                                            'roles' => $u->roles->pluck('id')->map(fn ($id) => (int) $id)->values()->all(),
+                                            'action' => route('cpanel.users.update', $u),
+                                        ];
+                                    @endphp
+                                    <button type="button" onclick='openCpanelUserModal(@json($uPayload))'
+                                            class="action-btn btn-edit" style="display:inline-flex;align-items:center;justify-content:center;" title="Edit Akun">
                                         <i class="fas fa-user-edit"></i>
-                                    </a>
+                                    </button>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" style="text-align:center;padding:24px;color:var(--text-muted);">
+                                <td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted);">
                                     Tidak ada data akun ditemukan.
                                 </td>
                             </tr>
@@ -209,10 +230,88 @@
 <script>
     let cpBulkMode = false;
 
-    function toggleUserForm() {
-        const f = document.getElementById('cpanelUserForm');
-        if (!f) return;
-        f.style.display = f.style.display === 'none' ? 'block' : 'none';
+    const CP_ROLE_CATALOG = @json($roleCatalog ?? []);
+    let cpSelectedRoleIds = [];
+
+    function renderCpanelSelectedRoles() {
+        const wrap = document.getElementById('cpSelectedRolesWrap');
+        const inputs = document.getElementById('cpSelectedRolesInputs');
+        const picker = document.getElementById('cpRolePicker');
+
+        if (picker) {
+            const chosen = new Set(cpSelectedRoleIds);
+            Array.from(picker.options).forEach(opt => {
+                if (opt.value) opt.disabled = chosen.has(Number(opt.value));
+            });
+        }
+
+        if (cpSelectedRoleIds.length === 0) {
+            wrap.innerHTML = '<span style="font-size:0.75rem;color:#94a3b8;">Belum ada role dipilih.</span>';
+            inputs.innerHTML = '';
+            return;
+        }
+
+        wrap.innerHTML = cpSelectedRoleIds.map(id => {
+            const r = CP_ROLE_CATALOG.find(x => x.id === id);
+            if (!r) return '';
+            return `<span style="display:inline-flex;align-items:center;gap:6px;background:#e6f6f2;border:1px solid #ccebe3;color:#096781;padding:4px 10px;border-radius:999px;font-size:0.75rem;font-weight:600;">
+                <span>${r.module} · ${r.name}</span>
+                <button type="button" onclick="removeCpanelRole(${r.id})" style="background:none;border:none;color:#008B5E;cursor:pointer;font-size:0.85rem;line-height:1;padding:0;">&times;</button>
+            </span>`;
+        }).join('');
+
+        inputs.innerHTML = cpSelectedRoleIds.map(id => `<input type="hidden" name="roles[]" value="${id}">`).join('');
+    }
+
+    function addCpanelRoleFromDropdown() {
+        const picker = document.getElementById('cpRolePicker');
+        const val = Number(picker?.value || 0);
+        if (val > 0 && !cpSelectedRoleIds.includes(val)) {
+            cpSelectedRoleIds.push(val);
+            renderCpanelSelectedRoles();
+        }
+        if (picker) picker.value = '';
+    }
+
+    function removeCpanelRole(id) {
+        cpSelectedRoleIds = cpSelectedRoleIds.filter(x => x !== id);
+        renderCpanelSelectedRoles();
+    }
+
+    function openCpanelUserModal(data) {
+        const modal = document.getElementById('cpanelUserModal');
+        const form = document.getElementById('cpanelUserForm');
+        const title = document.getElementById('cpModalTitle');
+        const method = document.getElementById('cpFormMethod');
+        const pass = document.getElementById('cpPassword');
+        const passLbl = document.getElementById('cpPassLabel');
+
+        if (data) {
+            title.textContent = 'Edit Akun';
+            form.action = data.action;
+            method.value = 'PUT';
+            document.getElementById('cpName').value = data.name || '';
+            document.getElementById('cpEmail').value = data.email || '';
+            document.getElementById('cpStatus').value = data.is_active || '1';
+            pass.value = '';
+            pass.required = false;
+            passLbl.textContent = 'Password Baru';
+            const validIds = new Set(CP_ROLE_CATALOG.map(r => r.id));
+            cpSelectedRoleIds = (data.roles || []).map(Number).filter(id => validIds.has(id));
+        } else {
+            title.textContent = 'Tambah Akun';
+            form.action = '{{ route('cpanel.users.store') }}';
+            method.value = 'POST';
+            form.reset();
+            document.getElementById('cpStatus').value = '1';
+            pass.required = true;
+            passLbl.textContent = 'Password';
+            cpSelectedRoleIds = [];
+        }
+        const picker = document.getElementById('cpRolePicker');
+        if (picker) picker.value = '';
+        renderCpanelSelectedRoles();
+        modal.classList.add('active');
     }
 
     function cpanelExitBulk() {
@@ -224,7 +323,7 @@
         const cancel = document.getElementById('cpanelCancelBulk');
         if (cancel) cancel.style.display = 'none';
         const label = document.getElementById('cpanelBulkLabel');
-        if (label) label.textContent = 'Non-Aktifkan';
+        if (label) label.textContent = 'Hapus';
     }
 
     function cpanelToggleAll(master) {
@@ -236,7 +335,7 @@
         const count = document.querySelectorAll('.cp-row-check:checked').length;
         const label = document.getElementById('cpanelBulkLabel');
         if (label && cpBulkMode) {
-            label.textContent = count > 0 ? `Non-Aktifkan (${count})` : 'Pilih Akun';
+            label.textContent = count > 0 ? `Hapus (${count})` : 'Hapus';
         }
     }
 

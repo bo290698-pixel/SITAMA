@@ -54,7 +54,7 @@
                         <th>Aksi</th>
                         <th>Subjek</th>
                         <th>IP Address</th>
-                        <th style="width:72px;text-align:center;">Detail</th>
+                        <th style="width:110px;text-align:center;">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -82,18 +82,37 @@
                                     -
                                 @endif
                             </td>
-                            <td style="font-size:0.75rem;color:var(--text-muted);white-space:nowrap;">
+                            <td style="font-size:0.75rem;color:var(--text-muted);white-space:nowrap;font-family:monospace;">
                                 {{ $log->ip_address ?? '-' }}
                             </td>
-                            <td style="text-align:center;">
+                            <td style="text-align:center;white-space:nowrap;">
                                 @if (!empty($log->properties))
                                     <button type="button" class="action-btn btn-view"
                                             onclick='showLogDetail(@json($log->action), @json($log->created_at?->format("d/m/Y H:i:s")), @json($log->properties), @json($log->user_agent))'
                                             title="Lihat Detail">
                                         <i class="fas fa-eye"></i>
                                     </button>
-                                @else
-                                    <span style="font-size:0.72rem;color:#b0c0be;">-</span>
+                                @endif
+                                @if (!empty($log->ip_address) && $log->ip_address !== request()->ip())
+                                    <form method="POST" action="{{ route('cpanel.blacklist.store') }}" style="display:inline;"
+                                          data-confirm="Blokir alamat IP {{ $log->ip_address }}?" data-confirm-title="Blokir IP" data-confirm-ok="Ya, Blokir" data-confirm-danger="1">
+                                        @csrf
+                                        <input type="hidden" name="ip_address" value="{{ $log->ip_address }}">
+                                        <input type="hidden" name="reason" value="Diblokir dari Log Aktivitas ({{ $log->action }})">
+                                        <button type="submit" class="action-btn btn-delete" title="Blokir IP">
+                                            <i class="fas fa-ban"></i>
+                                        </button>
+                                    </form>
+                                @endif
+                                @if ($log->user && $log->user->is_active && (int) $log->user->id !== (int) auth()->id() && ! $log->user->isSuperadmin())
+                                    <form method="POST" action="{{ route('cpanel.users.deactivate', $log->user) }}" style="display:inline;"
+                                          data-confirm="Non-aktifkan akun {{ $log->user->name }}?" data-confirm-title="Non-Aktifkan User" data-confirm-ok="Ya, Non-Aktifkan" data-confirm-danger="1">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="action-btn btn-delete" title="Non-Aktifkan User">
+                                            <i class="fas fa-user-slash"></i>
+                                        </button>
+                                    </form>
                                 @endif
                             </td>
                         </tr>

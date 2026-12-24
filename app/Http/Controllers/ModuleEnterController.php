@@ -37,10 +37,9 @@ class ModuleEnterController extends Controller
                     $pdo = \App\Modules\Sdm\Compat\LegacyDb::pdo();
                     $q = $pdo->prepare(
                         'SELECT u.role, u.is_superadmin FROM sdm_users u
-                         JOIN users c ON c.email = u.email
-                         WHERE c.id = ? LIMIT 1'
+                         WHERE u.email = ? LIMIT 1'
                     );
-                    $q->execute([$user->id]);
+                    $q->execute([$user->email]);
                     $base = $q->fetch();
 
                     if ($base) {

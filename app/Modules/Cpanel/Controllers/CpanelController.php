@@ -83,6 +83,7 @@ class CpanelController extends Controller
 
         $users = User::query()
             ->select(['id', 'name', 'email', 'is_active', 'last_login_at', 'created_at'])
+            ->whereDoesntHave('roles', fn ($q) => $q->where('slug', 'superadmin'))
             ->with('roles:id,slug,name,module_slug')
             ->when($request->q, function ($query, $q) {
                 $query->where(fn ($w) => $w
@@ -129,7 +130,11 @@ class CpanelController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
 
-        $user->roles()->sync($validated['roles'] ?? []);
+        $roleIds = Role::whereIn('id', $validated['roles'] ?? [])
+            ->where('module_slug', '!=', 'core')
+            ->pluck('id')
+            ->all();
+        $user->roles()->sync($roleIds);
 
         Audit::log('user.create', subject: $user, properties: [
             'roles' => $validated['roles'] ?? [],
@@ -169,7 +174,17 @@ class CpanelController extends Controller
         }
 
         $user->save();
-        $user->roles()->sync($validated['roles'] ?? []);
+        $roleIds = Role::whereIn('id', $validated['roles'] ?? [])
+            ->where('module_slug', '!=', 'core')
+            ->pluck('id')
+            ->all();
+        if ($user->isSuperadmin()) {
+            $superRoleId = Role::where('slug', 'superadmin')->value('id');
+            if ($superRoleId && ! in_array($superRoleId, $roleIds, true)) {
+                $roleIds[] = $superRoleId;
+            }
+        }
+        $user->roles()->sync($roleIds);
         $user->refresh();
 
         Audit::log('user.update', subject: $user, properties: [
@@ -222,6 +237,38 @@ class CpanelController extends Controller
         ], moduleSlug: 'cpanel');
 
         return redirect()->route('cpanel.users')->with('ok', "{$count} akun berhasil dinonaktifkan.");
+    }
+
+    public function bulkDeleteUsers(Request $request): RedirectResponse
+    {
+        $this->ensureSuperadmin($request);
+
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:users,id'],
+        ]);
+
+        $selfId = (int) $request->user()->id;
+        $targetIds = array_values(array_filter($validated['ids'], fn ($id) => (int) $id !== $selfId));
+
+        if ($targetIds === []) {
+            return back()->withErrors(['ids' => 'Tidak ada akun lain yang dipilih untuk dihapus.']);
+        }
+
+        $targets = User::whereIn('id', $targetIds)->get()->reject(fn (User $u) => $u->isSuperadmin());
+        $deleted = 0;
+        foreach ($targets as $u) {
+            $u->roles()->detach();
+            $u->delete();
+            $deleted++;
+        }
+
+        Audit::log('user.bulk_delete', subject: null, properties: [
+            'user_ids' => $targets->pluck('id')->all(),
+            'count' => $deleted,
+        ], moduleSlug: 'cpanel');
+
+        return redirect()->route('cpanel.users')->with('ok', "{$deleted} akun berhasil dihapus.");
     }
 
     public function modules(Request $request)
@@ -375,5 +422,75 @@ class CpanelController extends Controller
             'filters' => $request->only(['q', 'module', 'start_date', 'end_date', 'per_page']),
             'perPage' => $perPage,
         ]);
+    }
+
+    public function blacklist(Request $request)
+    {
+        $this->ensureSuperadmin($request);
+
+        $q = trim((string) $request->q);
+        $items = \App\Core\Security\IpBlacklist::query()
+            ->with('blocker:id,name')
+            ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w
+                ->where('ip_address', 'like', "%{$q}%")
+                ->orWhere('reason', 'like', "%{$q}%")))
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('modules.cpanel.blacklist', [
+            'items' => $items,
+            'q' => $q,
+        ]);
+    }
+
+    public function storeBlacklist(Request $request): RedirectResponse
+    {
+        $this->ensureSuperadmin($request);
+
+        $data = $request->validate([
+            'ip_address' => ['required', 'ip'],
+            'reason' => ['nullable', 'string', 'max:255'],
+        ], [
+            'ip_address.ip' => 'Format alamat IP tidak valid.',
+        ]);
+
+        if ($data['ip_address'] === $request->ip()) {
+            return back()->withErrors(['ip_address' => 'Tidak dapat memblokir IP yang sedang Anda gunakan.']);
+        }
+
+        $entry = \App\Core\Security\IpBlacklist::updateOrCreate(
+            ['ip_address' => $data['ip_address']],
+            [
+                'reason' => $data['reason'] ?: 'Diblokir dari Control Panel',
+                'blocked_by' => $request->user()->id,
+            ]
+        );
+        \App\Core\Security\IpBlacklist::flushCache();
+
+        Audit::log('security.ip_blocked', subject: $entry, properties: [
+            'ip_address' => $data['ip_address'],
+            'reason' => $entry->reason,
+        ], moduleSlug: 'cpanel');
+
+        return back()->with('ok', "IP {$data['ip_address']} berhasil diblokir.");
+    }
+
+    public function bulkDeleteBlacklist(Request $request): RedirectResponse
+    {
+        $this->ensureSuperadmin($request);
+
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:ip_blacklists,id'],
+        ]);
+
+        $ips = \App\Core\Security\IpBlacklist::whereIn('id', $validated['ids'])->pluck('ip_address')->all();
+        $count = \App\Core\Security\IpBlacklist::whereIn('id', $validated['ids'])->delete();
+        \App\Core\Security\IpBlacklist::flushCache();
+
+        Audit::log('security.ip_unblocked', properties: ['ips' => $ips, 'count' => $count], moduleSlug: 'cpanel');
+
+        return redirect()->route('cpanel.blacklist')->with('ok', "{$count} IP berhasil dihapus dari blacklist.");
     }
 }

@@ -29,6 +29,18 @@ class SdmBridgeController extends Controller
             abort(403, 'Akun tidak aktif atau belum login.');
         }
 
+        // Layani file upload legacy (foto presensi, lampiran izin, dll.) secara terautentikasi
+        // URL yang diminta JS/View legacy: /sdm/public/uploads/... atau /sdm/uploads/...
+        $requestSubPath = trim(preg_replace('#^sdm/?#', '', trim($request->path(), '/')), '/');
+        if (preg_match('#^(?:public/)?uploads/(.+)$#i', $requestSubPath, $m)) {
+            $baseUploads = realpath(dirname(__DIR__, 3) . '/Modules/Sdm/Legacy/public/uploads');
+            $candidate   = $baseUploads ? realpath($baseUploads . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $m[1])) : false;
+            if ($baseUploads && $candidate && strpos($candidate, $baseUploads . DIRECTORY_SEPARATOR) === 0 && is_file($candidate)) {
+                return response()->file($candidate);
+            }
+            abort(404, 'File tidak ditemukan.');
+        }
+
         // Shim harus lebih dulu: menyediakan url(), sesi, dan sinkron user legacy
         require_once dirname(__DIR__, 3) . '/Modules/Sdm/Compat/legacy_shim.php';
 
