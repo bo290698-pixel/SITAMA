@@ -594,7 +594,7 @@ class SarprasController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        // Ambil daftar pegawai aktif dari database SDM
+        // Ambil seluruh daftar pegawai dari database SDM (tanpa filter is_active)
         $sdmPegawai = [];
         try {
             $pdo = LegacyDb::pdo();
@@ -602,7 +602,8 @@ class SarprasController extends Controller
                 "SELECT p.id_pegawai AS id, p.nip, p.nama_lengkap, COALESCE(u.email, p.email_institusi) AS email
                  FROM sdm_pegawai p
                  LEFT JOIN sdm_users u ON u.id_pegawai = p.id_pegawai
-                 WHERE p.is_active = 1
+                 WHERE COALESCE(u.email, p.email_institusi) IS NOT NULL
+                   AND COALESCE(u.email, p.email_institusi) <> ''
                  ORDER BY p.nama_lengkap"
             );
             $sdmPegawai = $stmt->fetchAll();
@@ -622,58 +623,87 @@ class SarprasController extends Controller
     {
         $this->requireAdmin($request);
 
+        $allowedRoles = Role::where('module_slug', 'sarpras')->pluck('slug')->all();
+        if (empty($allowedRoles)) {
+            $allowedRoles = ['sarpras.admin', 'sarpras.staff'];
+        }
+
+        $pegawaiIds = array_values(array_unique(array_filter(array_map('intval',
+            (array) ($request->input('sdm_pegawai_ids') ?: ($request->filled('sdm_pegawai_id') ? [$request->input('sdm_pegawai_id')] : []))
+        ))));
+        $roleSlugs = array_values(array_unique(array_filter(array_map('strval',
+            (array) ($request->input('role_slugs') ?: ($request->filled('role_slug') ? [$request->input('role_slug')] : []))
+        ))));
+
+        $request->merge([
+            'sdm_pegawai_ids' => $pegawaiIds,
+            'role_slugs' => $roleSlugs,
+        ]);
+
         $validated = $request->validate([
-            'sdm_pegawai_id' => ['required', 'integer'],
-            'role_slug' => ['required', Rule::in(['sarpras.admin', 'sarpras.staff'])],
+            'sdm_pegawai_ids' => ['required', 'array', 'min:1'],
+            'sdm_pegawai_ids.*' => ['integer'],
+            'role_slugs' => ['required', 'array', 'min:1'],
+            'role_slugs.*' => [Rule::in($allowedRoles)],
+        ], [
+            'sdm_pegawai_ids.required' => 'Pilih minimal satu pegawai dari SDM.',
+            'sdm_pegawai_ids.min' => 'Pilih minimal satu pegawai dari SDM.',
+            'role_slugs.required' => 'Pilih minimal satu peran Sarpras.',
+            'role_slugs.min' => 'Pilih minimal satu peran Sarpras.',
         ]);
 
         $pdo = LegacyDb::pdo();
+        $placeholders = implode(',', array_fill(0, count($validated['sdm_pegawai_ids']), '?'));
         $stmt = $pdo->prepare(
             "SELECT p.id_pegawai AS id, p.nip, p.nama_lengkap, COALESCE(u.email, p.email_institusi) AS email
              FROM sdm_pegawai p
              LEFT JOIN sdm_users u ON u.id_pegawai = p.id_pegawai
-             WHERE p.id_pegawai = ? LIMIT 1"
+             WHERE p.id_pegawai IN ($placeholders)"
         );
-        $stmt->execute([$validated['sdm_pegawai_id']]);
-        $pegawai = $stmt->fetch();
+        $stmt->execute($validated['sdm_pegawai_ids']);
+        $pegawaiRows = array_filter($stmt->fetchAll(), fn ($p) => ! empty($p['email']));
 
-        if (! $pegawai || empty($pegawai['email'])) {
-            return back()->withErrors(['sdm_pegawai_id' => 'Pegawai SDM tidak ditemukan atau belum memiliki email.']);
+        if (empty($pegawaiRows)) {
+            return back()->withErrors(['sdm_pegawai_ids' => 'Pegawai SDM tidak ditemukan atau belum memiliki email.']);
         }
 
-        $role = Role::firstOrCreate(
-            ['slug' => $validated['role_slug']],
-            [
-                'name' => $validated['role_slug'] === 'sarpras.admin' ? 'Admin Sarpras' : 'Pegawai Sarpras',
-                'module_slug' => 'sarpras',
-            ],
-        );
+        $roles = Role::where('module_slug', 'sarpras')
+            ->whereIn('slug', $validated['role_slugs'])
+            ->get();
 
-        $user = User::firstOrCreate(
-            ['email' => $pegawai['email']],
-            [
-                'id_pegawai' => $pegawai['id'],
-                'name' => $pegawai['nama_lengkap'],
-                'password' => Hash::make(Str::random(16)),
-                'is_active' => true,
-            ],
-        );
-
-        if (empty($user->id_pegawai)) {
-            $user->forceFill(['id_pegawai' => $pegawai['id']])->save();
-        }
-
-        // Ganti role sarpras lama jika ada, lalu pasang role baru
         $sarprasRoleIds = Role::where('module_slug', 'sarpras')->pluck('id')->all();
-        $user->roles()->detach($sarprasRoleIds);
-        $user->roles()->syncWithoutDetaching([$role->id]);
+        $roleIdsToAttach = $roles->pluck('id')->all();
+        $registeredCount = 0;
 
-        Audit::log('sarpras.akun.assign', subject: $user, properties: [
-            'sdm_pegawai_id' => $pegawai['id'],
-            'role' => $role->slug,
-        ], moduleSlug: 'sarpras');
+        foreach ($pegawaiRows as $pegawai) {
+            $user = User::firstOrCreate(
+                ['email' => $pegawai['email']],
+                [
+                    'id_pegawai' => $pegawai['id'],
+                    'name' => $pegawai['nama_lengkap'],
+                    'password' => Hash::make(Str::random(16)),
+                    'is_active' => true,
+                ],
+            );
 
-        return redirect()->route('sarpras.akun')->with('ok', "Akun {$user->name} berhasil didaftarkan sebagai {$role->name}.");
+            if (empty($user->id_pegawai)) {
+                $user->forceFill(['id_pegawai' => $pegawai['id']])->save();
+            }
+
+            $user->roles()->detach($sarprasRoleIds);
+            $user->roles()->syncWithoutDetaching($roleIdsToAttach);
+
+            Audit::log('sarpras.akun.assign', subject: $user, properties: [
+                'sdm_pegawai_id' => $pegawai['id'],
+                'roles' => $validated['role_slugs'],
+            ], moduleSlug: 'sarpras');
+
+            $registeredCount++;
+        }
+
+        $roleLabel = $roles->pluck('name')->implode(', ');
+        return redirect()->route('sarpras.akun')
+            ->with('ok', "{$registeredCount} akun berhasil didaftarkan ({$roleLabel}).");
     }
 
     public function revokeAkun(Request $request, User $user): RedirectResponse

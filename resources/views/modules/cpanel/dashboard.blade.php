@@ -11,7 +11,7 @@
     <div class="sdm-hero-banner">
         <div class="sdm-hero-content">
             <h2 class="sdm-hero-title">Assalamualaikum, {{ auth()->user()->name }}</h2>
-            <p class="sdm-hero-subtitle">Pusat kendali administrator untuk mengelola akun dan memantau aktivitas seluruh modul.</p>
+            <p class="sdm-hero-subtitle">Selamat datang di Modul Control Panel. Pusat kendali administrator untuk mengelola akun dan memantau aktivitas seluruh modul.</p>
         </div>
         <div class="sdm-hero-actions">
             <div class="sdm-hero-badge" style="margin-bottom:0;font-size:0.92rem;padding:8px 16px;font-weight:600;gap:8px;">
@@ -77,7 +77,7 @@
             </div>
 
             <div class="table-container">
-                <table class="custom-table">
+                <table class="custom-table table-to-cards">
                     <thead>
                         <tr>
                             <th>Modul</th>
@@ -116,7 +116,7 @@
             </div>
 
             <div class="table-container">
-                <table class="custom-table">
+                <table class="custom-table table-to-cards">
                     <thead>
                         <tr>
                             <th>Waktu</th>

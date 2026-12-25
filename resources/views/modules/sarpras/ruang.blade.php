@@ -12,9 +12,9 @@
 
     <div class="card">
         <div class="flex-between-responsive" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid #eef3f2;">
-            <form method="GET" action="{{ route('sarpras.ruang') }}" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                <input type="text" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Cari kode atau nama ruang..."
-                       style="height:38px;padding:0 14px;border:1.5px solid #dbe6e4;border-radius:10px;width:230px;font-size:0.82rem;background:#fbfdfd;">
+            <form method="GET" action="{{ route('sarpras.ruang') }}" class="m-toolbar-filters">
+                <input type="text" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Cari kode atau nama ruang..." class="m-search-input"
+                       style="height:38px;padding:0 14px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fbfdfd;">
                 <select name="kawasan_id" onchange="this.form.submit()" aria-label="Filter Kawasan"
                         style="height:38px;padding:0 28px 0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fbfdfd;color:#143836;cursor:pointer;">
                     <option value="">Semua Kawasan</option>
@@ -93,7 +93,7 @@
         </div>
 
         <div class="table-container">
-            <table class="custom-table">
+            <table class="custom-table table-to-cards">
                 <thead>
                     <tr>
                         <th>Kode</th>

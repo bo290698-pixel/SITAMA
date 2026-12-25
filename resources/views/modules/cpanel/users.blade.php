@@ -12,9 +12,9 @@
     <div class="card">
         {{-- Toolbar Filter & Aksi di Dalam Card --}}
         <div class="flex-between-responsive" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid #eef3f2;">
-            <form method="GET" action="{{ route('cpanel.users') }}" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                <input type="text" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Cari nama atau email..."
-                       style="height:38px;padding:0 14px;border:1.5px solid #dbe6e4;border-radius:10px;width:230px;font-size:0.82rem;background:#fbfdfd;">
+            <form method="GET" action="{{ route('cpanel.users') }}" class="m-toolbar-filters">
+                <input type="text" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Cari nama atau email..." class="m-search-input"
+                       style="height:38px;padding:0 14px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fbfdfd;">
                 <select name="status" onchange="this.form.submit()" aria-label="Filter Status"
                         style="height:38px;padding:0 28px 0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fbfdfd;color:#143836;cursor:pointer;">
                     <option value="">Semua Status</option>
@@ -34,7 +34,7 @@
                 </button>
             </form>
 
-            <div class="action-group" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div class="m-toolbar-actions action-group">
                 <button id="cpanelCancelBulk" type="button" onclick="cpanelExitBulk()"
                         style="display:none;height:38px;padding:0 14px;align-items:center;gap:6px;background:#f3f7f6;color:#5b7371;border:1px solid #dbe6e4;border-radius:10px;font-size:0.82rem;cursor:pointer;">
                     Batal
@@ -142,7 +142,7 @@
         <form id="cpanelBulkForm" method="POST" action="{{ route('cpanel.users.bulk-delete') }}">
             @csrf
             <div class="table-container">
-                <table class="custom-table">
+                <table class="custom-table table-to-cards">
                     <thead>
                         <tr>
                             <th class="cp-check-col" style="display:none;width:38px;text-align:center;">
@@ -204,7 +204,7 @@
         </form>
 
         {{-- Bar Bawah: Dropdown Jumlah Data + Info + Pagination --}}
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:16px;padding-top:12px;border-top:1px solid #eef3f2;font-size:0.8rem;color:var(--text-muted);">
+        <div class="m-pagination-bar" style="margin-top:16px;padding-top:12px;border-top:1px solid #eef3f2;font-size:0.8rem;color:var(--text-muted);">
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                 <form method="GET" action="{{ route('cpanel.users') }}" style="margin:0;">
                     @foreach (Arr::except($filters, ['per_page']) as $k => $v)

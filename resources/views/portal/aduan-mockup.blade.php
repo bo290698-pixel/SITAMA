@@ -1111,9 +1111,18 @@
 
         /* Mobile Responsive Polish */
         @media (max-width: 768px) {
+            body {
+                padding-top: 60px;
+            }
             .aduan-nav {
-                position: sticky;
+                position: fixed;
                 top: 0;
+                left: 0;
+                right: 0;
+                transition: transform 0.25s ease, box-shadow 0.25s ease;
+            }
+            .aduan-nav.topbar-hidden {
+                transform: translateY(-100%);
             }
             .nav-inner {
                 position: relative;
@@ -2918,9 +2927,25 @@
         document.getElementById('info-' + id)?.classList.add('active');
     }
 
+    let lastAduanScrollY = window.scrollY || 0;
     window.addEventListener('scroll', () => {
-        document.getElementById('aduanNav')?.classList.toggle('scrolled', window.scrollY > 12);
-    });
+        const nav = document.getElementById('aduanNav');
+        const curY = window.scrollY || 0;
+        nav?.classList.toggle('scrolled', curY > 12);
+        if (!nav || window.innerWidth > 768) {
+            nav?.classList.remove('topbar-hidden');
+            return;
+        }
+        const menuOpen = document.getElementById('aduanNavLinks')?.classList.contains('open');
+        if (menuOpen || curY <= 60) {
+            nav.classList.remove('topbar-hidden');
+        } else if (curY > lastAduanScrollY + 6) {
+            nav.classList.add('topbar-hidden');
+        } else if (curY < lastAduanScrollY - 6) {
+            nav.classList.remove('topbar-hidden');
+        }
+        lastAduanScrollY = Math.max(0, curY);
+    }, { passive: true });
 
     // Animasi counter saat halaman dimuat
     document.querySelectorAll('[data-count]').forEach(el => {

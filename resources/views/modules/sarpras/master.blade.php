@@ -22,7 +22,7 @@
                 @csrf
                 @method('PUT')
 
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+                <div class="m-grid-2" style="margin-bottom:14px;">
                     <div>
                         <label style="display:block;font-size:0.75rem;font-weight:600;color:#5b7371;margin-bottom:4px;">Prefix</label>
                         <input type="text" name="prefix" value="{{ old('prefix', $kodeSetting->prefix) }}" required maxlength="24"
@@ -105,7 +105,7 @@
             </div>
 
             <div class="table-container">
-                <table class="custom-table">
+                <table class="custom-table table-to-cards">
                     <thead>
                         <tr>
                             <th>Kode</th>

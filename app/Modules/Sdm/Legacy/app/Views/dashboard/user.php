@@ -5,7 +5,7 @@
         <div class="sdm-hero-content">
             <h2 class="sdm-hero-title">Assalamualaikum, <?= htmlspecialchars((string) ($user_name ?? 'Pengguna'), ENT_QUOTES, 'UTF-8'); ?></h2>
             <p class="sdm-hero-subtitle">
-                NIP: <?= htmlspecialchars((string) ($pegawai['nip'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?>
+                Selamat datang di Modul SDM. NIP: <?= htmlspecialchars((string) ($pegawai['nip'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?>
                 <?php if (!empty($list_jabatan_aktif)): ?>
                     &middot; <?= htmlspecialchars((string) $list_jabatan_aktif[0]['nama_jabatan'], ENT_QUOTES, 'UTF-8'); ?> <?= htmlspecialchars((string) $list_jabatan_aktif[0]['nama_unit'], ENT_QUOTES, 'UTF-8'); ?>
                 <?php endif; ?>
@@ -730,7 +730,7 @@
                 </div>
                 
                 <div class="table-container">
-                    <table class="custom-table" style="border: 1px solid #eee;">
+                    <table class="custom-table table-to-cards" style="border: 1px solid #eee;">
                         <thead>
                             <tr>
                                 <th style="width: 15%;">Jenjang</th>
@@ -777,7 +777,7 @@
                     <i class="fas fa-id-card-clip"></i> Daftar Jabatan Aktif
                 </h5>
                 <div class="table-container" style="margin-bottom: 25px;">
-                    <table class="custom-table" style="border: 1px solid #eee;">
+                    <table class="custom-table table-to-cards" style="border: 1px solid #eee;">
                         <thead>
                             <tr>
                                 <th style="width: 25%;">Jabatan</th>
@@ -826,7 +826,7 @@
                     <i class="fas fa-history"></i> Riwayat Jabatan Sebelumnya
                 </h5>
                 <div class="table-container">
-                    <table class="custom-table" style="border: 1px solid #eee; background: #fafafa;">
+                    <table class="custom-table table-to-cards" style="border: 1px solid #eee; background: #fafafa;">
                         <thead>
                             <tr>
                                 <th style="width: 25%;">Jabatan</th>
@@ -869,7 +869,7 @@
                 </div>
                 
                 <div class="table-container">
-                    <table class="custom-table" style="border: 1px solid #eee;">
+                    <table class="custom-table table-to-cards" style="border: 1px solid #eee;">
                         <thead>
                             <tr>
                                 <th style="width: 40%;">Nama Anggota</th>

@@ -1,9 +1,9 @@
 <div class="card">
     {{-- Toolbar Filter & Aksi di Dalam Card --}}
     <div class="flex-between-responsive" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid #eef3f2;">
-        <form method="GET" action="{{ route('sarpras.index') }}" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <input type="text" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Cari kode atau nama..."
-                   style="height:38px;padding:0 14px;border:1.5px solid #dbe6e4;border-radius:10px;width:220px;font-size:0.82rem;background:#fbfdfd;">
+        <form method="GET" action="{{ route('sarpras.index') }}" class="m-toolbar-filters">
+            <input type="text" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Cari kode atau nama..." class="m-search-input"
+                   style="height:38px;padding:0 14px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fbfdfd;">
             <select name="kategori" onchange="this.form.submit()" aria-label="Filter Kategori"
                     style="height:38px;padding:0 28px 0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fbfdfd;color:#143836;cursor:pointer;">
                 <option value="">Semua Kategori</option>
@@ -108,7 +108,7 @@
 
     {{-- Tabel --}}
     <div class="table-container">
-        <table class="custom-table">
+        <table class="custom-table table-to-cards">
             <thead>
                 <tr>
                     <th>Kode</th>

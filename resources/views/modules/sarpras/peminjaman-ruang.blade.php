@@ -16,9 +16,9 @@
 
 <div class="card">
     <div class="flex-between-responsive" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px;">
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <input type="text" id="prSearchInput" onkeyup="prFilter()" placeholder="Cari kode, peminjam, atau ruang..."
-                   style="height:38px;padding:0 14px;border:1.5px solid #dbe6e4;border-radius:10px;width:270px;font-size:0.82rem;background:#fbfdfd;">
+        <div class="m-toolbar-filters">
+            <input type="text" id="prSearchInput" onkeyup="prFilter()" placeholder="Cari kode, peminjam, atau ruang..." class="m-search-input"
+                   style="height:38px;padding:0 14px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fbfdfd;">
             <select id="prFilterStatus" onchange="prFilter()" aria-label="Filter Status"
                     style="height:38px;padding:0 32px 0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fbfdfd;color:#143836;cursor:pointer;font-family:inherit;">
                 <option value="">Semua Status</option>
@@ -28,7 +28,7 @@
                 <option value="Ditolak">Ditolak</option>
             </select>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="m-toolbar-actions">
             <button id="prBtnCancelBulk" type="button" onclick="prExitBulk()"
                     style="display:none;height:38px;padding:0 14px;align-items:center;gap:6px;background:#f3f7f6;color:#5b7371;border:1px solid #dbe6e4;border-radius:10px;font-size:0.82rem;cursor:pointer;">
                 Batal
@@ -48,7 +48,7 @@
         @csrf
         @method('DELETE')
     <div class="table-container">
-        <table class="custom-table" id="prTable">
+        <table class="custom-table table-to-cards" id="prTable">
             <thead>
                 <tr>
                     <th class="pr-check-col" style="display:none;width:38px;text-align:center;">
@@ -144,7 +144,7 @@
                 </div>
                 <span id="vrStatus" style="font-size:0.72rem;font-weight:700;color:#008B5E;background:#e6f6f2;border:1px solid #ccebe3;padding:5px 12px;border-radius:999px;"></span>
             </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-bottom:14px;border-bottom:1px solid #eef3f2;margin-bottom:14px;">
+            <div class="m-grid-2" style="padding-bottom:14px;border-bottom:1px solid #eef3f2;margin-bottom:14px;">
                 <div>
                     <div style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.5px;color:#6c8280;font-weight:600;">Peminjam</div>
                     <div id="vrPeminjam" style="font-weight:600;color:#143836;margin-top:2px;"></div>
@@ -233,7 +233,7 @@
                         @endforeach
                     </select>
                 </div>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+                <div class="m-grid-2" style="margin-bottom:14px;">
                     <div>
                         <label style="display:block;font-size:0.74rem;font-weight:600;color:#335452;margin-bottom:6px;">Dari</label>
                         <input type="datetime-local" name="waktu_mulai" required

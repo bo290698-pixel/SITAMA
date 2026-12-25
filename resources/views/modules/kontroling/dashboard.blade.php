@@ -150,7 +150,8 @@
         @if ($editing)<a class="btn btn-outline" href="{{ route('kontroling.dashboard') }}">Batal</a>@endif
     </form>
 
-    <table class="table">
+    <div class="table-container">
+    <table class="table table-to-cards">
         <thead><tr><th>Tugas</th><th>Modul</th><th>PIC</th><th>Tenggat</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead>
         <tbody>
         @forelse ($tugas as $t)
@@ -170,6 +171,7 @@
         @endforelse
         </tbody>
     </table>
+    </div>
     {{ $tugas->links() }}
 </div>
 @endsection

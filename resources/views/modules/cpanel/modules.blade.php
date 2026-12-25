@@ -64,7 +64,7 @@
 
     <div class="card">
         <div class="table-container">
-            <table class="custom-table">
+            <table class="custom-table table-to-cards">
                 <thead>
                     <tr>
                         <th>Modul</th>

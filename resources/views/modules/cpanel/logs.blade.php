@@ -11,11 +11,11 @@
 
     <div class="card">
         {{-- Filter Bar di Dalam Card --}}
-        <form method="GET" action="{{ route('cpanel.logs') }}"
+        <form method="GET" action="{{ route('cpanel.logs') }}" class="flex-between-responsive"
               style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid #eef3f2;">
-            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:1;">
-                <input type="text" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Cari aksi, pengguna, atau IP..."
-                       style="height:38px;padding:0 14px;border:1.5px solid #dbe6e4;border-radius:10px;min-width:220px;flex:1;max-width:280px;font-size:0.82rem;background:#fbfdfd;">
+            <div class="m-toolbar-filters" style="flex:1;">
+                <input type="text" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Cari aksi, pengguna, atau IP..." class="m-search-input"
+                       style="height:38px;padding:0 14px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fbfdfd;">
                 <select name="module" onchange="this.form.submit()" aria-label="Filter Modul"
                         style="height:38px;padding:0 28px 0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fbfdfd;color:#143836;cursor:pointer;">
                     <option value="">Semua Modul</option>
@@ -30,7 +30,7 @@
                        title="Tanggal akhir" style="height:38px;padding:0 10px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fbfdfd;">
                 <input type="hidden" name="per_page" value="{{ $perPage }}">
             </div>
-            <div style="display:flex;align-items:center;gap:8px;">
+            <div class="m-toolbar-actions">
                 <button type="submit" class="btn-save" style="height:38px;padding:0 16px;border-radius:10px;font-size:0.82rem;cursor:pointer;">
                     <i class="fas fa-search"></i> Cari
                 </button>
@@ -45,7 +45,7 @@
 
         {{-- Tabel Log Aktivitas --}}
         <div class="table-container">
-            <table class="custom-table">
+            <table class="custom-table table-to-cards">
                 <thead>
                     <tr>
                         <th>Waktu</th>
@@ -128,7 +128,7 @@
         </div>
 
         {{-- Bar Bawah: Dropdown Jumlah Data + Info + Pagination --}}
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:16px;padding-top:12px;border-top:1px solid #eef3f2;font-size:0.8rem;color:var(--text-muted);">
+        <div class="m-pagination-bar" style="margin-top:16px;padding-top:12px;border-top:1px solid #eef3f2;font-size:0.8rem;color:var(--text-muted);">
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                 <form method="GET" action="{{ route('cpanel.logs') }}" style="margin:0;">
                     @foreach (Arr::except($filters, ['per_page']) as $k => $v)

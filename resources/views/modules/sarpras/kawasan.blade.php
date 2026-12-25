@@ -12,9 +12,9 @@
 
     <div class="card">
         <div class="flex-between-responsive" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid #eef3f2;">
-            <form method="GET" action="{{ route('sarpras.kawasan') }}" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                <input type="text" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Cari kode atau judul kawasan..."
-                       style="height:38px;padding:0 14px;border:1.5px solid #dbe6e4;border-radius:10px;width:250px;font-size:0.82rem;background:#fbfdfd;">
+            <form method="GET" action="{{ route('sarpras.kawasan') }}" class="m-toolbar-filters">
+                <input type="text" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Cari kode atau judul kawasan..." class="m-search-input"
+                       style="height:38px;padding:0 14px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fbfdfd;">
                 <button type="submit" class="btn-cancel" style="height:38px;padding:0 14px;border-radius:10px;font-size:0.82rem;cursor:pointer;">
                     <i class="fas fa-search"></i>
                 </button>
@@ -27,7 +27,7 @@
         </div>
 
         <div class="table-container">
-            <table class="custom-table">
+            <table class="custom-table table-to-cards">
                 <thead>
                     <tr>
                         <th>Kode</th>
@@ -153,7 +153,7 @@
                         </div>
                     </div>
 
-                    <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:12px;margin-bottom:12px;">
+                    <div class="m-grid-2" style="margin-bottom:12px;">
                         <div>
                             <label style="display:block;font-size:0.75rem;font-weight:600;color:#5b7371;margin-bottom:4px;">Kode</label>
                             <input type="text" name="kode" id="kwKode" required placeholder="KW-05"
@@ -165,7 +165,7 @@
                                    style="width:100%;height:38px;padding:0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fbfdfd;">
                         </div>
                     </div>
-                    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px;">
+                    <div class="m-grid-3" style="margin-bottom:12px;">
                         <div>
                             <label style="display:block;font-size:0.75rem;font-weight:600;color:#5b7371;margin-bottom:4px;">Luas</label>
                             <input type="text" name="luas" id="kwLuas" placeholder="500 m²"

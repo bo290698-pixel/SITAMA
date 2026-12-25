@@ -9,9 +9,9 @@
     };
     $displayName = htmlspecialchars((string) ($user_name ?? ($_SESSION['user_name'] ?? 'Pengguna')), ENT_QUOTES, 'UTF-8');
     $displaySubtitle = match ($user_role ?? 'user') {
-        'admin', 'superadmin' => 'Berikut dashboard Anda untuk memantau dan mengelola operasional SDM STIT Madani.',
-        'viewer' => 'Berikut dashboard Anda untuk memantau ringkasan kehadiran dan statistik pegawai.',
-        default => 'Berikut dashboard Anda untuk presensi, pengajuan izin/cuti, dan layanan kepegawaian.',
+        'admin', 'superadmin' => 'Selamat datang di Modul SDM. Pantau dan kelola operasional SDM STIT Madani.',
+        'viewer' => 'Selamat datang di Modul SDM. Pantau ringkasan kehadiran dan statistik pegawai.',
+        default => 'Selamat datang di Modul SDM. Akses presensi, pengajuan izin/cuti, dan layanan kepegawaian.',
     };
 ?>
 <!-- SECTION 1: DASHBOARD ANALYTIC -->
@@ -211,7 +211,7 @@
         </div>
 
         <div class="table-container">
-            <table class="custom-table" id="pegawaiTable">
+            <table class="custom-table table-to-cards" id="pegawaiTable">
                 <thead>
                     <tr>
                         <th class="pegawai-check-col" style="display: none; width: 38px; text-align: center;">
@@ -996,7 +996,7 @@
             </div>
         </div>
         <div class="table-container">
-            <table class="custom-table" id="table-izin-admin">
+            <table class="custom-table table-to-cards" id="table-izin-admin">
                 <thead>
                     <tr>
                         <th>Pegawai</th>
@@ -1036,7 +1036,7 @@
             </div>
         </div>
         <div class="table-container">
-            <table class="custom-table" id="table-cuti-admin">
+            <table class="custom-table table-to-cards" id="table-cuti-admin">
                 <thead>
                     <tr>
                         <th>Pegawai</th>

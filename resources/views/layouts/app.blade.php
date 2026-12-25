@@ -10,6 +10,42 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/stitma-theme.css') }}?v={{ filemtime(public_path('css/stitma-theme.css')) }}">
+    <style>
+        @media (max-width: 768px) {
+            .top-header {
+                position: fixed !important; top: 0; left: 0; right: 0; z-index: 150 !important;
+                box-shadow: 0 2px 12px rgba(13,59,56,.08); transition: transform .25s ease !important;
+            }
+            .top-header.topbar-hidden { transform: translateY(-100%) !important; }
+            .main-content { padding-top: 60px !important; }
+            .sidebar { z-index: 210 !important; }
+            .sidebar-overlay { z-index: 200 !important; }
+            .table-to-cards, .table-to-cards thead, .table-to-cards tbody, .table-to-cards tr, .table-to-cards td {
+                display: block !important; width: 100% !important; box-sizing: border-box !important;
+            }
+            .table-to-cards thead { display: none !important; }
+            .table-to-cards tr {
+                margin-bottom: 12px; border: 1px solid #dfece9; border-radius: 12px;
+                padding: 12px 14px; background: #fff; box-shadow: 0 3px 10px rgba(13,59,56,.05);
+            }
+            .table-to-cards td { border: none !important; padding: 4px 0 !important; text-align: left !important; }
+            .table-to-cards td::before {
+                content: attr(data-label); display: block; font-size: .65rem; font-weight: 700;
+                text-transform: uppercase; letter-spacing: .5px; color: #7b9390; margin-bottom: 1px;
+            }
+            .table-to-cards td[data-card-head="1"] {
+                margin: -12px -14px 8px -14px !important; padding: 10px 14px !important; width: calc(100% + 28px) !important;
+                background: #f5faf9; border-bottom: 1px solid #e6f0ee !important; border-radius: 12px 12px 0 0;
+            }
+            .table-to-cards td[data-card-head="1"]::before,
+            .table-to-cards td[data-card-actions="1"]::before,
+            .table-to-cards td[colspan]::before { display: none !important; }
+            .table-to-cards td[data-card-actions="1"] {
+                margin-top: 8px; padding-top: 8px !important; border-top: 1px dashed #e2ecea !important;
+                display: flex !important; justify-content: flex-end; gap: 6px;
+            }
+        }
+    </style>
     @stack('styles')
 </head>
 <body>
@@ -109,6 +145,42 @@
     }
     tickClock();
     setInterval(tickClock, 15000);
+
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('table.table-to-cards').forEach(tbl => {
+            const headers = Array.from(tbl.querySelectorAll('thead th')).map(th => (th.textContent || '').replace(/\s+/g, ' ').trim());
+            tbl.querySelectorAll('tbody tr').forEach(tr => {
+                const cells = Array.from(tr.children).filter(el => el.tagName === 'TD');
+                if (cells.length === 1 && cells[0].hasAttribute('colspan')) return;
+                cells.forEach((td, i) => {
+                    if (i === 0) td.setAttribute('data-card-head', '1');
+                    if (!td.getAttribute('data-label') && headers[i]) td.setAttribute('data-label', headers[i]);
+                });
+                const last = cells[cells.length - 1];
+                if (last && (last.querySelector('button, a') || (headers[cells.length - 1] || '').toLowerCase() === 'aksi')) {
+                    last.setAttribute('data-card-actions', '1');
+                }
+            });
+        });
+    });
+
+    let lastAdminScrollY = window.scrollY || 0;
+    window.addEventListener('scroll', () => {
+        const topbar = document.querySelector('.top-header');
+        if (!topbar || window.innerWidth > 768) {
+            topbar?.classList.remove('topbar-hidden');
+            return;
+        }
+        const curY = window.scrollY || 0;
+        if (sidebar?.classList.contains('active') || curY <= 60) {
+            topbar.classList.remove('topbar-hidden');
+        } else if (curY > lastAdminScrollY + 6) {
+            topbar.classList.add('topbar-hidden');
+        } else if (curY < lastAdminScrollY - 6) {
+            topbar.classList.remove('topbar-hidden');
+        }
+        lastAdminScrollY = Math.max(0, curY);
+    }, { passive: true });
 </script>
 @stack('scripts')
 @include('partials.loading-screen')

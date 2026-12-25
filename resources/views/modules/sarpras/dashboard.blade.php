@@ -11,9 +11,10 @@
         <div class="sdm-hero-content">
             <h2 class="sdm-hero-title">Assalamualaikum, {{ auth()->user()->name }}</h2>
             <p class="sdm-hero-subtitle">
+                Selamat datang di Modul Sarana &amp; Prasarana.
                 {{ $isAdmin
-                    ? 'Berikut dashboard Anda untuk mengelola inventaris, ruang, kawasan, dan akun Sarpras.'
-                    : 'Berikut dashboard Anda untuk memantau peminjaman dan pengajuan barang.' }}
+                    ? 'Kelola inventaris, ruang, kawasan, dan akun Sarpras.'
+                    : 'Pantau peminjaman dan pengajuan barang.' }}
             </p>
         </div>
         <div class="sdm-hero-actions">
@@ -101,7 +102,7 @@
                     </a>
                 </div>
                 <div class="table-container">
-                    <table class="custom-table">
+                    <table class="custom-table table-to-cards">
                         <thead>
                             <tr>
                                 <th>Kode</th>
@@ -182,7 +183,7 @@
                     </a>
                 </div>
                 <div class="table-container">
-                    <table class="custom-table">
+                    <table class="custom-table table-to-cards">
                         <thead>
                             <tr>
                                 <th>Kode</th>
@@ -215,7 +216,7 @@
                     </a>
                 </div>
                 <div class="table-container">
-                    <table class="custom-table">
+                    <table class="custom-table table-to-cards">
                         <thead>
                             <tr>
                                 <th>Kode</th>

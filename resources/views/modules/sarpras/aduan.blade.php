@@ -16,9 +16,9 @@
 <div class="card">
     {{-- Toolbar Filter & Hapus Massal di dalam Card --}}
     <div class="flex-between-responsive" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px;">
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <input type="text" id="aduanSearchInput" onkeyup="aduanFilter()" placeholder="Cari kode tiket, pelapor, atau detail..."
-                   style="height:38px;padding:0 14px;border:1.5px solid #dbe6e4;border-radius:10px;width:270px;font-size:0.82rem;background:#fbfdfd;">
+        <div class="m-toolbar-filters">
+            <input type="text" id="aduanSearchInput" onkeyup="aduanFilter()" placeholder="Cari kode tiket, pelapor, atau detail..." class="m-search-input"
+                   style="height:38px;padding:0 14px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fbfdfd;">
             <select id="aduanFilterStatus" onchange="aduanFilter()" aria-label="Filter Status"
                     style="height:38px;padding:0 32px 0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fbfdfd;color:#143836;cursor:pointer;font-family:inherit;">
                 <option value="">Semua Status</option>
@@ -28,7 +28,7 @@
                 <option value="Ditolak">Ditolak</option>
             </select>
         </div>
-        <div class="action-group" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div class="m-toolbar-actions action-group">
             <button id="aduanBtnCancelBulk" type="button" onclick="aduanExitBulk()"
                     style="display:none;height:38px;padding:0 14px;align-items:center;gap:6px;background:#f3f7f6;color:#5b7371;border:1px solid #dbe6e4;border-radius:10px;font-size:0.82rem;cursor:pointer;">
                 Batal
@@ -44,7 +44,7 @@
         @csrf
         @method('DELETE')
         <div class="table-container">
-            <table class="custom-table" id="aduanTable">
+            <table class="custom-table table-to-cards" id="aduanTable">
                 <thead>
                     <tr>
                         <th class="aduan-check-col" style="display:none;width:38px;text-align:center;">
@@ -116,7 +116,7 @@
     </form>
 
     {{-- Bar Bawah: Dropdown Jumlah Data + Info + Pagination --}}
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:16px;padding-top:12px;border-top:1px solid #eef3f2;font-size:0.8rem;color:var(--text-muted);">
+    <div class="m-pagination-bar" style="margin-top:16px;padding-top:12px;border-top:1px solid #eef3f2;font-size:0.8rem;color:var(--text-muted);">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <select id="aduanPageSize" onchange="aduanChangePageSize()" aria-label="Jumlah Data"
                     style="height:32px;padding:0 26px 0 10px;border:1.5px solid #dbe6e4;border-radius:8px;font-size:0.78rem;background:#fbfdfd;color:#143836;cursor:pointer;font-family:inherit;">

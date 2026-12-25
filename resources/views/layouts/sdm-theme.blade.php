@@ -11,6 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/sdm/css/global-sdm.css?v={{ @filemtime(public_path('assets/sdm/css/global-sdm.css')) ?: '1' }}">
 <link rel="stylesheet" href="/assets/sdm/css/modul-app.css?v={{ @filemtime(public_path('assets/sdm/css/modul-app.css')) ?: '1' }}">
+<link rel="stylesheet" href="/assets/sdm/css/mobile-overrides.css?v={{ @filemtime(public_path('assets/sdm/css/mobile-overrides.css')) ?: '1' }}">
 @stack('scripts_head')
 <style>
     .page-content { padding: 20px 30px 30px; }
@@ -34,7 +35,7 @@
             @yield('sidebar')
         </nav>
     </aside>
-    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
 
     <div class="main-content">
         <header class="top-header">
@@ -156,9 +157,79 @@
             }
         });
 
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                document.querySelector('.sidebar')?.classList.remove('active');
+                document.getElementById('sidebar-overlay')?.classList.remove('active');
+            }
+        });
+
+        window.applyTableCardLabels = function (table) {
+            if (!table) return;
+            const headers = Array.from(table.querySelectorAll('thead th')).map(th =>
+                (th.textContent || '').replace(/\s+/g, ' ').trim()
+            );
+            table.querySelectorAll('tbody tr').forEach(tr => {
+                const cells = Array.from(tr.children).filter(el => el.tagName === 'TD');
+                if (cells.length === 1 && cells[0].hasAttribute('colspan')) return;
+                let headMarked = false;
+                cells.forEach((td, idx) => {
+                    td.removeAttribute('data-card-head');
+                    td.removeAttribute('data-card-actions');
+                    if (td.classList.contains('m-check-col') || td.querySelector('input[type="checkbox"][name="ids[]"]')) {
+                        td.classList.add('m-check-col');
+                        return;
+                    }
+                    if (!headMarked) {
+                        td.setAttribute('data-card-head', '1');
+                        headMarked = true;
+                    }
+                    if (!td.getAttribute('data-label') && headers[idx]) {
+                        td.setAttribute('data-label', headers[idx]);
+                    }
+                });
+                const last = cells[cells.length - 1];
+                if (last && !last.classList.contains('m-check-col') && (last.querySelector('button, a.action-btn, a.aksi-btn') || (headers[cells.length - 1] || '').toLowerCase() === 'aksi')) {
+                    last.setAttribute('data-card-actions', '1');
+                }
+            });
+        };
+
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('table.table-to-cards').forEach(function (tbl) {
+                window.applyTableCardLabels(tbl);
+                const tbody = tbl.querySelector('tbody');
+                if (tbody && typeof MutationObserver !== 'undefined') {
+                    new MutationObserver(() => window.applyTableCardLabels(tbl))
+                        .observe(tbody, { childList: true });
+                }
+            });
+        });
+
         updateDate();
         updateClock();
         setInterval(updateClock, 1000);
+
+        let lastScrollY = window.scrollY || 0;
+        window.addEventListener('scroll', function () {
+            const topbar = document.querySelector('.top-header');
+            if (!topbar || window.innerWidth > 768) {
+                topbar?.classList.remove('topbar-hidden');
+                return;
+            }
+            const curY = window.scrollY || 0;
+            const sidebarOpen = document.querySelector('.sidebar')?.classList.contains('active');
+            const profileOpen = document.getElementById('profile-menu')?.classList.contains('show');
+            const notifOpen = document.getElementById('notif-popup')?.style.display === 'block';
+            if (sidebarOpen || profileOpen || notifOpen || curY <= 60) {
+                topbar.classList.remove('topbar-hidden');
+            } else if (curY > lastScrollY + 6) {
+                topbar.classList.add('topbar-hidden');
+            } else if (curY < lastScrollY - 6) {
+                topbar.classList.remove('topbar-hidden');
+            }
+            lastScrollY = Math.max(0, curY);
+        }, { passive: true });
     })();
 </script>
 @stack('scripts')

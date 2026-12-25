@@ -16,9 +16,9 @@
 
 <div class="card">
     <div class="flex-between-responsive" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px;">
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <input type="text" id="ajuSearchInput" onkeyup="ajuFilter()" placeholder="Cari kode, pengaju, atau barang..."
-                   style="height:38px;padding:0 14px;border:1.5px solid #dbe6e4;border-radius:10px;width:270px;font-size:0.82rem;background:#fbfdfd;">
+        <div class="m-toolbar-filters">
+            <input type="text" id="ajuSearchInput" onkeyup="ajuFilter()" placeholder="Cari kode, pengaju, atau barang..." class="m-search-input"
+                   style="height:38px;padding:0 14px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fbfdfd;">
             <select id="ajuFilterStatus" onchange="ajuFilter()" aria-label="Filter Status"
                     style="height:38px;padding:0 32px 0 12px;border:1.5px solid #dbe6e4;border-radius:10px;font-size:0.82rem;background:#fbfdfd;color:#143836;cursor:pointer;font-family:inherit;">
                 <option value="">Semua Status</option>
@@ -28,7 +28,7 @@
                 <option value="Ditolak">Ditolak</option>
             </select>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="m-toolbar-actions">
             <button id="ajBtnCancelBulk" type="button" onclick="ajExitBulk()"
                     style="display:none;height:38px;padding:0 14px;align-items:center;gap:6px;background:#f3f7f6;color:#5b7371;border:1px solid #dbe6e4;border-radius:10px;font-size:0.82rem;cursor:pointer;">
                 Batal
@@ -48,7 +48,7 @@
         @csrf
         @method('DELETE')
     <div class="table-container">
-        <table class="custom-table" id="ajuTable">
+        <table class="custom-table table-to-cards" id="ajuTable">
             <thead>
                 <tr>
                     <th class="aj-check-col" style="display:none;width:38px;text-align:center;">
@@ -154,7 +154,7 @@
             </div>
 
             {{-- Metadata 2 Kolom --}}
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-bottom:14px;border-bottom:1px solid #eef3f2;margin-bottom:16px;">
+            <div class="m-grid-2" style="padding-bottom:14px;border-bottom:1px solid #eef3f2;margin-bottom:16px;">
                 <div style="display:flex;align-items:flex-start;gap:9px;">
                     <div style="width:30px;height:30px;border-radius:9px;background:#f2f8f7;color:#008B5E;display:flex;align-items:center;justify-content:center;font-size:0.78rem;flex-shrink:0;">
                         <i class="fas fa-user"></i>
@@ -238,7 +238,7 @@
             @csrf
             <div class="modal-body" style="padding:18px 22px;overflow-y:auto;flex:1;min-height:0;">
                 {{-- Identitas Pengaju --}}
-                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px;">
+                <div class="m-grid-3" style="margin-bottom:16px;">
                     <div>
                         <label style="display:block;font-size:0.72rem;font-weight:600;color:#5b7371;margin-bottom:4px;">Nama Pengaju</label>
                         <input type="text" value="{{ auth()->user()?->name }}" readonly
@@ -263,7 +263,7 @@
                 {{-- Form Tambah Item ke Keranjang --}}
                 <div style="background:#f3faf8;border:1px solid #d7e9e6;border-radius:14px;padding:12px;margin-bottom:12px;">
                     <div style="font-size:0.72rem;font-weight:700;color:#096781;margin-bottom:8px;">Tambah Barang ke Keranjang</div>
-                    <div style="display:grid;grid-template-columns:1.8fr 0.7fr 1.1fr auto;gap:8px;align-items:end;">
+                    <div class="m-grid-cart-add">
                         <div>
                             <label style="display:block;font-size:0.68rem;color:#5b7371;margin-bottom:3px;">Nama Barang</label>
                             <input type="text" id="cartNama" placeholder="mis. Spidol Boardmarker"
@@ -408,7 +408,7 @@ function renderAjuCart() {
         const sub = it.jumlah * it.harga;
         const safeNama = (it.nama || '').replace(/"/g, '&quot;');
         return `
-            <div style="display:grid;grid-template-columns:1.6fr 0.6fr 1fr auto auto;align-items:center;gap:6px;background:#fff;border:1px solid #dfece9;border-radius:9px;padding:7px 9px;font-size:0.78rem;">
+            <div class="m-grid-cart-row" style="background:#fff;border:1px solid #dfece9;border-radius:9px;padding:7px 9px;font-size:0.78rem;">
                 <input type="text" value="${safeNama}" oninput="updateAjuCartItem(${i}, 'nama', this.value)" placeholder="Nama barang"
                        style="width:100%;height:30px;padding:0 8px;border:1px solid #dbe6e4;border-radius:7px;font-size:0.78rem;font-weight:600;color:#143836;background:#fbfdfd;">
                 <input type="number" min="1" value="${it.jumlah}" oninput="updateAjuCartItem(${i}, 'jumlah', this.value)" title="Qty"

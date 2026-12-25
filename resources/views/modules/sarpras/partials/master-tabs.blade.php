@@ -7,7 +7,7 @@
 @endphp
 
 @if ($sarprasIsAdmin)
-    <div style="display:flex;justify-content:flex-end;margin:-38px 0 14px;">
+    <div class="m-import-bar">
         <button type="button" onclick="openImportMasterModal('{{ $activeImportType }}')"
                 style="height:36px;padding:0 15px;display:inline-flex;align-items:center;gap:7px;border-radius:10px;font-size:0.8rem;font-weight:600;background:#e6f6f2;color:#096781;border:1px solid #ccebe3;cursor:pointer;font-family:inherit;transition:all .15s;">
             <i class="fas fa-file-import"></i> Import Excel
@@ -15,7 +15,7 @@
     </div>
 @endif
 
-<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px;background:#ffffff;padding:8px;border-radius:14px;border:1px solid #dfece9;box-shadow:0 4px 14px rgba(9, 103, 129, 0.04);">
+<div class="m-tabs-scroll">
     <a href="{{ route('sarpras.index') }}"
        style="padding:8px 16px;border-radius:10px;font-size:0.82rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:7px;transition:all .15s;{{ request()->routeIs('sarpras.index') ? 'background:linear-gradient(180deg, #008B5E 0%, #096781 100%);color:#ffffff;box-shadow:0 4px 12px rgba(9, 103, 129, 0.22);' : 'color:var(--text-muted);background:transparent;' }}">
         <i class="fas fa-boxes-stacked"></i> Data Inventaris
