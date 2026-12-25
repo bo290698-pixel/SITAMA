@@ -85,6 +85,8 @@
                                         'nama' => $a->nama_pelapor,
                                         'wa' => $a->no_wa,
                                         'kawasan' => $a->kawasan,
+                                        'latitude' => $a->latitude,
+                                        'longitude' => $a->longitude,
                                         'jenis' => $a->jenis,
                                         'detail' => $a->detail,
                                         'status' => $a->status,
@@ -164,6 +166,11 @@
                         <span id="amKawasan" class="badge"></span>
                     </div>
                     <div id="amDetail" style="color:var(--text-dark);line-height:1.55;"></div>
+                    <div id="amCoordWrap" style="display:none;margin-top:8px;font-size:0.75rem;">
+                        <a id="amCoordLink" href="#" target="_blank" rel="noopener" style="color:#096781;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:5px;">
+                            <i class="fas fa-map-location-dot"></i> <span id="amCoordText"></span>
+                        </a>
+                    </div>
                     <div id="amFotoWrap" style="display:none;margin-top:10px;">
                         <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:4px;">Foto Laporan Awal:</div>
                         <img id="amFoto" src="" alt="Bukti Foto" style="max-width:100%;max-height:190px;border-radius:10px;border:1px solid #dfece9;object-fit:cover;">
@@ -470,6 +477,19 @@ function openAduanModal(d) {
     } else if (normStatus === 'Ditolak') {
         document.getElementById('panelDitolak').style.display = 'block';
         document.getElementById('amRejectedReason').textContent = d.alasan_tolak || 'Laporan tidak dapat diproses.';
+    }
+
+    const coordWrap = document.getElementById('amCoordWrap');
+    const coordLink = document.getElementById('amCoordLink');
+    const coordText = document.getElementById('amCoordText');
+    if (d.latitude !== null && d.latitude !== undefined && d.longitude !== null && d.longitude !== undefined) {
+        const latStr = Number(d.latitude).toFixed(6);
+        const lngStr = Number(d.longitude).toFixed(6);
+        coordLink.href = `https://www.google.com/maps?q=${latStr},${lngStr}`;
+        coordText.textContent = `Titik Pelapor: ${latStr}, ${lngStr}`;
+        coordWrap.style.display = 'block';
+    } else {
+        coordWrap.style.display = 'none';
     }
 
     const fotoWrap = document.getElementById('amFotoWrap');

@@ -78,17 +78,67 @@ Route::get('/aduan/tiket/{kode}/foto-selesai', function (string $kode) {
 Route::post('/aduan', function (\Illuminate\Http\Request $request) {
     $data = $request->validate([
         'nama_pelapor' => 'required|string|max:120',
-        'no_wa' => 'required|string|max:30',
-        'kawasan' => 'required|string|max:120',
+        'no_wa' => ['required', 'string', 'regex:/^08[0-9]{8,12}$/'],
+        'latitude' => 'required|numeric|between:-90,90',
+        'longitude' => 'required|numeric|between:-180,180',
         'jenis' => 'required|string|max:60',
         'detail' => 'required|string|max:2000',
-        'foto' => 'nullable|image|max:2048',
+        'foto' => 'required|image|max:4096',
+    ], [
+        'nama_pelapor.required' => 'Nama pelapor wajib diisi.',
+        'no_wa.required' => 'No. WhatsApp wajib diisi.',
+        'no_wa.regex' => 'No. WhatsApp harus berupa angka diawali 08 (10–14 digit).',
+        'latitude.required' => 'Titik lokasi GPS wajib ditentukan.',
+        'longitude.required' => 'Titik lokasi GPS wajib ditentukan.',
+        'jenis.required' => 'Jenis kendala wajib dipilih.',
+        'detail.required' => 'Detail laporan wajib diisi.',
+        'foto.required' => 'Bukti foto wajib dijepret.',
+        'foto.image' => 'Bukti foto harus berupa file gambar.',
+        'foto.max' => 'Ukuran foto maksimal 4 MB.',
     ]);
 
-    $fotoPath = null;
-    if ($request->hasFile('foto')) {
-        $fotoPath = $request->file('foto')->store('sarpras/aduan', 'local');
+    // Verifikasi posisi pelapor wajib berada di dalam radius kawasan lingkungan kampus (150 m)
+    $zoneRadiusM = 150;
+    $zones = \App\Modules\Sarpras\Models\Kawasan::whereNotNull('latitude')
+        ->whereNotNull('longitude')
+        ->get(['nama', 'latitude', 'longitude'])
+        ->map(fn ($k) => ['nama' => $k->nama, 'lat' => (float) $k->latitude, 'lng' => (float) $k->longitude])
+        ->values()
+        ->all();
+
+    if (empty($zones)) {
+        $zones = [
+            ['nama' => 'Kompleks Kuden', 'lat' => -7.8425057027961405, 'lng' => 110.4363286381726],
+            ['nama' => 'Kompleks Aisyah', 'lat' => -7.840652854749318, 'lng' => 110.44433569198321],
+            ['nama' => 'Kompleks Khadijah', 'lat' => -7.839994304962725, 'lng' => 110.44439746168595],
+            ['nama' => 'Kompleks Juday', 'lat' => -7.839684792357625, 'lng' => 110.44799740949688],
+        ];
     }
+
+    $lat1 = deg2rad((float) $data['latitude']);
+    $lng1 = (float) $data['longitude'];
+    $nearestName = null;
+    $minDist = INF;
+    foreach ($zones as $z) {
+        $lat2 = deg2rad($z['lat']);
+        $dp = deg2rad($z['lat'] - (float) $data['latitude']);
+        $dl = deg2rad($z['lng'] - $lng1);
+        $a = sin($dp / 2) ** 2 + cos($lat1) * cos($lat2) * sin($dl / 2) ** 2;
+        $dist = 6371000 * 2 * atan2(sqrt($a), sqrt(1 - $a));
+        if ($dist < $minDist) {
+            $minDist = $dist;
+            $nearestName = $z['nama'];
+        }
+    }
+
+    if ($minDist > $zoneRadiusM || ! $nearestName) {
+        return response()->json([
+            'ok' => false,
+            'message' => 'Lokasi Anda berada di luar kawasan lingkungan kampus (~' . round($minDist) . 'm dari ' . ($nearestName ?? 'kampus') . '). Pengaduan hanya dapat dikirim dari dalam area kampus.',
+        ], 422);
+    }
+
+    $fotoPath = $request->file('foto')->store('sarpras/aduan', 'local');
 
     $chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
     do {
@@ -102,7 +152,9 @@ Route::post('/aduan', function (\Illuminate\Http\Request $request) {
         'kode_tiket' => $kode,
         'nama_pelapor' => $data['nama_pelapor'],
         'no_wa' => $data['no_wa'],
-        'kawasan' => $data['kawasan'],
+        'kawasan' => $nearestName,
+        'latitude' => $data['latitude'],
+        'longitude' => $data['longitude'],
         'jenis' => $data['jenis'],
         'detail' => $data['detail'],
         'foto_path' => $fotoPath,
@@ -115,6 +167,8 @@ Route::post('/aduan', function (\Illuminate\Http\Request $request) {
             'kode' => $aduan->kode_tiket,
             'tgl' => $aduan->created_at->format('d/m/Y'),
             'kawasan' => $aduan->kawasan,
+            'latitude' => $aduan->latitude,
+            'longitude' => $aduan->longitude,
             'jenis' => $aduan->jenis,
             'ringkasan' => $aduan->detail,
             'status' => $aduan->status,

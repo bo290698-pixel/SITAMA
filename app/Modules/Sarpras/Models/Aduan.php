@@ -13,6 +13,8 @@ class Aduan extends Model
         'nama_pelapor',
         'no_wa',
         'kawasan',
+        'latitude',
+        'longitude',
         'jenis',
         'detail',
         'foto_path',
@@ -28,6 +30,8 @@ class Aduan extends Model
     ];
 
     protected $casts = [
+        'latitude' => 'float',
+        'longitude' => 'float',
         'verified_at' => 'datetime',
         'completed_at' => 'datetime',
     ];

@@ -534,11 +534,21 @@
         .flow-card.active .flow-step { color: #b7e4de; }
         .flow-card.active p { color: #d8efec !important; }
         .dual-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 22px; align-items: start; }
-        .f-group { margin-bottom: 13px; }
-        .f-label { display: block; font-size: 0.75rem; font-weight: 600; color: #4c6462; margin-bottom: 5px; }
+        .f-group { margin-bottom: 12px; }
+        .f-label { display: block; font-size: 0.72rem; font-weight: 600; color: #4c6462; margin-bottom: 4px; }
         .f-input, .f-select, .f-textarea {
-            width: 100%; border: 1.5px solid #dbe6e4; border-radius: 11px;
-            padding: 10px 14px; font-size: 0.84rem; font-family: inherit; background: #fbfdfd; color: var(--text-dark);
+            width: 100%; border: 1.5px solid #dbe6e4; border-radius: 10px;
+            padding: 9px 12px; font-size: 0.78rem; font-family: inherit; background: #fbfdfd; color: var(--text-dark);
+        }
+        .f-input[readonly] {
+            background: #eef4f3;
+            color: var(--primary-dark);
+            font-weight: 600;
+            cursor: not-allowed;
+        }
+        .f-input::placeholder, .f-textarea::placeholder {
+            font-size: 0.75rem;
+            color: #93a7a4;
         }
         .f-input:focus, .f-select:focus, .f-textarea:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(20, 84, 79, 0.1); }
         .upload-zone { border: 1.5px dashed #bfd6d2; border-radius: 12px; padding: 16px; text-align: center; background: #f6faf9; cursor: pointer; display: block; }
@@ -884,6 +894,9 @@
         .aduan-modal-card {
             width: 100%;
             max-width: 500px;
+            max-height: 88vh;
+            display: flex;
+            flex-direction: column;
             background: #ffffff;
             border-radius: 18px;
             border: 1px solid #dfece9;
@@ -898,10 +911,13 @@
             justify-content: space-between;
             align-items: center;
             gap: 12px;
+            flex-shrink: 0;
         }
         .aduan-modal-body {
             padding: 20px;
             color: var(--text-dark);
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
         }
         .aduan-modal-foot {
             padding: 12px 20px;
@@ -909,6 +925,494 @@
             display: flex;
             justify-content: flex-end;
             background: #f8fbfa;
+            flex-shrink: 0;
+        }
+
+        /* Helper classes for responsive forms */
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .lacak-search-form {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #e6f0ee;
+        }
+        .table-scroll {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .table-scroll table {
+            min-width: 620px;
+        }
+
+        /* Lapor: Mini Leaflet Map & Kamera Langsung */
+        .lapor-map-box {
+            border: 1.5px solid #dbe6e4;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #f6faf9;
+            margin-bottom: 14px;
+        }
+        .lapor-map-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            background: #f2f8f7;
+            border-bottom: 1px solid #dfece9;
+            flex-wrap: wrap;
+        }
+        .lapor-gps-status {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+        .lapor-gps-status.ok { color: #007a52; font-weight: 600; }
+        .lapor-gps-status.warn { color: #9a5b13; font-weight: 500; }
+        .lapor-gps-status.err { color: #b91c1c; font-weight: 600; }
+        .btn-gps-detect {
+            border: 1.5px solid #096781;
+            background: #ffffff;
+            color: #096781;
+            border-radius: 9px;
+            padding: 6px 12px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            transition: all .18s ease;
+        }
+        .btn-gps-detect:hover { background: #e6f6f2; }
+        .btn-gps-detect:disabled { opacity: 0.65; cursor: wait; }
+        #laporLeafletMap {
+            width: 100%;
+            height: 240px;
+            z-index: 1;
+        }
+        .lapor-coords-bar {
+            padding: 7px 12px;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            background: #fbfdfd;
+            border-top: 1px solid #dfece9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .lapor-reporter-pin {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #e11d48;
+            border: 3px solid #ffffff;
+            box-shadow: 0 0 0 5px rgba(225, 29, 72, 0.25), 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+        .cam-box {
+            border: 1.5px dashed #bfd6d2;
+            border-radius: 14px;
+            background: #f6faf9;
+            overflow: hidden;
+            padding: 12px;
+        }
+        .cam-stage {
+            position: relative;
+            width: 100%;
+            background: #0d2b2a;
+            border-radius: 10px;
+            overflow: hidden;
+            aspect-ratio: 4 / 3;
+            max-height: 300px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+        .cam-stage.active { display: flex; }
+        .cam-stage video,
+        .cam-stage img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .cam-placeholder {
+            text-align: center;
+            padding: 16px 10px;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+        }
+        .cam-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .cam-btn {
+            border: 1.5px solid #dbe6e4;
+            background: #ffffff;
+            color: var(--primary-dark);
+            border-radius: 10px;
+            padding: 9px 14px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .cam-btn-primary {
+            background: linear-gradient(180deg, #008B5E 0%, #096781 100%);
+            color: #ffffff;
+            border-color: transparent;
+        }
+        .cam-btn-danger {
+            background: #faf5f5;
+            color: #a32929;
+            border-color: #efd8d8;
+        }
+
+        .nav-toggle {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border-soft);
+            background: #ffffff;
+            color: var(--primary-dark);
+            font-size: 1.05rem;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background .2s ease, border-color .2s ease, color .2s ease;
+        }
+        .nav-toggle:hover,
+        .nav-toggle.active {
+            background: var(--primary-light);
+            border-color: var(--primary);
+            color: var(--primary-dark);
+        }
+
+        /* Mobile Responsive Polish */
+        @media (max-width: 768px) {
+            .aduan-nav {
+                position: sticky;
+                top: 0;
+            }
+            .nav-inner {
+                position: relative;
+                flex-direction: row;
+                flex-wrap: nowrap;
+                align-items: center;
+                justify-content: space-between;
+                padding: 10px 14px;
+                gap: 10px;
+            }
+            .brand {
+                gap: 10px;
+                min-width: 0;
+            }
+            .brand > div { min-width: 0; }
+            .brand img {
+                width: 34px;
+                height: 34px;
+                border-radius: 9px;
+                flex-shrink: 0;
+            }
+            .brand-title {
+                font-size: 0.88rem;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .brand-sub {
+                font-size: 0.62rem;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .nav-toggle {
+                display: inline-flex;
+            }
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: rgba(255, 255, 255, 0.98);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                border-bottom: 1px solid var(--border-soft);
+                box-shadow: 0 14px 30px rgba(13, 59, 56, 0.12);
+                padding: 10px 14px 14px;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 6px;
+                z-index: 1250;
+                animation: navDrop .2s ease;
+            }
+            .nav-links.open {
+                display: flex;
+            }
+            @keyframes navDrop {
+                from { opacity: 0; transform: translateY(-6px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .nav-tab, .btn-login-nav {
+                width: 100%;
+                padding: 11px 14px;
+                font-size: 0.84rem;
+                justify-content: flex-start;
+                text-align: left;
+                border-radius: 10px;
+                gap: 8px;
+            }
+            .btn-login-nav {
+                justify-content: center;
+                margin-top: 2px;
+                box-shadow: 0 6px 14px rgba(9, 103, 129, 0.22);
+            }
+
+            .hero {
+                padding: 36px 16px 64px;
+            }
+            .hero::before { width: 220px; height: 220px; top: -90px; right: -70px; }
+            .hero::after { width: 160px; height: 160px; bottom: -70px; left: -50px; }
+            .live-pill {
+                font-size: 0.68rem;
+                padding: 5px 12px;
+                margin-bottom: 12px;
+            }
+            .hero h1 {
+                font-size: 1.42rem;
+                line-height: 1.3;
+                margin-bottom: 10px;
+            }
+            .hero p {
+                font-size: 0.8rem;
+                line-height: 1.55;
+                margin-bottom: 18px;
+            }
+            .hero-cta {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+            .btn-hero-solid, .btn-hero-ghost {
+                justify-content: center;
+                padding: 10px 12px;
+                font-size: 0.78rem;
+                border-radius: 11px;
+                white-space: nowrap;
+            }
+
+            .stats-wrap {
+                margin-top: -36px;
+                padding: 0 14px;
+                gap: 10px;
+            }
+            .stat-box {
+                padding: 13px 12px;
+                border-radius: 14px;
+                gap: 8px;
+                animation: none;
+            }
+            .stat-num { font-size: 1.28rem; }
+            .stat-lbl { font-size: 0.65rem; line-height: 1.3; margin-top: 2px; }
+            .stat-ico {
+                width: 34px;
+                height: 34px;
+                border-radius: 10px;
+                font-size: 0.9rem;
+                flex-shrink: 0;
+            }
+
+            .section {
+                padding: 24px 14px 8px;
+            }
+            .sec-head { margin-bottom: 18px; }
+            .sec-title { font-size: 1.2rem; }
+            .sec-sub { font-size: 0.78rem; line-height: 1.5; }
+            .panel-card, .map-card {
+                padding: 16px;
+                border-radius: 16px;
+            }
+
+            /* Scrollable zone pills on mobile */
+            .map-zone-pills {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                padding-bottom: 4px;
+                margin: 0 -4px 12px;
+                padding-left: 4px;
+                padding-right: 4px;
+            }
+            .map-zone-pills::-webkit-scrollbar { display: none; }
+            .map-pill-btn {
+                flex-shrink: 0;
+                white-space: nowrap;
+                padding: 6px 12px;
+                font-size: 0.72rem;
+            }
+
+            /* Move floating info below the map so it doesn't cover map pins */
+            .map-canvas {
+                min-height: 0;
+                display: flex;
+                flex-direction: column;
+                border-radius: 14px;
+            }
+            #kawasanLeafletMap {
+                min-height: 260px;
+                height: 260px;
+            }
+            .map-floating-info {
+                position: static;
+                border-radius: 0 0 14px 14px;
+                border: none;
+                border-top: 1px solid rgba(255, 255, 255, 0.18);
+                padding: 12px 13px;
+                box-shadow: none;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            .map-floating-stats {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 6px;
+            }
+            .map-mini-stat {
+                min-width: 0;
+                padding: 6px 4px;
+                border-radius: 9px;
+            }
+            .map-mini-stat-val { font-size: 0.78rem; }
+            .map-mini-stat-lbl { font-size: 0.58rem; }
+            .map-photo-card {
+                aspect-ratio: 16 / 10;
+                min-height: 190px;
+                border-radius: 14px;
+            }
+            .map-photo-cta {
+                left: 10px;
+                right: 10px;
+                bottom: 10px;
+            }
+
+            .charts-grid { gap: 14px; }
+            .bar-chart { height: 140px; gap: 6px; padding: 12px 2px 4px; }
+            .bar-val { font-size: 0.64rem; }
+            .bar-lbl { font-size: 0.64rem; }
+
+            .flow-grid { gap: 10px; }
+            .flow-card { padding: 15px 14px; border-radius: 14px; }
+
+            .alat-showcase { gap: 14px; }
+            .alat-photo-pane { min-height: 230px; padding: 18px; border-radius: 14px; }
+            .alat-photo-circle { width: 92px; height: 92px; border-radius: 22px; font-size: 2.2rem; }
+            .alat-item { padding: 11px 12px; border-radius: 12px; }
+            .alat-item-name { font-size: 0.8rem; }
+            .alat-item-sub { font-size: 0.68rem; }
+            .alat-item-badge { font-size: 0.65rem; padding: 3px 8px; }
+
+            .info-tabs {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                justify-content: flex-start;
+                padding-bottom: 4px;
+                margin-bottom: 14px;
+            }
+            .info-tabs::-webkit-scrollbar { display: none; }
+            .info-tab {
+                flex-shrink: 0;
+                white-space: nowrap;
+                padding: 7px 13px;
+                font-size: 0.76rem;
+            }
+            .info-subcard { padding: 13px; border-radius: 12px; }
+            .faq-q { font-size: 0.8rem; padding: 12px 13px; }
+            .faq-a { font-size: 0.76rem; padding: 0 13px 12px; }
+
+            .form-grid-2 {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+            .f-input, .f-select, .f-textarea {
+                font-size: 0.78rem;
+                padding: 8px 11px;
+            }
+            .upload-zone { padding: 14px 12px; }
+
+            #laporLeafletMap { height: 215px; }
+            .cam-actions { display: grid; grid-template-columns: 1fr 1fr; }
+            .cam-actions .cam-btn { justify-content: center; }
+            .cam-actions .cam-btn:only-child { grid-column: 1 / -1; }
+
+            .lacak-search-form {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+                margin-bottom: 14px;
+                padding-bottom: 14px;
+            }
+            .lacak-search-form .f-input {
+                flex: none !important;
+                width: 100%;
+                height: 44px !important;
+            }
+            .lacak-search-form .btn-primary {
+                width: 100% !important;
+                justify-content: center;
+                height: 42px !important;
+            }
+
+            .aduan-modal-backdrop { padding: 12px; }
+            .aduan-modal-card { border-radius: 15px; max-height: 90vh; }
+            .aduan-modal-head { padding: 13px 15px; }
+            .aduan-modal-body { padding: 14px 15px; }
+            .aduan-modal-foot { padding: 10px 15px; }
+
+            .wa-float {
+                width: 46px;
+                height: 46px;
+                right: 14px;
+                bottom: 16px;
+                font-size: 1.25rem;
+            }
+            .portal-footer {
+                padding: 26px 14px 72px;
+                font-size: 0.7rem;
+            }
+        }
+
+        @media (max-width: 390px) {
+            .stats-wrap { gap: 8px; }
+            .stat-box { padding: 11px 10px; }
+            .stat-num { font-size: 1.15rem; }
+            .stat-ico { width: 30px; height: 30px; font-size: 0.82rem; }
+            .hero-cta { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -924,7 +1428,10 @@
                 <div class="brand-sub">Kebersihan &amp; Sarana Prasarana STITMA</div>
             </div>
         </div>
-        <div class="nav-links">
+        <button type="button" class="nav-toggle" id="navToggleBtn" aria-label="Buka menu" aria-expanded="false" aria-controls="aduanNavLinks" onclick="toggleMobileNav()">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="nav-links" id="aduanNavLinks">
             <button type="button" class="nav-tab active" data-view="home" onclick="switchPortalView('home')">Beranda</button>
             <button type="button" class="nav-tab" data-view="lacak" onclick="switchPortalView('lacak')">Lacak</button>
             <button type="button" class="nav-tab" data-view="informasi" onclick="switchPortalView('informasi')">Informasi</button>
@@ -1224,22 +1731,45 @@
             </div>
 
             <form id="aduanSubmitForm" onsubmit="submitMockupAduan(event)">
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-                    <div class="f-group"><label class="f-label">Nama Pelapor</label><input type="text" id="laporNama" class="f-input" placeholder="Nama lengkap" required></div>
-                    <div class="f-group"><label class="f-label">No. WhatsApp</label><input type="text" id="laporWa" class="f-input" placeholder="08xxxxxxxxxx" required></div>
-                </div>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <input type="hidden" id="laporLat" value="">
+                <input type="hidden" id="laporLng" value="">
+
+                <div class="form-grid-2">
+                    <div class="f-group"><label class="f-label">Nama Pelapor <span style="color:#c53030;">*</span></label><input type="text" id="laporNama" class="f-input" placeholder="Nama lengkap" required></div>
                     <div class="f-group">
-                        <label class="f-label">Kawasan</label>
-                        <select class="f-select" id="formZoneSelect" required>
-                            <option value="Kompleks Kuden">Kompleks Kuden</option>
-                            <option value="Kompleks Aisyah">Kompleks Aisyah</option>
-                            <option value="Kompleks Khadijah">Kompleks Khadijah</option>
-                            <option value="Kompleks Juday">Kompleks Juday</option>
-                        </select>
+                        <label class="f-label">No. WhatsApp <span style="color:#c53030;">*</span></label>
+                        <input type="tel" id="laporWa" class="f-input" inputmode="numeric" maxlength="14" pattern="08[0-9]{8,12}" placeholder="08xxxxxxxxxx" oninput="this.value=this.value.replace(/\D/g,'').slice(0,14)" required>
+                        <div style="font-size:0.68rem;color:var(--text-muted);margin-top:4px;">Wajib nomor WhatsApp aktif (10–14 digit, diawali 08).</div>
+                    </div>
+                </div>
+
+                {{-- Peta Leaflet + Deteksi Lokasi Otomatis Kawasan --}}
+                <div class="f-group">
+                    <label class="f-label">Titik Lokasi &amp; Deteksi Kawasan <span style="color:#c53030;">*</span></label>
+                    <div class="lapor-map-box" id="laporMapBox">
+                        <div class="lapor-map-bar">
+                            <span id="laporGpsStatus" class="lapor-gps-status">
+                                <i class="fas fa-location-crosshairs"></i> Menunggu deteksi lokasi GPS...
+                            </span>
+                            <button type="button" id="btnLaporDetectGps" class="btn-gps-detect" onclick="detectLaporGps()">
+                                <i class="fas fa-crosshairs"></i> Deteksi Lokasi
+                            </button>
+                        </div>
+                        <div id="laporLeafletMap"></div>
+                        <div class="lapor-coords-bar">
+                            <span id="laporCoordsText">Koordinat: belum terdeteksi</span>
+                            <span>Ketuk peta atau geser pin merah</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="f-group">
+                        <label class="f-label">Kawasan <span style="color:#c53030;">*</span></label>
+                        <input type="text" class="f-input" id="formZoneSelect" placeholder="Otomatis dari lokasi GPS..." readonly required>
                     </div>
                     <div class="f-group">
-                        <label class="f-label">Jenis Kendala</label>
+                        <label class="f-label">Jenis Kendala <span style="color:#c53030;">*</span></label>
                         <select class="f-select" id="laporJenis" required>
                             <option value="Kebersihan">Kebersihan Lingkungan</option>
                             <option value="Sarana">Kerusakan Sarana / Aset</option>
@@ -1247,15 +1777,41 @@
                         </select>
                     </div>
                 </div>
-                <div class="f-group"><label class="f-label">Detail Laporan</label><textarea id="laporDetail" class="f-textarea" rows="3" placeholder="Jelaskan lokasi ruang dan kondisi yang perlu ditangani..." required></textarea></div>
+
+                <div class="f-group"><label class="f-label">Detail Laporan <span style="color:#c53030;">*</span></label><textarea id="laporDetail" class="f-textarea" rows="3" placeholder="Jelaskan lokasi ruang dan kondisi yang perlu ditangani..." required></textarea></div>
+
+                {{-- Bukti Foto via Jepret Kamera Langsung --}}
                 <div class="f-group">
-                    <label class="f-label">Bukti Foto</label>
-                    <label class="upload-zone">
-                        <input type="file" id="laporFoto" accept="image/*" style="display:none;" onchange="previewPhoto(this)">
-                        <i class="fas fa-cloud-arrow-up" style="font-size:1.25rem;display:block;margin-bottom:5px;"></i>
-                        <span id="uploadLabel" style="font-size:0.78rem;">Klik untuk unggah foto (JPG/PNG, maks 2MB)</span>
-                    </label>
+                    <label class="f-label">Bukti Foto <span style="color:#c53030;">*</span></label>
+                    <div class="cam-box" id="laporCamBox">
+                        <input type="file" id="laporFotoFallback" accept="image/*" capture="environment" style="display:none;" onchange="handleFallbackCapture(this)">
+                        <div class="cam-stage" id="camStage">
+                            <video id="laporCamVideo" autoplay playsinline muted style="display:none;"></video>
+                            <img id="laporCamPreview" alt="Hasil Jepretan" style="display:none;">
+                        </div>
+                        <div class="cam-placeholder" id="camPlaceholder">
+                            <i class="fas fa-camera" style="font-size:1.4rem;color:#008B5E;display:block;margin-bottom:6px;"></i>
+                            Ambil foto langsung di lokasi menggunakan kamera perangkat.
+                        </div>
+                        <div class="cam-actions">
+                            <button type="button" id="btnCamOpen" class="cam-btn cam-btn-primary" onclick="openLaporCamera()">
+                                <i class="fas fa-camera"></i> Buka Kamera
+                            </button>
+                            <button type="button" id="btnCamSnap" class="cam-btn cam-btn-primary" style="display:none;" onclick="snapLaporPhoto()">
+                                <i class="fas fa-circle-dot"></i> Jepret Foto
+                            </button>
+                            <button type="button" id="btnCamRetake" class="cam-btn" style="display:none;" onclick="retakeLaporPhoto()">
+                                <i class="fas fa-rotate-right"></i> Ulangi
+                            </button>
+                            <button type="button" id="btnCamCancel" class="cam-btn cam-btn-danger" style="display:none;" onclick="stopLaporCamera(true)">
+                                <i class="fas fa-xmark"></i> Tutup
+                            </button>
+                        </div>
+                    </div>
                 </div>
+
+                <div id="laporFormError" style="display:none;margin-bottom:12px;padding:10px 13px;border-radius:10px;background:#faf5f5;border:1px solid #efd8d8;color:#a32929;font-size:0.8rem;font-weight:500;"></div>
+
                 <button type="submit" class="btn-primary"><i class="fas fa-paper-plane" style="margin-right:6px;"></i> Kirim Pengaduan</button>
             </form>
         </div>
@@ -1273,8 +1829,8 @@
 
         <div class="panel-card">
             {{-- Kolom Pencarian Tunggal + Tombol Cari --}}
-            <form onsubmit="event.preventDefault(); searchTicketDb();" style="display:flex;align-items:center;gap:10px;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid #e6f0ee;">
-                <input type="text" id="lacakSearchKode" class="f-input" placeholder="Masukkan 8 karakter kode tiket (mis. aB3k9Zp2)..." maxlength="32" style="flex:1;height:42px;padding:0 16px;" required>
+            <form class="lacak-search-form" onsubmit="event.preventDefault(); searchTicketDb();">
+                <input type="text" id="lacakSearchKode" class="f-input" placeholder="Masukkan 8 karakter kode tiket..." maxlength="32" style="flex:1;height:42px;padding:0 16px;" required>
                 <button type="submit" id="btnCariTiket" class="btn-primary" style="width:auto;height:42px;padding:0 22px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;">
                     <i class="fas fa-magnifying-glass"></i> Cari
                 </button>
@@ -1283,11 +1839,11 @@
             {{-- Prompt Awal Sebelum Pencarian --}}
             <div id="lacakEmptyPrompt" style="text-align:center;padding:34px 16px;color:var(--text-muted);font-size:0.84rem;background:#f8fbfa;border:1px dashed #ccebe3;border-radius:12px;">
                 <i class="fas fa-magnifying-glass" style="font-size:1.35rem;color:#008B5E;display:block;margin-bottom:8px;"></i>
-                Masukkan kode tiket atau pilih filter di atas untuk menampilkan hasil pelacakan.
+                Masukkan kode tiket untuk menampilkan hasil pelacakan.
             </div>
 
             {{-- Tabel Pelacakan (muncul setelah user mencari) --}}
-            <div id="lacakTableWrap" style="display:none;overflow-x:auto;border-radius:12px;border:1px solid #dfece9;background:#ffffff;">
+            <div id="lacakTableWrap" class="table-scroll" style="display:none;border-radius:12px;border:1px solid #dfece9;background:#ffffff;">
                 <table style="width:100%;border-collapse:collapse;font-size:0.82rem;color:var(--text-dark);">
                     <thead>
                         <tr style="background:#f2f8f7;text-align:left;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);">
@@ -1472,7 +2028,7 @@
 
             {{-- Tab 5: Transparansi LPJ --}}
             <div id="info-lpj" class="info-pane">
-                <div style="overflow-x:auto;border-radius:12px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);">
+                <div class="table-scroll" style="border-radius:12px;border:1px solid #dfece9;background:#ffffff;">
                     <table style="width:100%;border-collapse:collapse;font-size:0.8rem;color:#ffffff;">
                         <thead>
                             <tr style="background:rgba(255,255,255,0.1);text-align:left;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.5px;color:#cde6e3;">
@@ -1634,13 +2190,47 @@
         }
     }
 
+    function toggleMobileNav(forceState) {
+        const links = document.getElementById('aduanNavLinks');
+        const btn = document.getElementById('navToggleBtn');
+        if (!links || !btn) return;
+        const willOpen = typeof forceState === 'boolean' ? forceState : !links.classList.contains('open');
+        links.classList.toggle('open', willOpen);
+        btn.classList.toggle('active', willOpen);
+        btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        btn.setAttribute('aria-label', willOpen ? 'Tutup menu' : 'Buka menu');
+        btn.innerHTML = willOpen ? '<i class="fas fa-xmark"></i>' : '<i class="fas fa-bars"></i>';
+    }
+
+    document.addEventListener('click', (e) => {
+        const nav = document.getElementById('aduanNav');
+        const links = document.getElementById('aduanNavLinks');
+        if (links?.classList.contains('open') && nav && !nav.contains(e.target)) {
+            toggleMobileNav(false);
+        }
+    });
+
     function switchPortalView(viewId) {
+        toggleMobileNav(false);
+        if (viewId !== 'lapor') {
+            stopLaporCamera(false);
+        }
         document.querySelectorAll('.portal-view').forEach(v => v.classList.remove('active'));
         document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.view === viewId));
         const target = document.getElementById('view-' + viewId);
         if (target) target.classList.add('active');
         if (viewId === 'home' && kawasanMap) {
             setTimeout(() => kawasanMap.invalidateSize(), 200);
+        }
+        if (viewId === 'lapor') {
+            setTimeout(() => {
+                initLaporMap();
+                if (laporMap) laporMap.invalidateSize();
+                if (!laporHasGpsAttempted) {
+                    laporHasGpsAttempted = true;
+                    detectLaporGps();
+                }
+            }, 220);
         }
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1712,10 +2302,313 @@
         if (detail) detail.value = 'Permintaan alat kategori: ' + category + ' — ';
     }
 
-    function previewPhoto(input) {
-        const label = document.getElementById('uploadLabel');
-        if (input.files && input.files[0]) {
-            label.innerHTML = `<strong>${input.files[0].name}</strong> siap diunggah`;
+    // ========================================================
+    // LAPOR: PETA LEAFLET + OTOMASI KAWASAN (GPS) & KOORDINAT
+    // ========================================================
+    let laporMap = null;
+    let laporMarker = null;
+    let laporHasGpsAttempted = false;
+    let laporInCampus = false;
+    const ZONE_RADIUS_M = 150;
+
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+        const R = 6371000;
+        const p1 = lat1 * Math.PI / 180;
+        const p2 = lat2 * Math.PI / 180;
+        const dp = (lat2 - lat1) * Math.PI / 180;
+        const dl = (lon2 - lon1) * Math.PI / 180;
+        const a = Math.sin(dp / 2) * Math.sin(dp / 2) +
+                  Math.cos(p1) * Math.cos(p2) *
+                  Math.sin(dl / 2) * Math.sin(dl / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function setLaporCoords(lat, lng, accuracyText = '') {
+        const latNum = Number(lat);
+        const lngNum = Number(lng);
+        if (!Number.isFinite(latNum) || !Number.isFinite(lngNum)) return;
+
+        document.getElementById('laporLat').value = latNum.toFixed(8);
+        document.getElementById('laporLng').value = lngNum.toFixed(8);
+
+        const coordsEl = document.getElementById('laporCoordsText');
+        if (coordsEl) {
+            coordsEl.textContent = `Koordinat: ${latNum.toFixed(6)}, ${lngNum.toFixed(6)}${accuracyText}`;
+        }
+
+        if (laporMap) {
+            const reporterIcon = L.divIcon({
+                className: '',
+                html: '<div class="lapor-reporter-pin"></div>',
+                iconSize: [20, 20],
+                iconAnchor: [10, 10]
+            });
+            if (!laporMarker) {
+                laporMarker = L.marker([latNum, lngNum], { icon: reporterIcon, draggable: true })
+                    .addTo(laporMap)
+                    .bindTooltip('Titik Pelapor', { direction: 'top', offset: [0, -10] });
+                laporMarker.on('dragend', () => {
+                    const pos = laporMarker.getLatLng();
+                    setLaporCoords(pos.lat, pos.lng, ' (manual)');
+                });
+            } else {
+                laporMarker.setLatLng([latNum, lngNum]);
+            }
+            laporMap.flyTo([latNum, lngNum], Math.max(laporMap.getZoom(), 17), { duration: 0.6 });
+        }
+
+        // Cari kawasan terdekat & wajib di dalam radius lingkungan kampus
+        let nearest = null;
+        let minDist = Infinity;
+        Object.values(zoneData).forEach((z) => {
+            const d = haversineMeters(latNum, lngNum, z.lat, z.lng);
+            if (d < minDist) {
+                minDist = d;
+                nearest = z;
+            }
+        });
+
+        const statusEl = document.getElementById('laporGpsStatus');
+        const zoneInput = document.getElementById('formZoneSelect');
+        const mapBox = document.getElementById('laporMapBox');
+        const roundM = Math.round(minDist);
+        if (nearest && minDist <= ZONE_RADIUS_M) {
+            laporInCampus = true;
+            if (zoneInput) zoneInput.value = nearest.title;
+            if (mapBox) mapBox.style.borderColor = '#008B5E';
+            if (statusEl) {
+                statusEl.className = 'lapor-gps-status ok';
+                statusEl.innerHTML = `<i class="fas fa-circle-check"></i> ${nearest.title} (~${roundM}m)`;
+            }
+        } else {
+            laporInCampus = false;
+            if (zoneInput) zoneInput.value = '';
+            if (mapBox) mapBox.style.borderColor = '#c53030';
+            if (statusEl) {
+                statusEl.className = 'lapor-gps-status err';
+                statusEl.innerHTML = `<i class="fas fa-circle-xmark"></i> Di luar kampus (~${roundM}m dari ${nearest ? nearest.title : 'kampus'})`;
+            }
+        }
+    }
+
+    function initLaporMap() {
+        const el = document.getElementById('laporLeafletMap');
+        if (!el || typeof L === 'undefined') return;
+        if (laporMap) return;
+
+        const satelit = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            maxZoom: 19,
+            attribution: 'Esri'
+        });
+        const jalan = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OSM'
+        });
+
+        laporMap = L.map('laporLeafletMap', {
+            center: [-7.8406, 110.4430],
+            zoom: 16,
+            layers: [satelit],
+            scrollWheelZoom: false
+        });
+        L.control.layers({ 'Satelit': satelit, 'Jalan': jalan }, null, { position: 'topright' }).addTo(laporMap);
+
+        const coords = [];
+        Object.values(zoneData).forEach((z) => {
+            coords.push([z.lat, z.lng]);
+            L.circle([z.lat, z.lng], {
+                radius: ZONE_RADIUS_M,
+                color: '#5eead4',
+                weight: 1.5,
+                fillColor: '#14544f',
+                fillOpacity: 0.22
+            }).addTo(laporMap).bindTooltip(z.title, { direction: 'center' });
+        });
+
+        laporMap.fitBounds(L.latLngBounds(coords).pad(0.25));
+        laporMap.on('click', (e) => {
+            setLaporCoords(e.latlng.lat, e.latlng.lng, ' (manual)');
+        });
+    }
+
+    function detectLaporGps() {
+        const statusEl = document.getElementById('laporGpsStatus');
+        const btn = document.getElementById('btnLaporDetectGps');
+        if (!navigator.geolocation) {
+            if (statusEl) {
+                statusEl.className = 'lapor-gps-status warn';
+                statusEl.innerHTML = '<i class="fas fa-triangle-exclamation"></i> Browser tidak mendukung GPS — ketuk peta.';
+            }
+            return;
+        }
+        if (btn) btn.disabled = true;
+        if (statusEl) {
+            statusEl.className = 'lapor-gps-status';
+            statusEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mendeteksi lokasi GPS...';
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                if (btn) btn.disabled = false;
+                const acc = pos.coords.accuracy ? ` (±${Math.round(pos.coords.accuracy)}m)` : '';
+                setLaporCoords(pos.coords.latitude, pos.coords.longitude, acc);
+            },
+            (err) => {
+                if (btn) btn.disabled = false;
+                if (statusEl) {
+                    statusEl.className = 'lapor-gps-status warn';
+                    statusEl.innerHTML = '<i class="fas fa-triangle-exclamation"></i> GPS tidak aktif / ditolak — ketuk peta atau pilih manual.';
+                }
+            },
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        );
+    }
+
+    function onZoneSelectManual() {
+        const selVal = document.getElementById('formZoneSelect')?.value;
+        const found = Object.values(zoneData).find(z => z.title === selVal);
+        if (found && laporMap && !document.getElementById('laporLat').value) {
+            laporMap.flyTo([found.lat, found.lng], 17, { duration: 0.6 });
+        }
+    }
+
+    // ========================================================
+    // LAPOR: JEPRET FOTO LANGSUNG (KAMERA) + FALLBACK HP
+    // ========================================================
+    let laporCamStream = null;
+    let capturedPhotoBlob = null;
+    let capturedPhotoUrl = null;
+
+    function updateCamButtons(state) {
+        // state: 'idle' | 'live' | 'captured'
+        const stage = document.getElementById('camStage');
+        const video = document.getElementById('laporCamVideo');
+        const preview = document.getElementById('laporCamPreview');
+        const placeholder = document.getElementById('camPlaceholder');
+        const bOpen = document.getElementById('btnCamOpen');
+        const bSnap = document.getElementById('btnCamSnap');
+        const bRetake = document.getElementById('btnCamRetake');
+        const bCancel = document.getElementById('btnCamCancel');
+
+        if (state === 'live') {
+            stage?.classList.add('active');
+            if (video) video.style.display = 'block';
+            if (preview) preview.style.display = 'none';
+            if (placeholder) placeholder.style.display = 'none';
+            if (bOpen) bOpen.style.display = 'none';
+            if (bSnap) bSnap.style.display = 'inline-flex';
+            if (bRetake) bRetake.style.display = 'none';
+            if (bCancel) bCancel.style.display = 'inline-flex';
+        } else if (state === 'captured') {
+            stage?.classList.add('active');
+            if (video) video.style.display = 'none';
+            if (preview) preview.style.display = 'block';
+            if (placeholder) placeholder.style.display = 'none';
+            if (bOpen) bOpen.style.display = 'none';
+            if (bSnap) bSnap.style.display = 'none';
+            if (bRetake) bRetake.style.display = 'inline-flex';
+            if (bCancel) bCancel.style.display = 'inline-flex';
+        } else {
+            stage?.classList.remove('active');
+            if (video) video.style.display = 'none';
+            if (preview) preview.style.display = 'none';
+            if (placeholder) placeholder.style.display = 'block';
+            if (bOpen) bOpen.style.display = 'inline-flex';
+            if (bSnap) bSnap.style.display = 'none';
+            if (bRetake) bRetake.style.display = 'none';
+            if (bCancel) bCancel.style.display = 'none';
+        }
+    }
+
+    async function openLaporCamera() {
+        const video = document.getElementById('laporCamVideo');
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            document.getElementById('laporFotoFallback')?.click();
+            return;
+        }
+        try {
+            stopLaporCamera(false);
+            try {
+                laporCamStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } },
+                    audio: false
+                });
+            } catch (_) {
+                laporCamStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            }
+            if (video) {
+                video.srcObject = laporCamStream;
+                await video.play();
+            }
+            updateCamButtons('live');
+        } catch (err) {
+            // Fallback ke kamera bawaan perangkat (<input capture>)
+            document.getElementById('laporFotoFallback')?.click();
+        }
+    }
+
+    function snapLaporPhoto() {
+        const video = document.getElementById('laporCamVideo');
+        const preview = document.getElementById('laporCamPreview');
+        if (!video || !video.videoWidth) return;
+
+        const maxW = 1280;
+        const scale = Math.min(1, maxW / video.videoWidth);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(video.videoWidth * scale);
+        canvas.height = Math.round(video.videoHeight * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        canvas.toBlob((blob) => {
+            if (!blob) return;
+            capturedPhotoBlob = blob;
+            if (capturedPhotoUrl) URL.revokeObjectURL(capturedPhotoUrl);
+            capturedPhotoUrl = URL.createObjectURL(blob);
+            if (preview) preview.src = capturedPhotoUrl;
+            stopLaporCamera(false);
+            updateCamButtons('captured');
+        }, 'image/jpeg', 0.82);
+    }
+
+    function handleFallbackCapture(input) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        capturedPhotoBlob = file;
+        if (capturedPhotoUrl) URL.revokeObjectURL(capturedPhotoUrl);
+        capturedPhotoUrl = URL.createObjectURL(file);
+        const preview = document.getElementById('laporCamPreview');
+        if (preview) preview.src = capturedPhotoUrl;
+        updateCamButtons('captured');
+    }
+
+    function retakeLaporPhoto() {
+        capturedPhotoBlob = null;
+        if (capturedPhotoUrl) {
+            URL.revokeObjectURL(capturedPhotoUrl);
+            capturedPhotoUrl = null;
+        }
+        const fb = document.getElementById('laporFotoFallback');
+        if (fb) fb.value = '';
+        openLaporCamera();
+    }
+
+    function stopLaporCamera(resetPhoto) {
+        if (laporCamStream) {
+            laporCamStream.getTracks().forEach(t => t.stop());
+            laporCamStream = null;
+        }
+        const video = document.getElementById('laporCamVideo');
+        if (video) video.srcObject = null;
+        if (resetPhoto) {
+            capturedPhotoBlob = null;
+            if (capturedPhotoUrl) {
+                URL.revokeObjectURL(capturedPhotoUrl);
+                capturedPhotoUrl = null;
+            }
+            const fb = document.getElementById('laporFotoFallback');
+            if (fb) fb.value = '';
+            updateCamButtons('idle');
         }
     }
 
@@ -1723,8 +2616,75 @@
 
     let lastGeneratedCode = '';
 
+    function showLaporError(msg, highlightEl) {
+        const errBox = document.getElementById('laporFormError');
+        if (errBox) {
+            errBox.textContent = msg;
+            errBox.style.display = 'block';
+        }
+        if (highlightEl) {
+            highlightEl.style.borderColor = '#c53030';
+            highlightEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    }
+
+    function clearLaporErrors() {
+        const errBox = document.getElementById('laporFormError');
+        if (errBox) {
+            errBox.style.display = 'none';
+            errBox.textContent = '';
+        }
+        const mapBox = document.getElementById('laporMapBox');
+        const camBox = document.getElementById('laporCamBox');
+        if (mapBox) mapBox.style.borderColor = '';
+        if (camBox) camBox.style.borderColor = '';
+    }
+
     async function submitMockupAduan(e) {
         e.preventDefault();
+        clearLaporErrors();
+
+        const nama = (document.getElementById('laporNama')?.value || '').trim();
+        const wa = (document.getElementById('laporWa')?.value || '').trim();
+        const lat = (document.getElementById('laporLat')?.value || '').trim();
+        const lng = (document.getElementById('laporLng')?.value || '').trim();
+        const kawasan = (document.getElementById('formZoneSelect')?.value || '').trim();
+        const jenis = (document.getElementById('laporJenis')?.value || '').trim();
+        const detail = (document.getElementById('laporDetail')?.value || '').trim();
+
+        if (!nama) {
+            showLaporError('Nama pelapor wajib diisi.', document.getElementById('laporNama'));
+            return;
+        }
+        if (!wa) {
+            showLaporError('No. WhatsApp wajib diisi.', document.getElementById('laporWa'));
+            return;
+        }
+        if (!/^08\d{8,12}$/.test(wa)) {
+            showLaporError('No. WhatsApp harus berupa angka diawali 08 (10–14 digit).', document.getElementById('laporWa'));
+            return;
+        }
+        if (!lat || !lng) {
+            showLaporError('Titik lokasi GPS wajib ditentukan (klik Deteksi Lokasi atau ketuk peta).', document.getElementById('laporMapBox'));
+            return;
+        }
+        if (!laporInCampus || !kawasan) {
+            showLaporError('Pengaduan hanya dapat dikirim dari dalam kawasan lingkungan kampus (radius 150m).', document.getElementById('laporMapBox'));
+            return;
+        }
+        if (!jenis) {
+            showLaporError('Jenis kendala wajib dipilih.', document.getElementById('laporJenis'));
+            return;
+        }
+        if (!detail) {
+            showLaporError('Detail laporan wajib diisi.', document.getElementById('laporDetail'));
+            return;
+        }
+        if (!capturedPhotoBlob) {
+            showLaporError('Bukti foto wajib dijepret menggunakan kamera terlebih dahulu.', document.getElementById('laporCamBox'));
+            return;
+        }
+
         const btn = e.target.querySelector('button[type="submit"]');
         const origHtml = btn ? btn.innerHTML : '';
         if (btn) {
@@ -1733,15 +2693,14 @@
         }
 
         const fd = new FormData();
-        fd.append('nama_pelapor', document.getElementById('laporNama')?.value || '');
-        fd.append('no_wa', document.getElementById('laporWa')?.value || '');
-        fd.append('kawasan', document.getElementById('formZoneSelect')?.value || 'Kompleks Kuden');
-        fd.append('jenis', document.getElementById('laporJenis')?.value || 'Kebersihan');
-        fd.append('detail', (document.getElementById('laporDetail')?.value || '').trim());
-        const fotoInput = document.getElementById('laporFoto');
-        if (fotoInput && fotoInput.files && fotoInput.files[0]) {
-            fd.append('foto', fotoInput.files[0]);
-        }
+        fd.append('nama_pelapor', nama);
+        fd.append('no_wa', wa);
+        fd.append('kawasan', kawasan);
+        fd.append('latitude', lat);
+        fd.append('longitude', lng);
+        fd.append('jenis', jenis);
+        fd.append('detail', detail);
+        fd.append('foto', capturedPhotoBlob, 'aduan-' + Date.now() + '.jpg');
 
         try {
             const res = await fetch('{{ route('portal.aduan.store') }}', {
@@ -1763,10 +2722,15 @@
             document.getElementById('generatedTicketCode').textContent = json.ticket.kode;
             document.getElementById('ticketSuccessBox').style.display = 'block';
             document.getElementById('aduanSubmitForm').reset();
-            document.getElementById('uploadLabel').textContent = 'Klik untuk unggah foto (JPG/PNG, maks 2MB)';
+            document.getElementById('laporLat').value = '';
+            document.getElementById('laporLng').value = '';
+            laporInCampus = false;
+            stopLaporCamera(true);
+            clearLaporErrors();
             renderTrackTable();
+            document.getElementById('ticketSuccessBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
         } catch (err) {
-            alert(err.message || 'Terjadi kesalahan saat mengirim pengaduan.');
+            showLaporError(err.message || 'Terjadi kesalahan saat mengirim pengaduan.');
         } finally {
             if (btn) {
                 btn.disabled = false;
@@ -1923,7 +2887,10 @@
     }
 
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeTicketModal();
+        if (e.key === 'Escape') {
+            closeTicketModal();
+            toggleMobileNav(false);
+        }
     });
 
     document.addEventListener('DOMContentLoaded', renderTrackTable);
