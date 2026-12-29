@@ -187,6 +187,8 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:10,1')->name('login.attempt');
+    Route::get('/auth/google', [LoginController::class, 'redirectToGoogle'])->name('login.google');
+    Route::get('/auth/google/callback', [LoginController::class, 'handleGoogleCallback'])->name('login.google.callback');
 });
 
 /*

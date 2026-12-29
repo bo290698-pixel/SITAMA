@@ -11,6 +11,54 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/stitma-theme.css') }}?v={{ filemtime(public_path('css/stitma-theme.css')) }}">
     <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        .d-none { display: none !important; }
+        .d-flex { display: flex !important; }
+        .flex-column { flex-direction: column !important; }
+        .flex-wrap { flex-wrap: wrap !important; }
+        .flex-shrink-0 { flex-shrink: 0 !important; }
+        .align-items-center { align-items: center !important; }
+        .align-items-start { align-items: flex-start !important; }
+        .justify-content-between { justify-content: space-between !important; }
+        .gap-2 { gap: .5rem !important; }
+        .gap-3 { gap: 1rem !important; }
+        .w-100 { width: 100% !important; }
+        .mb-0 { margin-bottom: 0 !important; }
+        .mb-1 { margin-bottom: .25rem !important; }
+        .mb-2 { margin-bottom: .5rem !important; }
+        .mb-3 { margin-bottom: 1rem !important; }
+        .mb-4 { margin-bottom: 1.5rem !important; }
+        .mt-1 { margin-top: .25rem !important; }
+        .mt-4 { margin-top: 1.5rem !important; }
+        .me-1 { margin-right: .25rem !important; }
+        .me-2 { margin-right: .5rem !important; }
+        .p-3 { padding: 1rem !important; }
+        .py-2 { padding-top: .5rem !important; padding-bottom: .5rem !important; }
+        .px-3 { padding-left: 1rem !important; padding-right: 1rem !important; }
+        .pt-3 { padding-top: 1rem !important; }
+        .pt-4 { padding-top: 1.5rem !important; }
+        .border-top { border-top: 1px solid #eef3f2 !important; }
+        .rounded-3 { border-radius: .75rem !important; }
+        .text-center { text-align: center !important; }
+        .text-muted, .text-secondary { color: #6c8280 !important; }
+        .small { font-size: .84rem; }
+        .fw-medium { font-weight: 500 !important; }
+        .fw-semibold { font-weight: 600 !important; }
+        .fw-bold { font-weight: 700 !important; }
+        .form-label { display: block; margin-bottom: .4rem; }
+        .form-control { display: block; width: 100%; font-family: inherit; color: #143836; }
+        .form-check { display: flex; align-items: center; gap: .45rem; }
+        .form-check-input { width: 16px; height: 16px; accent-color: #008B5E; margin: 0; cursor: pointer; }
+        .form-check-label { cursor: pointer; }
+        .alert { border: 1px solid transparent; }
+        .alert-danger { background: #fdecec; border-color: #f5cfcf; color: #a32929; }
+        .alert-warning { background: #fff8e6; border-color: #f6e0a8; color: #8a5a00; }
+        .position-relative { position: relative; }
+        .h4 { font-size: 1.5rem; margin-top: 0; line-height: 1.25; }
+        .btn { cursor: pointer; font-family: inherit; }
+
         body {
             font-family: 'Poppins', sans-serif;
             background:
@@ -30,6 +78,7 @@
         .auth-card {
             width: 100%;
             max-width: 960px;
+            min-height: 500px;
             background: #ffffff;
             border-radius: 22px;
             border: 1px solid rgba(255, 255, 255, 0.22);
@@ -46,6 +95,7 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            justify-content: center;
             overflow: hidden;
         }
         .auth-brand::before,
@@ -155,23 +205,79 @@
             opacity: .75;
             cursor: not-allowed;
         }
+        .auth-google-btn {
+            padding: .75rem 1rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: .88rem;
+            background: #ffffff;
+            border: 1.5px solid #dde6e5;
+            color: #143836;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: .6rem;
+            text-decoration: none;
+            transition: background-color .15s, border-color .15s, transform .15s;
+        }
+        .auth-google-btn:hover {
+            background: #f6faf9;
+            border-color: #096781;
+            color: #096781;
+            transform: translateY(-1px);
+        }
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            margin: 1.15rem 0;
+            color: #889998;
+            font-size: .75rem;
+        }
+        .auth-divider::before,
+        .auth-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e5eeec;
+        }
         @media (max-width: 767.98px) {
             .auth-shell {
-                padding: 1rem;
+                zoom: 1;
+                min-height: 100dvh;
+                padding: .85rem;
             }
             .auth-card {
+                min-height: auto;
                 grid-template-columns: 1fr;
                 border-radius: 18px;
             }
             .auth-brand {
-                padding: 1.75rem 1.5rem;
+                padding: 1.1rem 1.25rem;
             }
+            .auth-brand-top {
+                margin-bottom: 0 !important;
+            }
+            .auth-brand-logo {
+                width: 44px;
+                height: 44px;
+                border-radius: 12px;
+            }
+            .auth-brand-title,
+            .auth-brand-desc,
             .auth-brand-features,
             .auth-brand-footer {
                 display: none !important;
             }
             .auth-form-pane {
-                padding: 2rem 1.5rem;
+                padding: 1.35rem 1.25rem;
+            }
+            .auth-welcome-title {
+                font-size: 1.25rem !important;
+            }
+            .auth-welcome-desc {
+                font-size: .78rem !important;
+                line-height: 1.5;
             }
         }
     </style>
@@ -182,38 +288,32 @@
         {{-- Panel Kiri: Branding --}}
         <section class="auth-brand">
             <div class="position-relative" style="z-index:1">
-                <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="auth-brand-top d-flex align-items-center gap-3" style="margin-bottom:2.4rem;">
                     <img src="{{ asset('images/logo-stitma.jpg') }}" alt="Logo STITMA" class="auth-brand-logo">
                     <div>
-                        <div class="fw-bold" style="font-size:1.15rem;letter-spacing:.4px">MadaniONE</div>
-                        <div style="font-size:.75rem;color:#c9e3e0">STITMA Yogyakarta</div>
+                        <div class="fw-bold" style="font-size:1.2rem;letter-spacing:.4px">MadaniONE</div>
+                        <div style="font-size:.78rem;color:#c9e3e0">STITMA Yogyakarta</div>
                     </div>
                 </div>
 
-                <h2 class="fw-semibold mb-2" style="font-size:1.55rem;line-height:1.35">
+                <h2 class="auth-brand-title fw-bold mb-3" style="font-size:1.78rem;line-height:1.26;letter-spacing:-.02em;margin-top:0;">
                     Sistem Administrasi Terintegrasi
                 </h2>
-                <p class="mb-0" style="font-size:.86rem;color:#d6ece9;line-height:1.6">
+                <p class="auth-brand-desc mb-0" style="font-size:.9rem;color:#dff3f0;line-height:1.72;border-left:3px solid rgba(255,255,255,.42);padding-left:.95rem;max-width:34ch;">
                     Satu portal aman untuk mengelola layanan operasional kampus secara cepat, rapi, dan terpantau.
                 </p>
-
-                <div class="auth-brand-features d-flex flex-wrap gap-2 mt-4">
-                    <span class="auth-pill"><i class="bi bi-people"></i> SDM</span>
-                    <span class="auth-pill"><i class="bi bi-building"></i> Sarpras</span>
-                    <span class="auth-pill"><i class="bi bi-graph-up"></i> Kontroling</span>
-                </div>
             </div>
 
-            <div class="auth-brand-footer position-relative pt-4" style="z-index:1;font-size:.74rem;color:#b8d7d3">
+            <div class="auth-brand-footer position-relative pt-4" style="z-index:1;font-size:.74rem;color:#c4e3df;border-top:1px solid rgba(255,255,255,.16);">
                 <i class="bi bi-shield-lock me-1"></i> Akses internal dilindungi autentikasi &amp; audit trail.
             </div>
         </section>
 
         {{-- Panel Kanan: Form Login --}}
         <section class="auth-form-pane">
-            <div class="mb-4">
-                <h1 class="h4 fw-semibold mb-1" style="color:var(--primary-dark, #096781)">Selamat Datang</h1>
-                <p class="small text-muted mb-0">Masuk dengan akun terdaftar untuk melanjutkan ke portal modul.</p>
+            <div class="mb-4 text-center">
+                <h1 class="h4 fw-semibold mb-1 auth-welcome-title" style="color:var(--primary-dark, #096781)">Selamat Datang</h1>
+                <p class="small text-muted mb-0 auth-welcome-desc">Masuk dengan akun terdaftar untuk melanjutkan ke portal modul.</p>
             </div>
 
             @if ($errors->any())
@@ -223,50 +323,107 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('login.attempt') }}" id="loginForm" novalidate>
-                @csrf
-                <div class="mb-3">
-                    <label for="email" class="form-label small fw-medium text-secondary">Email</label>
-                    <div class="auth-input-group">
-                        <i class="bi bi-envelope auth-input-icon"></i>
-                        <input type="email" name="email" id="email" value="{{ old('email') }}"
-                               class="form-control auth-input" required autofocus autocomplete="username"
-                               placeholder="nama@stitmadani.ac.id">
-                    </div>
-                </div>
+            @php
+                $allowPassword = (bool) config('auth.methods.password', true);
+                $allowGoogle = (bool) config('auth.methods.google', false);
+            @endphp
 
-                <div class="mb-3">
-                    <label for="password" class="form-label small fw-medium text-secondary">Kata Sandi</label>
-                    <div class="auth-input-group">
-                        <i class="bi bi-lock auth-input-icon"></i>
-                        <input type="password" name="password" id="password"
-                               class="form-control auth-input" required autocomplete="current-password"
-                               placeholder="Masukkan kata sandi">
-                        <button type="button" class="auth-toggle-pw" id="togglePassword"
-                                aria-label="Tampilkan atau sembunyikan kata sandi">
-                            <i class="bi bi-eye" id="togglePasswordIcon"></i>
-                        </button>
+            @if ($allowGoogle)
+                @if (! $allowPassword)
+                    <div class="rounded-3 p-3 mb-3" style="background:#f5faf9;border:1px solid #dfece9;">
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="bi bi-shield-check mt-1" style="color:#008B5E;font-size:1rem;"></i>
+                            <div>
+                                <div class="fw-semibold" style="font-size:.82rem;color:#096781;">Autentikasi Akun Google</div>
+                                <div class="text-muted" style="font-size:.76rem;line-height:1.5;">
+                                    Gunakan email resmi yang telah terdaftar pada sistem internal STIT Madani Yogyakarta.
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                </div>
+                @endif
 
-                <div class="d-flex align-items-center justify-content-between mb-4">
-                    <div class="form-check mb-0">
-                        <input class="form-check-input" type="checkbox" name="remember" id="remember">
-                        <label class="form-check-label small text-secondary" for="remember">Ingat saya</label>
+                <a href="{{ route('login.google') }}" class="auth-google-btn w-100">
+                    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+                        <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.6 32.6 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
+                        <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+                        <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+                        <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C41 35.5 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/>
+                    </svg>
+                    <span>Masuk dengan Google</span>
+                </a>
+
+                @if (! $allowPassword)
+                    <div class="d-flex flex-column gap-2 mt-4 pt-3 border-top" style="border-color:#eef3f2 !important;font-size:.76rem;color:#6c8280;">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-check-circle-fill" style="color:#008B5E;"></i>
+                            <span>Masuk sekali klik tanpa kata sandi</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-check-circle-fill" style="color:#008B5E;"></i>
+                            <span>Hanya akun internal aktif yang dapat mengakses portal</span>
+                        </div>
                     </div>
-                    <span class="small text-muted" style="font-size:.75rem">Lupa akses? Hubungi admin</span>
-                </div>
+                @endif
+            @endif
 
-                <button type="submit" class="btn auth-submit w-100" id="loginSubmit">
-                    <span class="submit-label">
-                        <i class="bi bi-box-arrow-in-right me-1"></i> Masuk ke Portal
-                    </span>
-                    <span class="submit-loading d-none">
-                        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                        Memverifikasi...
-                    </span>
-                </button>
-            </form>
+            @if ($allowGoogle && $allowPassword)
+                <div class="auth-divider">atau</div>
+            @endif
+
+            @if ($allowPassword)
+                <form method="POST" action="{{ route('login.attempt') }}" id="loginForm" novalidate>
+                    @csrf
+                    <div class="mb-3">
+                        <label for="email" class="form-label small fw-medium text-secondary">Email</label>
+                        <div class="auth-input-group">
+                            <i class="bi bi-envelope auth-input-icon"></i>
+                            <input type="email" name="email" id="email" value="{{ old('email') }}"
+                                   class="form-control auth-input" required autofocus autocomplete="username"
+                                   placeholder="Masukkan email">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label small fw-medium text-secondary">Kata Sandi</label>
+                        <div class="auth-input-group">
+                            <i class="bi bi-lock auth-input-icon"></i>
+                            <input type="password" name="password" id="password"
+                                   class="form-control auth-input" required autocomplete="current-password"
+                                   placeholder="Masukkan kata sandi">
+                            <button type="button" class="auth-toggle-pw" id="togglePassword"
+                                    aria-label="Tampilkan atau sembunyikan kata sandi">
+                                <i class="bi bi-eye" id="togglePasswordIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-between mb-4">
+                        <div class="form-check mb-0">
+                            <input class="form-check-input" type="checkbox" name="remember" id="remember">
+                            <label class="form-check-label small text-secondary" for="remember">Ingat saya</label>
+                        </div>
+                        <span class="small text-muted" style="font-size:.75rem">Lupa akses? Hubungi admin</span>
+                    </div>
+
+                    <button type="submit" class="btn auth-submit w-100" id="loginSubmit">
+                        <span class="submit-label">
+                            <i class="bi bi-box-arrow-in-right me-1"></i> Masuk ke Portal
+                        </span>
+                        <span class="submit-loading d-none">
+                            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                            Memverifikasi...
+                        </span>
+                    </button>
+                </form>
+            @endif
+
+            @if (! $allowPassword && ! $allowGoogle)
+                <div class="alert alert-warning d-flex align-items-center gap-2 py-2 px-3 rounded-3 mb-0" style="font-size:.82rem">
+                    <i class="bi bi-shield-exclamation flex-shrink-0"></i>
+                    <span>Seluruh metode login sedang dinonaktifkan oleh administrator.</span>
+                </div>
+            @endif
 
             <p class="text-center text-muted mt-4 mb-0" style="font-size:.72rem">
                 &copy; {{ date('Y') }} STIT Madani Yogyakarta

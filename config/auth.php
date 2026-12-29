@@ -112,4 +112,19 @@ return [
 
     'password_timeout' => 10800,
 
+    /*
+    |--------------------------------------------------------------------------
+    | Metode Login Aktif
+    |--------------------------------------------------------------------------
+    |
+    | Atur true/false di sini (atau lewat .env) untuk mengaktifkan atau
+    | menonaktifkan metode login email+password dan Google OAuth.
+    |
+    */
+
+    'methods' => [
+        'password' => filter_var(env('AUTH_LOGIN_PASSWORD', true), FILTER_VALIDATE_BOOLEAN),
+        'google' => filter_var(env('AUTH_LOGIN_GOOGLE', false), FILTER_VALIDATE_BOOLEAN),
+    ],
+
 ];

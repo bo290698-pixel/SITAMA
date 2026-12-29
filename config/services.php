@@ -36,4 +36,10 @@ return [
         'credentials_path' => env('GOOGLE_CALENDAR_CREDENTIALS', storage_path('app/google-calendar-service-account.json')),
     ],
 
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI'),
+    ],
+
 ];

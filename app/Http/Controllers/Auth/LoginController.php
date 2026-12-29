@@ -4,10 +4,13 @@ namespace App\Http\Controllers\Auth;
 
 use App\Core\Audit\Audit;
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -26,28 +29,51 @@ class LoginController extends Controller
 
     public function login(Request $request): RedirectResponse
     {
+        if (! config('auth.methods.password')) {
+            return redirect()->route('login')->withErrors([
+                'email' => 'Login menggunakan email dan kata sandi sedang dinonaktifkan.',
+            ]);
+        }
+
         $credentials = $request->validate([
-            'email' => ['required', 'string', 'email'],
-            'password' => ['required', 'string'],
+            'email' => ['required', 'string', 'email', 'max:190'],
+            'password' => ['required', 'string', 'min:1', 'max:255'],
         ], [
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'password.required' => 'Kata sandi wajib diisi.',
         ]);
 
-        $this->ensureNotThrottled($request, $credentials['email']);
+        $email = strtolower(trim($credentials['email']));
 
-        $remember = $request->boolean('remember');
+        $this->ensureNotThrottled($request, $email);
 
-        if (! Auth::attempt(['email' => $credentials['email'], 'password' => $credentials['password'], 'is_active' => true], $remember)) {
-            RateLimiter::hit($this->throttleKey($request, $credentials['email']), 60);
+        if (! str_ends_with($email, '@stitmadani.ac.id')) {
+            RateLimiter::hit($this->throttleKey($request, $email), 900);
+            RateLimiter::hit($this->ipThrottleKey($request), 900);
+
+            Audit::log('auth.login.failed', properties: ['email' => $email]);
 
             throw ValidationException::withMessages([
-                'email' => 'Email atau kata sandi salah.',
+                'email' => 'Anda tidak dapat login',
             ]);
         }
 
-        RateLimiter::clear($this->throttleKey($request, $credentials['email']));
+        $remember = $request->boolean('remember');
+
+        if (! Auth::attempt(['email' => $email, 'password' => $credentials['password'], 'is_active' => true], $remember)) {
+            RateLimiter::hit($this->throttleKey($request, $email), 900);
+            RateLimiter::hit($this->ipThrottleKey($request), 900);
+
+            Audit::log('auth.login.failed', properties: ['email' => $email]);
+
+            throw ValidationException::withMessages([
+                'email' => 'Username atau password salah',
+            ]);
+        }
+
+        RateLimiter::clear($this->throttleKey($request, $email));
+        RateLimiter::clear($this->ipThrottleKey($request));
 
         $request->session()->regenerate();
 
@@ -55,6 +81,101 @@ class LoginController extends Controller
         $user->forceFill(['last_login_at' => now()])->save();
 
         Audit::log('auth.login', subject: $user);
+
+        return redirect()->intended(route('portal'));
+    }
+
+    public function redirectToGoogle(Request $request): RedirectResponse
+    {
+        if (! config('auth.methods.google')) {
+            return $this->googleFailedResponse();
+        }
+
+        $clientId = (string) config('services.google.client_id');
+        $clientSecret = (string) config('services.google.client_secret');
+        $redirectUri = (string) (config('services.google.redirect') ?: route('login.google.callback'));
+
+        if ($clientId === '' || $clientSecret === '') {
+            return $this->googleFailedResponse();
+        }
+
+        $state = Str::random(40);
+        $request->session()->put('google_oauth_state', $state);
+
+        $query = http_build_query([
+            'client_id' => $clientId,
+            'redirect_uri' => $redirectUri,
+            'response_type' => 'code',
+            'scope' => 'openid email profile',
+            'state' => $state,
+            'prompt' => 'select_account',
+        ]);
+
+        return redirect()->away('https://accounts.google.com/o/oauth2/v2/auth?' . $query);
+    }
+
+    public function handleGoogleCallback(Request $request): RedirectResponse
+    {
+        if (! config('auth.methods.google')) {
+            return $this->googleFailedResponse();
+        }
+
+        $expectedState = $request->session()->pull('google_oauth_state');
+        if (! $expectedState || ! hash_equals((string) $expectedState, (string) $request->query('state'))) {
+            return $this->googleFailedResponse();
+        }
+
+        $code = (string) $request->query('code');
+        if ($code === '') {
+            return $this->googleFailedResponse();
+        }
+
+        $redirectUri = (string) (config('services.google.redirect') ?: route('login.google.callback'));
+
+        $tokenRes = Http::asForm()->timeout(15)->post('https://oauth2.googleapis.com/token', [
+            'code' => $code,
+            'client_id' => config('services.google.client_id'),
+            'client_secret' => config('services.google.client_secret'),
+            'redirect_uri' => $redirectUri,
+            'grant_type' => 'authorization_code',
+        ]);
+
+        $accessToken = $tokenRes->json('access_token');
+        if (! $tokenRes->ok() || ! $accessToken) {
+            return $this->googleFailedResponse();
+        }
+
+        $infoRes = Http::withToken($accessToken)->timeout(15)->get('https://www.googleapis.com/oauth2/v2/userinfo');
+        if (! $infoRes->ok()) {
+            return $this->googleFailedResponse();
+        }
+
+        $googleId = (string) $infoRes->json('id');
+        $email = strtolower(trim((string) $infoRes->json('email')));
+        $verified = (bool) $infoRes->json('verified_email', true);
+
+        if ($googleId === '' || $email === '' || ! $verified || ! str_ends_with($email, '@stitmadani.ac.id')) {
+            return $this->googleFailedResponse();
+        }
+
+        $user = User::where('google_id', $googleId)->first()
+            ?? User::whereRaw('LOWER(email) = ?', [$email])->first();
+
+        if (! $user || ! $user->isActive() || (! empty($user->google_id) && $user->google_id !== $googleId)) {
+            Audit::log('auth.login.google_failed', subject: $user, properties: ['email' => $email]);
+            return $this->googleFailedResponse();
+        }
+
+        $updates = ['last_login_at' => now()];
+        if (empty($user->google_id)) {
+            $updates['google_id'] = $googleId;
+        }
+        $user->forceFill($updates)->save();
+
+        Auth::login($user, true);
+        $request->session()->regenerate();
+
+        Audit::log('auth.login.google', subject: $user);
 
         return redirect()->intended(route('portal'));
     }
@@ -71,21 +192,39 @@ class LoginController extends Controller
         return redirect()->route('login');
     }
 
+    private function googleFailedResponse(): RedirectResponse
+    {
+        return redirect()->route('login')->withErrors([
+            'email' => 'Anda tidak dapat login',
+        ]);
+    }
+
     private function ensureNotThrottled(Request $request, string $email): void
     {
-        $key = $this->throttleKey($request, $email);
+        $keys = [
+            $this->throttleKey($request, $email),
+            $this->ipThrottleKey($request),
+        ];
 
-        if (RateLimiter::tooManyAttempts($key, 5)) {
-            $seconds = RateLimiter::availableIn($key);
+        foreach ($keys as $key) {
+            if (RateLimiter::tooManyAttempts($key, 5)) {
+                $seconds = RateLimiter::availableIn($key);
+                $minutes = (int) ceil($seconds / 60);
 
-            throw ValidationException::withMessages([
-                'email' => "Terlalu banyak percobaan login. Coba lagi dalam {$seconds} detik.",
-            ]);
+                throw ValidationException::withMessages([
+                    'email' => "Terlalu banyak percobaan login (maksimal 5x). Coba lagi dalam {$minutes} menit ({$seconds} detik).",
+                ]);
+            }
         }
     }
 
     private function throttleKey(Request $request, string $email): string
     {
-        return 'login:' . strtolower($email) . '|' . $request->ip();
+        return 'login:' . strtolower(trim($email)) . '|' . $request->ip();
+    }
+
+    private function ipThrottleKey(Request $request): string
+    {
+        return 'login:ip|' . $request->ip();
     }
 }
