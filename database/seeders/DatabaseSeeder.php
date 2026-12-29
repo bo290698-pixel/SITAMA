@@ -56,7 +56,7 @@ class DatabaseSeeder extends Seeder
 
         // Akun superadmin awal (kredensial produksi diganti saat go-live)
         $admin = User::firstOrCreate(
-            ['email' => 'admin@stitma.local'],
+            ['email' => 'itsupport@stitmadani.ac.id'],
             [
                 'name' => 'Administrator STITMA',
                 'password' => Hash::make(env('SEED_ADMIN_PASSWORD', 'GantiSandiInilah#2027')),
@@ -93,6 +93,6 @@ class DatabaseSeeder extends Seeder
         ]);
         $kontrolingAdmin->permissions()->sync(Permission::where('module_slug', 'kontroling')->pluck('id'));
 
-        $this->command?->info('Seed selesai. Login: admin@stitma.local / SEED_ADMIN_PASSWORD (default: GantiSandiInilah#2027)');
+        $this->command?->info('Seed selesai. Login: itsupport@stitmadani.ac.id / SEED_ADMIN_PASSWORD (default: GantiSandiInilah#2027)');
     }
 }

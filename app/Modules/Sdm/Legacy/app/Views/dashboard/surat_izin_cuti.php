@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $isCuti = stripos($izin['jenis_izin'] ?? '', 'cuti') !== false;
 $judulSurat = $isCuti ? 'SURAT IZIN CUTI' : 'SURAT IZIN TIDAK MASUK KERJA';
 $kodeSurat = $isCuti ? 'j.b' : 'j.a';
@@ -48,7 +48,8 @@ $ketuaNip = trim((string) ($surat_settings['surat_ketua_unit_nip'] ?? ''));
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($judulSurat . ' - ' . $namaLengkap); ?></title>
-    <link rel="shortcut icon" href="<?= legacy_sdm_url('img/logo.png'); ?>" type="image/x-icon">
+    <link rel="icon" href="/images/logo-stitma.jpg" type="image/jpeg">
+    <link rel="shortcut icon" href="/images/logo-stitma.jpg" type="image/jpeg">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         @page {

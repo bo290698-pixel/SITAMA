@@ -88,15 +88,15 @@ class LoginController extends Controller
     public function redirectToGoogle(Request $request): RedirectResponse
     {
         if (! config('auth.methods.google')) {
-            return $this->googleFailedResponse();
+            return $this->googleFailedResponse('disabled');
         }
 
         $clientId = (string) config('services.google.client_id');
         $clientSecret = (string) config('services.google.client_secret');
-        $redirectUri = (string) (config('services.google.redirect') ?: route('login.google.callback'));
+        $redirectUri = $this->resolveGoogleRedirectUri($request);
 
         if ($clientId === '' || $clientSecret === '') {
-            return $this->googleFailedResponse();
+            return $this->googleFailedResponse('missing_credentials');
         }
 
         $state = Str::random(40);
@@ -117,20 +117,20 @@ class LoginController extends Controller
     public function handleGoogleCallback(Request $request): RedirectResponse
     {
         if (! config('auth.methods.google')) {
-            return $this->googleFailedResponse();
+            return $this->googleFailedResponse('disabled');
         }
 
         $expectedState = $request->session()->pull('google_oauth_state');
         if (! $expectedState || ! hash_equals((string) $expectedState, (string) $request->query('state'))) {
-            return $this->googleFailedResponse();
+            return $this->googleFailedResponse('invalid_state');
         }
 
         $code = (string) $request->query('code');
         if ($code === '') {
-            return $this->googleFailedResponse();
+            return $this->googleFailedResponse('missing_code');
         }
 
-        $redirectUri = (string) (config('services.google.redirect') ?: route('login.google.callback'));
+        $redirectUri = $this->resolveGoogleRedirectUri($request);
 
         $tokenRes = Http::asForm()->timeout(15)->post('https://oauth2.googleapis.com/token', [
             'code' => $code,
@@ -142,12 +142,12 @@ class LoginController extends Controller
 
         $accessToken = $tokenRes->json('access_token');
         if (! $tokenRes->ok() || ! $accessToken) {
-            return $this->googleFailedResponse();
+            return $this->googleFailedResponse('token_failed', ['status' => $tokenRes->status()]);
         }
 
         $infoRes = Http::withToken($accessToken)->timeout(15)->get('https://www.googleapis.com/oauth2/v2/userinfo');
         if (! $infoRes->ok()) {
-            return $this->googleFailedResponse();
+            return $this->googleFailedResponse('userinfo_failed', ['status' => $infoRes->status()]);
         }
 
         $googleId = (string) $infoRes->json('id');
@@ -155,15 +155,14 @@ class LoginController extends Controller
         $verified = (bool) $infoRes->json('verified_email', true);
 
         if ($googleId === '' || $email === '' || ! $verified || ! str_ends_with($email, '@stitmadani.ac.id')) {
-            return $this->googleFailedResponse();
+            return $this->googleFailedResponse('invalid_email_or_domain', ['email' => $email]);
         }
 
         $user = User::where('google_id', $googleId)->first()
             ?? User::whereRaw('LOWER(email) = ?', [$email])->first();
 
         if (! $user || ! $user->isActive() || (! empty($user->google_id) && $user->google_id !== $googleId)) {
-            Audit::log('auth.login.google_failed', subject: $user, properties: ['email' => $email]);
-            return $this->googleFailedResponse();
+            return $this->googleFailedResponse('user_rejected', ['email' => $email], $user);
         }
 
         $updates = ['last_login_at' => now()];
@@ -192,8 +191,20 @@ class LoginController extends Controller
         return redirect()->route('login');
     }
 
-    private function googleFailedResponse(): RedirectResponse
+    private function resolveGoogleRedirectUri(Request $request): string
     {
+        $configured = trim((string) config('services.google.redirect'));
+        if ($configured !== '' && parse_url($configured, PHP_URL_HOST) === $request->getHost()) {
+            return $configured;
+        }
+
+        return route('login.google.callback');
+    }
+
+    private function googleFailedResponse(string $reason = 'unknown', array $extra = [], ?User $user = null): RedirectResponse
+    {
+        Audit::log('auth.login.google_failed', subject: $user, properties: ['reason' => $reason] + $extra);
+
         return redirect()->route('login')->withErrors([
             'email' => 'Anda tidak dapat login',
         ]);

@@ -1188,152 +1188,143 @@
 </div>
 
 <!-- MODAL USER: TAMBAH ABSEN PRESENSI (LOKASI & MAP) -->
-<div id="userAbsenModal" class="modal-overlay" style="z-index: 1200; display: none; background: rgba(0,0,0,0.4); backdrop-filter: blur(4px);">
-    <div class="modal-content" style="max-width: 620px; width: 95%; border-radius: 14px; overflow: hidden; box-shadow: 0 20px 45px rgba(0,0,0,0.25);">
-        <div class="modal-header" style="background: linear-gradient(135deg, #0d3b38, #0a2e2c); color: white; padding: 14px 22px;">
-            <h4 id="userAbsenTitle" style="margin: 0; font-size: 0.95rem; display: flex; align-items: center; gap: 8px;">
-                <i class="fas fa-location-dot"></i> Presensi Berbasis Lokasi
+<div id="userAbsenModal" class="modal-overlay" style="z-index: 1200; display: none; background: rgba(7, 36, 42, 0.48); backdrop-filter: blur(4px);">
+    <div class="modal-content" style="max-width: 620px; width: 95%; border-radius: 16px; overflow: hidden; box-shadow: 0 24px 56px rgba(7, 36, 42, 0.28); border: 1px solid #dfece9;">
+        <div class="modal-header" style="background: linear-gradient(90deg, #096781 0%, #008B5E 100%); color: white; padding: 14px 20px;">
+            <h4 id="userAbsenTitle" style="margin: 0; font-size: 0.95rem; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+                <i class="fas fa-location-dot"></i> Presensi Lokasi
             </h4>
-            <button class="btn-close-modal" onclick="closeUserAbsenModal()" style="color: white; font-size: 1.2rem; cursor: pointer; background: none; border: none;">&times;</button>
+            <button type="button" class="btn-close-modal" onclick="closeUserAbsenModal()" style="color: white; font-size: 1.25rem; cursor: pointer; background: none; border: none; line-height: 1;">&times;</button>
         </div>
         <form id="form-user-absen" onsubmit="event.preventDefault(); submitUserAbsenForm()" style="background: white; margin: 0;">
-            <div class="modal-body" style="padding: 18px 22px; max-height: 75vh; overflow-y: auto;">
+            <div class="modal-body" style="padding: 18px 20px; max-height: 75vh; overflow-y: auto;">
                 
                 <?php 
                     $todayStatus = $stats['today']['status_kehadiran'] ?? '';
                     $isIzinCutiToday = in_array($todayStatus, ['Izin', 'Sakit', 'Cuti']);
                 ?>
                 <?php if ($isIzinCutiToday): ?>
-                <div style="background: #fff3cd; color: #856404; border: 1px solid #ffeeba; padding: 12px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 0.82rem; display: flex; align-items: center; gap: 10px;">
-                    <i class="fas fa-exclamation-triangle" style="font-size: 1.1rem; color: #d39e00;"></i>
-                    <div>
-                        <strong>Perhatian:</strong> Hari ini Anda tercatat sedang <strong><?= $todayStatus; ?></strong> resmi (Approved). Presensi mandiri (GPS) dinonaktifkan untuk mencegah ketimpangan data kehadiran.
-                    </div>
+                <div style="background: #fff8e6; color: #8a5a00; border: 1px solid #f6e0a8; padding: 11px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 0.8rem; display: flex; align-items: center; gap: 10px;">
+                    <i class="fas fa-exclamation-triangle" style="font-size: 1.05rem; color: #d39e00;"></i>
+                    <div>Hari ini Anda tercatat <strong><?= $todayStatus; ?></strong> resmi. Presensi mandiri dinonaktifkan.</div>
                 </div>
                 <?php endif; ?>
 
-                <!-- Input Tanggal, Waktu Real-time, & Kategori Absen -->
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 14px;">
-                    <div class="form-group">
-                        <label style="display: block; margin-bottom: 4px; font-weight: 700; font-size: 0.72rem; color: #555;">TANGGAL PRESENSI <span style="color: #d32f2f;">*</span></label>
-                        <input type="date" class="form-control" id="absen-tanggal" name="tanggal" value="<?= date('Y-m-d'); ?>" min="<?= date('Y-m-d'); ?>" max="<?= date('Y-m-d'); ?>" readonly required style="padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; border: 1px solid #ddd; background: #f8faf9; font-weight: 600; color: #0d3b38; width: 100%; cursor: not-allowed;">
+                <!-- Input Tanggal, Waktu Real-time, & Kategori -->
+                <div class="m-grid-3" style="margin-bottom: 14px;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label style="display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.72rem; color: #4c6462;">Tanggal</label>
+                        <input type="date" class="form-control" id="absen-tanggal" name="tanggal" value="<?= date('Y-m-d'); ?>" min="<?= date('Y-m-d'); ?>" max="<?= date('Y-m-d'); ?>" readonly required style="height: 39px; padding: 0 12px; border-radius: 10px; font-size: 0.82rem; border: 1.5px solid #dbe6e4; background: #f2f6f5; font-weight: 600; color: #096781; width: 100%; box-sizing: border-box; cursor: not-allowed;">
                     </div>
-                    <div class="form-group">
-                        <label style="display: block; margin-bottom: 4px; font-weight: 700; font-size: 0.72rem; color: #555;">WAKTU PRESENSI <span style="color: #d32f2f;">*</span></label>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label style="display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.72rem; color: #4c6462;">Waktu</label>
                         <div style="position: relative;">
-                            <input type="text" class="form-control" id="absen-waktu" name="waktu" value="<?= date('H:i:s'); ?> WIB" readonly style="padding: 8px 30px 8px 12px; border-radius: 6px; font-size: 0.85rem; border: 1px solid #ddd; background: #f8faf9; font-weight: 700; color: #0d3b38; width: 100%; font-family: monospace; cursor: not-allowed;">
-                            <i class="fas fa-clock" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #0d3b38; font-size: 0.85rem;"></i>
+                            <input type="text" class="form-control" id="absen-waktu" name="waktu" value="<?= date('H:i:s'); ?> WIB" readonly style="height: 39px; padding: 0 32px 0 12px; border-radius: 10px; font-size: 0.82rem; border: 1.5px solid #dbe6e4; background: #f2f6f5; font-weight: 600; color: #096781; width: 100%; box-sizing: border-box; cursor: not-allowed;">
+                            <i class="fas fa-clock" style="position: absolute; right: 11px; top: 50%; transform: translateY(-50%); color: #096781; font-size: 0.82rem;"></i>
                         </div>
                     </div>
-                    <div class="form-group">
-                        <label style="display: block; margin-bottom: 4px; font-weight: 700; font-size: 0.72rem; color: #555;">KATEGORI ABSEN <span style="color: #d32f2f;">*</span></label>
-                        <select class="form-control" id="absen-kategori" name="kategori" required style="padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; border: 1px solid #ddd; width: 100%; font-weight: 600;">
-                            <option value="masuk">Presensi Masuk</option>
-                            <option value="pulang">Presensi Pulang</option>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label style="display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.72rem; color: #4c6462;">Kategori</label>
+                        <select class="form-control" id="absen-kategori" name="kategori" required style="height: 39px; padding: 0 12px; border-radius: 10px; font-size: 0.82rem; border: 1.5px solid #dbe6e4; background: #fbfdfd; color: #143836; width: 100%; box-sizing: border-box; font-weight: 600;">
+                            <option value="masuk">Masuk</option>
+                            <option value="pulang">Pulang</option>
                         </select>
                     </div>
                 </div>
 
-                <!-- Peta Deteksi Lokasi Absen -->
-                <div style="margin-bottom: 14px; border: 1px solid #c8e6c9; border-radius: 10px; overflow: hidden; background: #fafdfa;">
-                    <div style="padding: 9px 14px; background: #e4f1ef; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #c8e6c9; flex-wrap: wrap; gap: 8px;">
-                        <span style="font-size: 0.75rem; font-weight: 700; color: #1b5e20; display: flex; align-items: center; gap: 6px;">
-                            <i class="fas fa-map-marked-alt"></i> Peta Posisi Presensi (GPS Terkunci) <span style="color: #d32f2f;">*</span>
+                <!-- Peta Deteksi Lokasi -->
+                <div style="margin-bottom: 14px; border: 1.5px solid #dfece9; border-radius: 12px; overflow: hidden; background: #fbfdfd;">
+                    <div style="padding: 9px 14px; background: #f2f8f7; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #dfece9; flex-wrap: wrap; gap: 8px;">
+                        <span style="font-size: 0.76rem; font-weight: 700; color: #096781; display: flex; align-items: center; gap: 6px;">
+                            <i class="fas fa-map-location-dot" style="color: #008B5E;"></i> Lokasi GPS
                         </span>
-                        <button type="button" id="btn-detect-gps" onclick="detectUserLocationGps()" class="btn-save" style="font-size: 0.68rem; padding: 4px 10px; background: #14544f; border: none; border-radius: 4px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
-                            <i class="fas fa-crosshairs"></i> Refresh Titik GPS
+                        <button type="button" id="btn-detect-gps" onclick="detectUserLocationGps()" style="font-size: 0.72rem; padding: 5px 11px; background: #ffffff; color: #096781; border: 1px solid #ccebe3; border-radius: 8px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-weight: 600;">
+                            <i class="fas fa-crosshairs"></i> Perbarui Titik
                         </button>
                     </div>
 
                     <!-- Wadah Map Leaflet -->
-                    <div id="user-absen-map" style="width: 100%; height: 230px; background: #e0e0e0; position: relative;"></div>
+                    <div id="user-absen-map" style="width: 100%; height: 220px; background: #e8efee; position: relative;"></div>
                     
-                    <div style="padding: 8px 14px; font-size: 0.72rem; color: #555; background: #f8f9fa; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; border-top: 1px solid #eee;">
+                    <div style="padding: 8px 14px; font-size: 0.73rem; color: #4c6462; background: #f8fbfa; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; border-top: 1px solid #e6f0ee;">
                         <div style="display: flex; align-items: center; gap: 6px;">
                             <i id="user-geo-icon" class="fas fa-circle-exclamation" style="color: #f57c00;"></i>
                             <span id="user-geo-status" style="font-weight: 600;">Menunggu sinyal GPS...</span>
                         </div>
-                        <span id="user-distance-badge" class="badge" style="background: #f5f5f5; color: #757575; border: 1px solid #ddd; font-size: 0.65rem;">
+                        <span id="user-distance-badge" class="badge" style="background: #eef4f3; color: #5b7371; border: 1px solid #dbe6e4; font-size: 0.66rem;">
                             <i class="fas fa-location-dot"></i> Belum Terkunci
                         </span>
                     </div>
                 </div>
 
-                <!-- Section Foto Bukti Presensi: Kamera Depan & Kamera Belakang -->
-                <div style="margin-bottom: 14px; border: 1px solid #c8e6c9; border-radius: 10px; overflow: hidden; background: #fafdfa;">
-                    <div style="padding: 9px 14px; background: #e4f1ef; border-bottom: 1px solid #c8e6c9; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
-                        <span style="font-size: 0.75rem; font-weight: 700; color: #1b5e20; display: flex; align-items: center; gap: 6px;">
-                            <i class="fas fa-camera"></i> Foto Bukti Presensi (Kamera Depan & Belakang) <span style="color: #d32f2f;">*</span>
-                        </span>
-                        <span style="font-size: 0.65rem; color: #14544f; font-weight: 600;">
-                            <i class="fas fa-circle-exclamation"></i> Wajib ambil foto selfie wajah & suasana sekitar
+                <!-- Section Foto Bukti -->
+                <div style="margin-bottom: 14px; border: 1.5px solid #dfece9; border-radius: 12px; overflow: hidden; background: #fbfdfd;">
+                    <div style="padding: 9px 14px; background: #f2f8f7; border-bottom: 1px solid #dfece9; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
+                        <span style="font-size: 0.76rem; font-weight: 700; color: #096781; display: flex; align-items: center; gap: 6px;">
+                            <i class="fas fa-camera" style="color: #008B5E;"></i> Foto Bukti
                         </span>
                     </div>
 
                     <div style="padding: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
                         
-                        <!-- Slot 1: Kamera Depan (Selfie Wajah) -->
-                        <div style="border: 1px solid #e0e0e0; border-radius: 8px; padding: 10px; background: white; text-align: center; display: flex; flex-direction: column;">
-                            <div style="font-size: 0.75rem; font-weight: 700; color: #333; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 5px;">
-                                <i class="fas fa-user" style="color: #0d3b38;"></i> 1. Kamera Depan (Selfie) <span style="color: #d32f2f; font-weight: 700; font-size: 0.68rem;">* (Wajib)</span>
+                        <!-- Slot 1: Kamera Depan -->
+                        <div style="border: 1px solid #e6f0ee; border-radius: 10px; padding: 10px; background: white; text-align: center; display: flex; flex-direction: column;">
+                            <div style="font-size: 0.74rem; font-weight: 600; color: #143836; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                                <i class="fas fa-user" style="color: #008B5E;"></i> Kamera Depan
                             </div>
                             
-                            <!-- Preview Box Depan -->
-                            <div id="preview-box-depan" style="width: 100%; height: 160px; background: #f5f5f5; border-radius: 6px; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; border: 1px dashed #bbb;">
+                            <div id="preview-box-depan" style="width: 100%; height: 155px; background: #f6faf9; border-radius: 8px; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; border: 1.5px dashed #bfd6d2;">
                                 <video id="video-depan" autoplay playsinline style="width: 100%; height: 100%; object-fit: cover; display: none; transform: scaleX(-1);"></video>
                                 <img id="img-preview-depan" src="" alt="Preview Depan" style="width: 100%; height: 100%; object-fit: cover; display: none;">
-                                <div id="placeholder-depan" style="color: #999; font-size: 0.72rem; padding: 10px;">
-                                    <i class="fas fa-camera" style="font-size: 1.8rem; margin-bottom: 6px; display: block; color: #ccc;"></i>
-                                    Belum ada foto depan
+                                <div id="placeholder-depan" style="color: #889998; font-size: 0.72rem; padding: 10px;">
+                                    <i class="fas fa-camera" style="font-size: 1.65rem; margin-bottom: 6px; display: block; color: #b6cbc8;"></i>
+                                    Belum ada foto
                                 </div>
-                                <div id="badge-depan-ready" style="display: none; position: absolute; top: 6px; right: 6px; background: #14544f; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.62rem; font-weight: 600;">
+                                <div id="badge-depan-ready" style="display: none; position: absolute; top: 6px; right: 6px; background: #008B5E; color: white; padding: 2px 8px; border-radius: 999px; font-size: 0.62rem; font-weight: 600;">
                                     <i class="fas fa-check"></i> Siap
                                 </div>
                             </div>
 
-                            <!-- Actions Depan -->
                             <div style="margin-top: 8px; display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;">
-                                <button type="button" id="btn-start-depan" onclick="startCamera('depan')" style="font-size: 0.7rem; padding: 5px 11px; background: #0d3b38; color: white; border: none; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-weight: 600;">
-                                    <i class="fas fa-video"></i> Buka Kamera Depan
+                                <button type="button" id="btn-start-depan" onclick="startCamera('depan')" style="font-size: 0.72rem; padding: 6px 12px; background: linear-gradient(180deg, #008B5E 0%, #096781 100%); color: white; border: none; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font-weight: 600;">
+                                    <i class="fas fa-video"></i> Buka Kamera
                                 </button>
-                                <button type="button" id="btn-snap-depan" onclick="capturePhoto('depan')" style="display: none; font-size: 0.7rem; padding: 5px 12px; background: #e53935; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: 700;">
-                                    <i class="fas fa-camera-retro"></i> Jepret Foto
+                                <button type="button" id="btn-snap-depan" onclick="capturePhoto('depan')" style="display: none; font-size: 0.72rem; padding: 6px 14px; background: #d32f2f; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">
+                                    <i class="fas fa-camera-retro"></i> Jepret
                                 </button>
-                                <button type="button" id="btn-retake-depan" onclick="startCamera('depan')" style="display: none; font-size: 0.7rem; padding: 5px 10px; background: #f57c00; color: white; border: none; border-radius: 5px; cursor: pointer;">
-                                    <i class="fas fa-rotate"></i> Ulang
+                                <button type="button" id="btn-retake-depan" onclick="startCamera('depan')" style="display: none; font-size: 0.72rem; padding: 6px 12px; background: #f2f8f7; color: #096781; border: 1px solid #ccebe3; border-radius: 8px; cursor: pointer; font-weight: 600;">
+                                    <i class="fas fa-rotate"></i> Ulangi
                                 </button>
                             </div>
                         </div>
 
-                        <!-- Slot 2: Kamera Belakang (Suasana Sekitar / Lingkungan) -->
-                        <div style="border: 1px solid #e0e0e0; border-radius: 8px; padding: 10px; background: white; text-align: center; display: flex; flex-direction: column;">
-                            <div style="font-size: 0.75rem; font-weight: 700; color: #333; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 5px;">
-                                <i class="fas fa-street-view" style="color: #0d3b38;"></i> 2. Kamera Belakang (Lokasi/Sekitar) <span style="color: #d32f2f; font-weight: 700; font-size: 0.68rem;">* (Wajib)</span>
+                        <!-- Slot 2: Kamera Belakang -->
+                        <div style="border: 1px solid #e6f0ee; border-radius: 10px; padding: 10px; background: white; text-align: center; display: flex; flex-direction: column;">
+                            <div style="font-size: 0.74rem; font-weight: 600; color: #143836; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                                <i class="fas fa-image" style="color: #008B5E;"></i> Kamera Belakang
                             </div>
                             
-                            <!-- Preview Box Belakang -->
-                            <div id="preview-box-belakang" style="width: 100%; height: 160px; background: #f5f5f5; border-radius: 6px; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; border: 1px dashed #bbb;">
+                            <div id="preview-box-belakang" style="width: 100%; height: 155px; background: #f6faf9; border-radius: 8px; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; border: 1.5px dashed #bfd6d2;">
                                 <video id="video-belakang" autoplay playsinline style="width: 100%; height: 100%; object-fit: cover; display: none;"></video>
                                 <img id="img-preview-belakang" src="" alt="Preview Belakang" style="width: 100%; height: 100%; object-fit: cover; display: none;">
-                                <div id="placeholder-belakang" style="color: #999; font-size: 0.72rem; padding: 10px;">
-                                    <i class="fas fa-camera" style="font-size: 1.8rem; margin-bottom: 6px; display: block; color: #ccc;"></i>
-                                    Belum ada foto belakang
+                                <div id="placeholder-belakang" style="color: #889998; font-size: 0.72rem; padding: 10px;">
+                                    <i class="fas fa-camera" style="font-size: 1.65rem; margin-bottom: 6px; display: block; color: #b6cbc8;"></i>
+                                    Belum ada foto
                                 </div>
-                                <div id="badge-belakang-ready" style="display: none; position: absolute; top: 6px; right: 6px; background: #14544f; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.62rem; font-weight: 600;">
+                                <div id="badge-belakang-ready" style="display: none; position: absolute; top: 6px; right: 6px; background: #008B5E; color: white; padding: 2px 8px; border-radius: 999px; font-size: 0.62rem; font-weight: 600;">
                                     <i class="fas fa-check"></i> Siap
                                 </div>
                             </div>
 
-                            <!-- Actions Belakang -->
                             <div style="margin-top: 8px; display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;">
-                                <button type="button" id="btn-start-belakang" onclick="startCamera('belakang')" style="font-size: 0.7rem; padding: 5px 11px; background: #0d3b38; color: white; border: none; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-weight: 600;">
-                                    <i class="fas fa-video"></i> Buka Kamera Belakang
+                                <button type="button" id="btn-start-belakang" onclick="startCamera('belakang')" style="font-size: 0.72rem; padding: 6px 12px; background: linear-gradient(180deg, #008B5E 0%, #096781 100%); color: white; border: none; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font-weight: 600;">
+                                    <i class="fas fa-video"></i> Buka Kamera
                                 </button>
-                                <button type="button" id="btn-snap-belakang" onclick="capturePhoto('belakang')" style="display: none; font-size: 0.7rem; padding: 5px 12px; background: #e53935; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: 700;">
-                                    <i class="fas fa-camera-retro"></i> Jepret Foto
+                                <button type="button" id="btn-snap-belakang" onclick="capturePhoto('belakang')" style="display: none; font-size: 0.72rem; padding: 6px 14px; background: #d32f2f; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">
+                                    <i class="fas fa-camera-retro"></i> Jepret
                                 </button>
-                                <button type="button" id="btn-retake-belakang" onclick="startCamera('belakang')" style="display: none; font-size: 0.7rem; padding: 5px 10px; background: #f57c00; color: white; border: none; border-radius: 5px; cursor: pointer;">
-                                    <i class="fas fa-rotate"></i> Ulang
+                                <button type="button" id="btn-retake-belakang" onclick="startCamera('belakang')" style="display: none; font-size: 0.72rem; padding: 6px 12px; background: #f2f8f7; color: #096781; border: 1px solid #ccebe3; border-radius: 8px; cursor: pointer; font-weight: 600;">
+                                    <i class="fas fa-rotate"></i> Ulangi
                                 </button>
                             </div>
                         </div>
@@ -1345,19 +1336,19 @@
                 <input type="hidden" id="foto-depan-data" name="foto_depan" value="">
                 <input type="hidden" id="foto-belakang-data" name="foto_belakang" value="">
 
-                <!-- Hidden Input Koordinat GPS (Wajib terisi dari GPS aktif) -->
+                <!-- Hidden Input Koordinat GPS -->
                 <input type="hidden" id="user-loc-lat" name="latitude" value="">
                 <input type="hidden" id="user-loc-long" name="longitude" value="">
 
-                <div class="form-group" style="margin-bottom: 5px;">
-                    <label style="display: block; margin-bottom: 4px; font-weight: 700; font-size: 0.72rem; color: #555;">CATATAN / KETERANGAN (OPSIONAL)</label>
-                    <input type="text" class="form-control" id="absen-catatan" name="catatan" placeholder="Contoh: Presensi mobile di kampus..." style="padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; border: 1px solid #ddd; width: 100%;">
+                <div class="form-group" style="margin-bottom: 4px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.72rem; color: #4c6462;">Catatan</label>
+                    <input type="text" class="form-control" id="absen-catatan" name="catatan" placeholder="Tambahkan catatan jika perlu..." style="height: 39px; padding: 0 12px; border-radius: 10px; font-size: 0.82rem; border: 1.5px solid #dbe6e4; background: #fbfdfd; width: 100%; box-sizing: border-box;">
                 </div>
             </div>
-            <div class="modal-footer" style="padding: 12px 22px; background: #f8f9fa; display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid #eee;">
-                <button type="button" class="btn-cancel" onclick="closeUserAbsenModal()" style="padding: 7px 15px; border-radius: 6px; font-size: 0.8rem; border: 1px solid #ddd; background: white; cursor: pointer;">Batal</button>
-                <button type="submit" class="btn-save" id="btn-submit-absen" disabled style="background: #0d3b38; padding: 7px 18px; border-radius: 6px; font-size: 0.8rem; display: flex; align-items: center; gap: 6px; opacity: 0.6; cursor: not-allowed; transition: all 0.3s ease;">
-                    <i class="fas fa-lock"></i> Aktifkan GPS untuk Presensi
+            <div class="modal-footer" style="padding: 12px 20px; background: #fafcfb; display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid #eef3f2;">
+                <button type="button" class="btn-cancel" onclick="closeUserAbsenModal()" style="height: 38px; padding: 0 16px; border-radius: 10px; font-size: 0.8rem; font-weight: 600; border: 1px solid #dce7e5; background: #f2f6f5; color: #096781; cursor: pointer;">Batal</button>
+                <button type="submit" class="btn-save" id="btn-submit-absen" disabled style="background: linear-gradient(180deg, #008B5E 0%, #096781 100%); height: 38px; padding: 0 18px; border-radius: 10px; font-size: 0.8rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; opacity: 0.6; cursor: not-allowed; transition: all 0.25s ease;">
+                    <i class="fas fa-lock"></i> Aktifkan GPS
                 </button>
             </div>
         </form>
@@ -1948,8 +1939,8 @@ function detectUserLocationGps() {
                     btnSubmit.disabled = false;
                     btnSubmit.style.opacity = '1';
                     btnSubmit.style.cursor = 'pointer';
-                    btnSubmit.style.background = '#0d3b38';
-                    btnSubmit.innerHTML = '<i class="fas fa-check"></i> Simpan Presensi';
+                    btnSubmit.style.background = 'linear-gradient(180deg, #008B5E 0%, #096781 100%)';
+                    btnSubmit.innerHTML = '<i class="fas fa-check"></i> Simpan';
                 }
 
                 if (iconEl) {
@@ -1972,8 +1963,8 @@ function detectUserLocationGps() {
                     btnSubmit.disabled = false;
                     btnSubmit.style.opacity = '1';
                     btnSubmit.style.cursor = 'pointer';
-                    btnSubmit.style.background = '#1d7068';
-                    btnSubmit.innerHTML = '<i class="fas fa-briefcase"></i> Simpan (Dinas Luar)';
+                    btnSubmit.style.background = 'linear-gradient(180deg, #008B5E 0%, #096781 100%)';
+                    btnSubmit.innerHTML = '<i class="fas fa-check"></i> Simpan';
                 }
 
                 if (iconEl) {
@@ -2029,6 +2020,7 @@ let streamBelakang = null;
 
 async function startCamera(type) {
     const isFront = (type === 'depan');
+    const otherType = isFront ? 'belakang' : 'depan';
     const videoEl = document.getElementById(isFront ? 'video-depan' : 'video-belakang');
     const imgEl = document.getElementById(isFront ? 'img-preview-depan' : 'img-preview-belakang');
     const placeholderEl = document.getElementById(isFront ? 'placeholder-depan' : 'placeholder-belakang');
@@ -2036,6 +2028,36 @@ async function startCamera(type) {
     const btnStart = document.getElementById(isFront ? 'btn-start-depan' : 'btn-start-belakang');
     const btnSnap = document.getElementById(isFront ? 'btn-snap-depan' : 'btn-snap-belakang');
     const btnRetake = document.getElementById(isFront ? 'btn-retake-depan' : 'btn-retake-belakang');
+
+    // Wajib bergantian: matikan kamera slot lain yang sedang aktif agar tidak bentrok di HP
+    if ((isFront && streamBelakang) || (!isFront && streamDepan)) {
+        stopCamera(otherType);
+        const oVideo = document.getElementById(`video-${otherType}`);
+        const oImg = document.getElementById(`img-preview-${otherType}`);
+        const oPh = document.getElementById(`placeholder-${otherType}`);
+        const oBadge = document.getElementById(`badge-${otherType}-ready`);
+        const oStart = document.getElementById(`btn-start-${otherType}`);
+        const oSnap = document.getElementById(`btn-snap-${otherType}`);
+        const oRetake = document.getElementById(`btn-retake-${otherType}`);
+        const oData = document.getElementById(`foto-${otherType}-data`);
+        const hasPhoto = Boolean(oData && oData.value);
+
+        if (oVideo) { oVideo.srcObject = null; oVideo.style.display = 'none'; }
+        if (oSnap) oSnap.style.display = 'none';
+        if (hasPhoto) {
+            if (oImg) oImg.style.display = 'block';
+            if (oBadge) oBadge.style.display = 'inline-block';
+            if (oRetake) oRetake.style.display = 'inline-flex';
+            if (oStart) oStart.style.display = 'none';
+            if (oPh) oPh.style.display = 'none';
+        } else {
+            if (oImg) oImg.style.display = 'none';
+            if (oBadge) oBadge.style.display = 'none';
+            if (oRetake) oRetake.style.display = 'none';
+            if (oStart) { oStart.disabled = false; oStart.innerHTML = '<i class="fas fa-video"></i> Buka Kamera'; oStart.style.display = 'inline-flex'; }
+            if (oPh) oPh.style.display = 'block';
+        }
+    }
 
     // Hentikan stream yang sedang berjalan untuk slot ini jika ada
     stopCamera(type);
@@ -2071,7 +2093,7 @@ async function startCamera(type) {
             console.error('Kamera gagal diakses:', e2);
             if (btnStart) {
                 btnStart.disabled = false;
-                btnStart.innerHTML = `<i class="fas fa-video"></i> Buka Kamera ${isFront ? 'Depan' : 'Belakang'}`;
+                btnStart.innerHTML = '<i class="fas fa-video"></i> Buka Kamera';
             }
             alert('Tidak dapat mengakses kamera: ' + (e2.message || 'Izin kamera ditolak') + '.\nSilakan periksa izin akses kamera di pengaturan peramban perangkat Anda.');
             return;
@@ -2313,7 +2335,7 @@ function submitUserAbsenForm() {
         } else {
             if (btn) {
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-check"></i> Simpan Presensi';
+                btn.innerHTML = '<i class="fas fa-check"></i> Simpan';
             }
             const warnText = res?.message || 'Presensi tidak dapat diproses.';
             if (typeof showAlert === 'function') {
@@ -2327,7 +2349,7 @@ function submitUserAbsenForm() {
         if (typeof hideLoading === 'function') hideLoading();
         if (btn) {
             btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-check"></i> Simpan Presensi';
+            btn.innerHTML = '<i class="fas fa-check"></i> Simpan';
         }
         if (typeof showAlert === 'function') {
             showAlert('Gagal', err.message || 'Gagal menghubungi server.', 'error');

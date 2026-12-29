@@ -14,7 +14,7 @@
         body {
             font-family: 'Poppins', sans-serif;
             background:
-                linear-gradient(180deg, rgba(0, 139, 94, 0.80) 0%, rgba(9, 103, 129, 0.88) 100%),
+                linear-gradient(180deg, rgba(5, 36, 40, 0.82) 0%, rgba(9, 72, 88, 0.88) 100%),
                 url("{{ asset('images/background.jpg') }}") center center / cover no-repeat fixed;
             min-height: 100vh;
             margin: 0;
@@ -253,14 +253,134 @@
         }
         @media (max-width: 767.98px) {
             .portal-shell {
-                padding: 1rem;
+                zoom: 1;
+                min-height: 100dvh;
+                padding: .85rem;
                 align-items: flex-start;
             }
             .portal-header {
-                padding: 1.35rem 1.25rem;
+                padding: 1.15rem 1.1rem;
+            }
+            .portal-header-row {
+                flex-direction: column;
+                align-items: stretch !important;
+                gap: .95rem !important;
+            }
+            .portal-header-left {
+                gap: .8rem !important;
+                min-width: 0;
+                width: 100%;
+                align-items: center !important;
+            }
+            .portal-logo {
+                display: block;
+                width: 50px;
+                height: 50px;
+                border-radius: 14px;
+                flex-shrink: 0;
+            }
+            .portal-greeting {
+                font-size: .96rem !important;
+                line-height: 1.28 !important;
+                font-weight: 700 !important;
+            }
+            .portal-sub {
+                font-size: .72rem !important;
+                line-height: 1.35;
+                margin-top: 2px;
+            }
+            .portal-header-actions {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr;
+                gap: .6rem !important;
+                width: 100%;
+            }
+            .portal-header-actions form {
+                width: 100%;
+                min-width: 0;
+            }
+            .btn-logout {
+                width: 100%;
+                min-width: 0;
+                height: 40px;
+                padding: 0 .6rem;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: .4rem;
+                border-radius: 10px;
+                font-size: .76rem;
+                white-space: nowrap;
+            }
+            .btn-logout .d-none {
+                display: inline !important;
             }
             .portal-body {
-                padding: 1.35rem 1.25rem 1.5rem;
+                padding: 1.15rem 1rem 1.35rem;
+            }
+            .portal-body .row {
+                --bs-gutter-x: .65rem;
+                --bs-gutter-y: .65rem;
+            }
+            .portal-module,
+            .role-chip {
+                position: relative;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                padding: .95rem .65rem;
+                gap: .5rem;
+                min-height: 128px;
+                border-radius: 14px;
+            }
+            .portal-module .mc-icon,
+            .role-chip .rc-icon {
+                width: 42px;
+                height: 42px;
+                border-radius: 12px;
+                font-size: 1.15rem;
+            }
+            .portal-module .flex-grow-1,
+            .role-chip > span[style*="min-width:0"] {
+                width: 100%;
+                flex-grow: 0 !important;
+            }
+            .portal-module .text-truncate,
+            .role-chip .rc-desc {
+                white-space: normal;
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+                font-size: .68rem !important;
+                line-height: 1.35;
+                margin-top: 2px;
+            }
+            .portal-module .mc-check,
+            .role-chip .rc-check {
+                position: absolute;
+                top: 8px;
+                right: 9px;
+                margin-left: 0;
+                font-size: .95rem;
+            }
+            .portal-body {
+                display: flex;
+                flex-direction: column;
+            }
+            .portal-step-role {
+                order: 1;
+                margin-bottom: 1.25rem;
+            }
+            .portal-step-module {
+                order: 2;
+            }
+            .portal-step-module .mb-4 {
+                margin-bottom: 0 !important;
+            }
+            .portal-footer-meta {
+                order: 3;
             }
         }
     </style>
@@ -270,24 +390,28 @@
     <div class="portal-card">
         {{-- Header --}}
         <header class="portal-header">
-            <div class="d-flex justify-content-between align-items-center gap-3 position-relative" style="z-index:1">
-                <div class="d-flex align-items-center gap-3">
+            <div class="d-flex justify-content-between align-items-center gap-3 position-relative portal-header-row" style="z-index:1">
+                <div class="d-flex align-items-center gap-3 portal-header-left">
                     <img src="{{ asset('images/logo-stitma.jpg') }}" alt="Logo STITMA" class="portal-logo">
-                    <div>
-                        <div class="fw-semibold" style="font-size:1.05rem;line-height:1.3">
-                            Assalamualaikum, {{ auth()->user()->name }}
+                    <div style="min-width:0">
+                        <div class="fw-semibold portal-greeting" style="font-size:1.05rem;line-height:1.3">
+                            Assalamualaikum,<br> {{ auth()->user()->name }}
                         </div>
-                        <div style="font-size:.78rem;color:#c9e3e0">
-                            SITAMA &middot; Pilih modul dan peran untuk masuk ke dashboard
+                        <div class="portal-sub" style="font-size:.78rem;color:#c9e3e0">
+                            Pilih modul dan peran untuk masuk ke dashboard
                         </div>
                     </div>
                 </div>
-                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                <div class="d-flex align-items-center gap-2 flex-shrink-0 portal-header-actions">
                     <a href="{{ route('account.edit') }}" class="btn-logout text-decoration-none">
                         <i class="bi bi-person-gear"></i>
                         <span class="d-none d-sm-inline">Pengaturan Akun</span>
                     </a>
-                    <form method="POST" action="{{ route('logout') }}" class="flex-shrink-0">
+                    <form method="POST" action="{{ route('logout') }}" class="flex-shrink-0"
+                          data-confirm="Apakah Anda yakin ingin keluar dari sistem?"
+                          data-confirm-title="Konfirmasi Keluar"
+                          data-confirm-ok="Ya, Lanjutkan"
+                          data-confirm-danger="1">
                         @csrf
                         <button type="submit" class="btn-logout">
                             <i class="bi bi-box-arrow-right"></i>
@@ -301,6 +425,7 @@
         {{-- Body --}}
         <main class="portal-body">
             {{-- Langkah 1 --}}
+            <div class="portal-step-module">
             <div class="step-header">
                 <span class="step-badge active">1</span>
                 <span class="step-title">Pilih Modul</span>
@@ -308,7 +433,7 @@
 
             <div class="row g-3 mb-4">
                 @forelse ($modules as $slug => $module)
-                    <div class="col-12 col-sm-6">
+                    <div class="col-6 col-sm-6">
                         <button type="button" class="portal-module" data-module="{{ $slug }}"
                                 onclick="selectModule('{{ $slug }}')">
                             <div class="mc-icon"><i class="bi {{ $module['icon'] ?? 'bi-grid' }}"></i></div>
@@ -330,8 +455,10 @@
                     </div>
                 @endforelse
             </div>
+            </div>
 
             {{-- Langkah 2 --}}
+            <div class="portal-step-role">
             <div class="step-header">
                 <span class="step-badge" id="step2Badge">2</span>
                 <span class="step-title">Pilih Peran</span>
@@ -341,14 +468,14 @@
                 <div class="col-12">
                     <div class="role-empty d-flex align-items-center gap-2">
                         <i class="bi bi-info-circle flex-shrink-0"></i>
-                        <span>Pilih salah satu modul di atas terlebih dahulu untuk menampilkan peran yang tersedia.</span>
+                        <span>Pilih salah satu modul terlebih dahulu untuk menampilkan peran yang tersedia.</span>
                     </div>
                 </div>
             </div>
+            </div>
 
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4 pt-3 border-top"
+            <div class="portal-footer-meta d-flex justify-content-center align-items-center text-center mt-4 pt-3 border-top"
                  style="font-size:.73rem;color:#7c908e">
-                <span><i class="bi bi-shield-lock me-1"></i> Akses modul disesuaikan dengan hak akun Anda.</span>
                 <span>&copy; {{ date('Y') }} STIT Madani Yogyakarta</span>
             </div>
         </main>
@@ -361,8 +488,33 @@
     const roleDesc = {
         'superadmin': 'Kelola akun & pantau log seluruh modul',
         'admin': 'Kelola data, validasi & persetujuan',
-        'user': 'Presensi, izin & pengajuan pribadi',
+        'user': 'Akses layanan pegawai di modul ini',
         'viewer': 'Pantau laporan & rekap (lihat saja)',
+    };
+    const roleDescByModule = {
+        'sdm': {
+            'admin': 'Kelola data pegawai, presensi & persetujuan',
+            'user': 'Presensi, izin, cuti & profil pribadi',
+            'viewer': 'Pantau rekap kehadiran & statistik SDM',
+        },
+        'sarpras': {
+            'admin': 'Kelola inventaris, ruang, kawasan & verifikasi',
+            'user': 'Peminjaman barang/ruang & pengajuan barang',
+            'viewer': 'Pantau data inventaris & sirkulasi Sarpras',
+        },
+        'keuangan': {
+            'admin': 'Kelola anggaran, transaksi & persetujuan',
+            'user': 'Pengajuan dana & pantau status pribadi',
+            'viewer': 'Pantau laporan & ringkasan keuangan',
+        },
+        'kontroling': {
+            'admin': 'Kelola tugas, tindak lanjut & laporan terpadu',
+            'viewer': 'Pantau progres tugas & rekap lintas modul',
+        },
+        'cpanel': {
+            'superadmin': 'Kelola akun, hak akses & log aktivitas sistem',
+            'admin': 'Kelola akun & pantau aktivitas sistem',
+        },
     };
     const roleIcon = {
         'superadmin': 'bi-sliders',
@@ -396,12 +548,12 @@
         }
 
         area.innerHTML = roles.map(r => `
-            <div class="col-12 col-sm-6 col-lg-4">
+            <div class="col-6 col-sm-6 col-lg-4">
                 <button type="button" class="role-chip" onclick="pickRole(this, '${slug}', '${r.key}')">
                     <span class="rc-icon"><i class="bi ${roleIcon[r.key] || 'bi-person-badge'}"></i></span>
                     <span style="min-width:0">
                         <span class="rc-title d-block">${r.name}</span>
-                        <span class="rc-desc d-block">${roleDesc[r.key] || 'Masuk dengan peran ini'}</span>
+                        <span class="rc-desc d-block">${(roleDescByModule[slug] && roleDescByModule[slug][r.key]) || roleDesc[r.key] || 'Masuk dengan peran ini'}</span>
                     </span>
                     <i class="bi bi-check-circle-fill rc-check"></i>
                 </button>

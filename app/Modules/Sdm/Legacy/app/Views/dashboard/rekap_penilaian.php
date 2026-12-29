@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * View for Performance Evaluation Report Export
  * Variable $data is passed from DashboardController
@@ -8,6 +8,7 @@
 <html>
 <head>
     <meta charset="UTF-8">
+    <link rel="icon" href="/images/logo-stitma.jpg" type="image/jpeg">
     <style>
         .text-center { text-align: center; }
         .header-title { font-size: 1.4rem; font-weight: bold; margin-bottom: 5px; }

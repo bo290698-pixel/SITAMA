@@ -126,6 +126,14 @@
         padding: 13px 16px !important;
         flex-shrink: 0;
     }
+    .modal-content > form {
+        display: flex !important;
+        flex-direction: column !important;
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+        margin: 0 !important;
+    }
     .modal-body {
         padding: 14px 16px !important;
         overflow-y: auto !important;
@@ -363,21 +371,35 @@
         gap: 8px;
     }
     .header-left {
+        flex: 1;
         min-width: 0;
-        gap: 10px;
+        gap: 8px;
+        overflow: hidden;
     }
     .header-page-info {
+        flex: 1;
         min-width: 0;
     }
     .header-date {
-        font-size: 0.68rem !important;
+        font-size: 0.63rem !important;
+        letter-spacing: -0.01em;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        max-width: calc(100vw - 165px);
+        max-width: 100%;
     }
     .header-clock {
-        font-size: 0.78rem !important;
+        font-size: 0.76rem !important;
+    }
+    .user-area {
+        gap: 8px !important;
+        flex-shrink: 0;
+    }
+    #btn-notif-bell,
+    .user-area .avatar-circle {
+        width: 34px !important;
+        height: 34px !important;
+        font-size: 0.86rem !important;
     }
     #notif-popup,
     #profile-menu {

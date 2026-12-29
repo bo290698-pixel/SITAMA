@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?= csrf_token(); ?>">
     <title><?= $judul; ?></title>
-    <link rel="shortcut icon" href="<?= legacy_sdm_url('img/logo.png'); ?>" type="image/x-icon">
+    <link rel="icon" href="/images/logo-stitma.jpg" type="image/jpeg">
+    <link rel="shortcut icon" href="/images/logo-stitma.jpg" type="image/jpeg">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>

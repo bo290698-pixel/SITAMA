@@ -473,9 +473,21 @@ function confirmLogout(event) {
     event.preventDefault();
     const logoutUrl = event.currentTarget.href;
 
+    if (typeof window.sitamaConfirm === 'function') {
+        window.sitamaConfirm({
+            title: 'Konfirmasi Keluar',
+            message: 'Apakah Anda yakin ingin keluar dari sistem?',
+            confirmText: 'Ya, Lanjutkan',
+            danger: true
+        }).then((ok) => {
+            if (ok) window.location.href = logoutUrl;
+        });
+        return;
+    }
+
     showConfirm(
-        'Konfirmasi Logout',
-        'Apakah Anda yakin ingin keluar dari Sistem SDM?',
+        'Konfirmasi Keluar',
+        'Apakah Anda yakin ingin keluar dari sistem?',
         () => { window.location.href = logoutUrl; },
         'danger'
     );

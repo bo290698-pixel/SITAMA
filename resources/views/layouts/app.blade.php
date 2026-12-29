@@ -89,7 +89,11 @@
             @endcanany
 
             <div class="menu-label">Akun</div>
-            <form method="POST" action="{{ route('logout') }}">
+            <form method="POST" action="{{ route('logout') }}"
+                  data-confirm="Apakah Anda yakin ingin keluar dari sistem?"
+                  data-confirm-title="Konfirmasi Keluar"
+                  data-confirm-ok="Ya, Lanjutkan"
+                  data-confirm-danger="1">
                 @csrf
                 <button type="submit" class="nav-item w-100 border-0 bg-transparent text-start" style="color:#ff8a80">
                     <i class="bi bi-box-arrow-right"></i> <span>Keluar</span>

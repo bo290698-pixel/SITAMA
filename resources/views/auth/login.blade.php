@@ -263,6 +263,7 @@
                 height: 44px;
                 border-radius: 12px;
             }
+            .auth-brand-mid,
             .auth-brand-title,
             .auth-brand-desc,
             .auth-brand-features,
@@ -286,26 +287,22 @@
 <div class="auth-shell">
     <div class="auth-card">
         {{-- Panel Kiri: Branding --}}
-        <section class="auth-brand">
-            <div class="position-relative" style="z-index:1">
-                <div class="auth-brand-top d-flex align-items-center gap-3" style="margin-bottom:2.4rem;">
-                    <img src="{{ asset('images/logo-stitma.jpg') }}" alt="Logo STITMA" class="auth-brand-logo">
-                    <div>
-                        <div class="fw-bold" style="font-size:1.2rem;letter-spacing:.4px">MadaniONE</div>
-                        <div style="font-size:.78rem;color:#c9e3e0">STITMA Yogyakarta</div>
-                    </div>
+        <section class="auth-brand" style="justify-content:flex-start;">
+            <div class="auth-brand-top position-relative d-flex align-items-center gap-3" style="z-index:1;">
+                <img src="{{ asset('images/logo-stitma.jpg') }}" alt="Logo STITMA" class="auth-brand-logo">
+                <div>
+                    <div class="fw-bold" style="font-size:1.2rem;letter-spacing:.4px">Madani ONE</div>
+                    <div style="font-size:.78rem;color:#c9e3e0">Sistem Informasi Administrasi Terpadu</div>
                 </div>
-
-                <h2 class="auth-brand-title fw-bold mb-3" style="font-size:1.78rem;line-height:1.26;letter-spacing:-.02em;margin-top:0;">
-                    Sistem Administrasi Terintegrasi
-                </h2>
-                <p class="auth-brand-desc mb-0" style="font-size:.9rem;color:#dff3f0;line-height:1.72;border-left:3px solid rgba(255,255,255,.42);padding-left:.95rem;max-width:34ch;">
-                    Satu portal aman untuk mengelola layanan operasional kampus secara cepat, rapi, dan terpantau.
-                </p>
             </div>
 
-            <div class="auth-brand-footer position-relative pt-4" style="z-index:1;font-size:.74rem;color:#c4e3df;border-top:1px solid rgba(255,255,255,.16);">
-                <i class="bi bi-shield-lock me-1"></i> Akses internal dilindungi autentikasi &amp; audit trail.
+            <div class="auth-brand-mid position-relative" style="z-index:1;margin:auto 0;padding:1.25rem 0;">
+                <h2 class="auth-brand-title fw-bold mb-3" style="font-size:1.78rem;line-height:1.26;letter-spacing:-.02em;margin-top:0;">
+                    Sekolah Tinggi Ilmu Tarbiyah Madani Yogyakarta
+                </h2>
+                <p class="auth-brand-desc mb-0" style="font-size:.9rem;color:#dff3f0;line-height:1.72;border-left:3px solid rgba(255,255,255,.42);padding-left:.95rem;max-width:34ch;">
+                    "Satu portal aman untuk mengelola layanan operasional kampus secara cepat, rapi, dan terpantau."
+                </p>
             </div>
         </section>
 
@@ -315,13 +312,6 @@
                 <h1 class="h4 fw-semibold mb-1 auth-welcome-title" style="color:var(--primary-dark, #096781)">Selamat Datang</h1>
                 <p class="small text-muted mb-0 auth-welcome-desc">Masuk dengan akun terdaftar untuk melanjutkan ke portal modul.</p>
             </div>
-
-            @if ($errors->any())
-                <div class="alert alert-danger d-flex align-items-center gap-2 py-2 px-3 rounded-3 mb-3" style="font-size:.82rem">
-                    <i class="bi bi-exclamation-circle-fill flex-shrink-0"></i>
-                    <span>{{ $errors->first() }}</span>
-                </div>
-            @endif
 
             @php
                 $allowPassword = (bool) config('auth.methods.password', true);
@@ -408,7 +398,7 @@
 
                     <button type="submit" class="btn auth-submit w-100" id="loginSubmit">
                         <span class="submit-label">
-                            <i class="bi bi-box-arrow-in-right me-1"></i> Masuk ke Portal
+                            <i class="bi bi-box-arrow-in-right me-1"></i> Masuk
                         </span>
                         <span class="submit-loading d-none">
                             <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>

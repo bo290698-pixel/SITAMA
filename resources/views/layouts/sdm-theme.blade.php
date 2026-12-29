@@ -81,7 +81,11 @@
                     <a href="{{ route('account.edit') }}" target="_blank" rel="noopener" class="menu-item"><i class="fas fa-user-gear"></i> Setting Akun</a>
                     <a href="/portal" class="menu-item"><i class="fas fa-table-cells-large"></i> Pilih Modul</a>
                     <div style="border-top:1px solid #eee; margin:5px 0;"></div>
-                    <form method="POST" action="{{ route('logout') }}">
+                    <form method="POST" action="{{ route('logout') }}"
+                          data-confirm="Apakah Anda yakin ingin keluar dari sistem?"
+                          data-confirm-title="Konfirmasi Keluar"
+                          data-confirm-ok="Ya, Lanjutkan"
+                          data-confirm-danger="1">
                         @csrf
                         <button type="submit" class="menu-item logout" style="width:100%; border:none; background:none; text-align:left; cursor:pointer; font-family:inherit;">
                             <i class="fas fa-right-from-bracket"></i> Log Out

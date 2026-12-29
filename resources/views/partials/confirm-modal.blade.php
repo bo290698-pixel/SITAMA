@@ -22,10 +22,11 @@
         width: 100%;
         max-width: 410px;
         background: #ffffff;
-        border-radius: 18px;
+        border-radius: 16px;
         border: 1px solid #dfece9;
         box-shadow: 0 24px 60px rgba(7, 36, 42, 0.28);
-        padding: 24px 22px 20px;
+        padding: 0;
+        overflow: hidden;
         text-align: center;
         font-family: 'Poppins', sans-serif;
         transform: translateY(-10px) scale(0.96);
@@ -34,42 +35,69 @@
     .sitama-confirm-backdrop.is-open .sitama-confirm-card {
         transform: translateY(0) scale(1);
     }
+    .sitama-confirm-head {
+        background: linear-gradient(90deg, #096781 0%, #008B5E 100%);
+        color: #ffffff;
+        padding: 15px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        text-align: left;
+    }
+    .sitama-confirm-title {
+        margin: 0;
+        font-size: 0.96rem;
+        font-weight: 700;
+        color: #ffffff;
+    }
+    .sitama-confirm-close {
+        background: none;
+        border: none;
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 1.25rem;
+        line-height: 1;
+        cursor: pointer;
+        padding: 2px 4px;
+    }
+    .sitama-confirm-close:hover { color: #ffffff; }
+    .sitama-confirm-body {
+        padding: 24px 22px 20px;
+    }
     .sitama-confirm-icon {
-        width: 52px;
-        height: 52px;
-        border-radius: 14px;
-        margin: 0 auto 14px;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        margin: 0 auto 16px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.35rem;
-        background: #e6f6f2;
-        color: #008B5E;
+        font-size: 1.65rem;
+        font-weight: 700;
+        background: #008B5E;
+        color: #ffffff;
     }
     .sitama-confirm-icon.is-danger {
-        background: #fdecec;
-        color: #c62828;
-    }
-    .sitama-confirm-title {
-        margin: 0 0 6px;
-        font-size: 1rem;
-        font-weight: 700;
-        color: #143836;
+        background: #ef4444;
+        color: #ffffff;
     }
     .sitama-confirm-msg {
-        margin: 0 0 20px;
-        font-size: 0.82rem;
-        color: #6c8280;
+        margin: 0;
+        font-size: 0.88rem;
+        color: #3a5250;
         line-height: 1.55;
     }
     .sitama-confirm-actions {
+        padding: 13px 20px;
+        border-top: 1px solid #eef3f2;
+        background: #fafcfb;
         display: flex;
         gap: 10px;
         justify-content: center;
     }
     .sitama-confirm-btn {
-        flex: 1;
-        height: 40px;
+        height: 38px;
+        padding: 0 20px;
         border-radius: 10px;
         font-size: 0.82rem;
         font-weight: 600;
@@ -80,24 +108,26 @@
     }
     .sitama-confirm-btn:hover { opacity: 0.92; }
     .sitama-confirm-btn-cancel {
-        background: #f2f8f7;
-        color: #143836;
-        border: 1px solid #dfece9;
+        background: #f2f6f5;
+        color: #096781;
+        border: 1px solid #dce7e5;
     }
     .sitama-confirm-btn-ok {
         background: linear-gradient(180deg, #008B5E 0%, #096781 100%);
         color: #ffffff;
     }
-    .sitama-confirm-btn-ok.is-danger {
-        background: linear-gradient(180deg, #d32f2f 0%, #a32929 100%);
-    }
 </style>
 
 <div id="sitamaConfirmBackdrop" class="sitama-confirm-backdrop" role="dialog" aria-modal="true" aria-labelledby="sitamaConfirmTitle">
     <div class="sitama-confirm-card">
-        <div id="sitamaConfirmIcon" class="sitama-confirm-icon"><i class="fas fa-circle-question"></i></div>
-        <h4 id="sitamaConfirmTitle" class="sitama-confirm-title">Konfirmasi</h4>
-        <p id="sitamaConfirmMsg" class="sitama-confirm-msg"></p>
+        <div class="sitama-confirm-head">
+            <h4 id="sitamaConfirmTitle" class="sitama-confirm-title">Konfirmasi</h4>
+            <button type="button" id="sitamaConfirmClose" class="sitama-confirm-close" aria-label="Tutup">&times;</button>
+        </div>
+        <div class="sitama-confirm-body">
+            <div id="sitamaConfirmIcon" class="sitama-confirm-icon">!</div>
+            <p id="sitamaConfirmMsg" class="sitama-confirm-msg"></p>
+        </div>
         <div class="sitama-confirm-actions">
             <button type="button" id="sitamaConfirmCancel" class="sitama-confirm-btn sitama-confirm-btn-cancel">Batal</button>
             <button type="button" id="sitamaConfirmOk" class="sitama-confirm-btn sitama-confirm-btn-ok">Ya, Lanjutkan</button>
@@ -135,14 +165,11 @@
             const isDanger = Boolean(opts.danger);
             title.textContent = opts.title || (isDanger ? 'Konfirmasi Hapus' : 'Konfirmasi');
             msg.textContent = opts.message || 'Apakah Anda yakin ingin melanjutkan tindakan ini?';
-            okBtn.textContent = opts.confirmText || (isDanger ? 'Ya, Hapus' : 'Ya, Lanjutkan');
+            okBtn.textContent = opts.confirmText || 'Ya, Lanjutkan';
             cancelBtn.textContent = opts.cancelText || 'Batal';
 
             ico.classList.toggle('is-danger', isDanger);
-            ico.innerHTML = isDanger
-                ? '<i class="fas fa-triangle-exclamation"></i>'
-                : '<i class="fas fa-circle-question"></i>';
-            okBtn.classList.toggle('is-danger', isDanger);
+            ico.textContent = isDanger ? '!' : '?';
 
             bd.classList.add('is-open');
 
@@ -155,9 +182,11 @@
             const bd = document.getElementById('sitamaConfirmBackdrop');
             const okBtn = document.getElementById('sitamaConfirmOk');
             const cancelBtn = document.getElementById('sitamaConfirmCancel');
+            const closeBtn = document.getElementById('sitamaConfirmClose');
 
             if (okBtn) okBtn.addEventListener('click', () => closeConfirm(true));
             if (cancelBtn) cancelBtn.addEventListener('click', () => closeConfirm(false));
+            if (closeBtn) closeBtn.addEventListener('click', () => closeConfirm(false));
             if (bd) {
                 bd.addEventListener('click', (e) => {
                     if (e.target === bd) closeConfirm(false);
