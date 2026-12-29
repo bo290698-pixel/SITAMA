@@ -235,6 +235,39 @@
             lastScrollY = Math.max(0, curY);
         }, { passive: true });
     })();
+
+    // Auto-logout jika tidak ada aktivitas selama 15 menit
+    (function () {
+        const IDLE_LIMIT_MS = 15 * 60 * 1000;
+        let lastActivityAt = Date.now();
+        let isLoggingOut = false;
+
+        const resetIdle = () => {
+            if (!isLoggingOut) lastActivityAt = Date.now();
+        };
+
+        ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click'].forEach((evt) => {
+            window.addEventListener(evt, resetIdle, { passive: true });
+        });
+
+        setInterval(() => {
+            if (isLoggingOut) return;
+            if (Date.now() - lastActivityAt >= IDLE_LIMIT_MS) {
+                isLoggingOut = true;
+                const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+                fetch(@json(route('logout')), {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': token,
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    }
+                }).finally(() => {
+                    window.location.href = @json(route('login'));
+                });
+            }
+        }, 15000);
+    })();
 </script>
 @stack('scripts')
 @include('partials.loading-screen')

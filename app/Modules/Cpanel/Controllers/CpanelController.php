@@ -64,11 +64,20 @@ class CpanelController extends Controller
             ->limit(8)
             ->get();
 
+        $blockedIps = \App\Core\Security\IpBlacklist::query()
+            ->latest()
+            ->limit(8)
+            ->get();
+
+        $blockedIpTotal = \App\Core\Security\IpBlacklist::count();
+
         return view('modules.cpanel.dashboard', [
             'stats' => $stats,
             'modules' => $enabledModules,
             'moduleActivity' => $moduleActivity,
             'recentLogs' => $recentLogs,
+            'blockedIps' => $blockedIps,
+            'blockedIpTotal' => $blockedIpTotal,
         ]);
     }
 

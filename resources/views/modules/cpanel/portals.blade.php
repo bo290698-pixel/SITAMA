@@ -50,7 +50,7 @@
 @endpush
 
 @section('content')
-    <h2 class="page-title">Daftar Portal</h2>
+    @include('modules.cpanel._master-tabs')
 
     @if ($errors->any())
         <div style="background:#fdecec;color:#a32929;border:1px solid #f5cfcf;border-radius:10px;padding:12px 16px;font-size:0.82rem;margin-bottom:14px;">

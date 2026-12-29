@@ -7,7 +7,7 @@
 @endsection
 
 @section('content')
-    <h2 class="page-title">Daftar Akun</h2>
+    @include('modules.cpanel._master-tabs')
 
     <div class="card">
         {{-- Toolbar Filter & Aksi di Dalam Card --}}

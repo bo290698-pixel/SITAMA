@@ -68,40 +68,45 @@
         </a>
     </div>
 
-    {{-- 2 Kolom Ringkasan: Modul Aktif & Aktivitas Terbaru --}}
+    {{-- 2 Kolom Ringkasan: Daftar IP Terblokir & Aktivitas Terbaru --}}
     <div class="dashboard-flex-row">
         <div class="card flex-1">
             <div class="sdm-card-head">
-                <h4 class="card-title-sm" style="margin:0;">Ringkasan Modul</h4>
-                <span class="sdm-chip-muted">{{ count($modules) }} Aktif</span>
+                <h4 class="card-title-sm" style="margin:0;">Daftar IP Terblokir</h4>
+                <a href="{{ route('cpanel.blacklist') }}" style="font-size:0.74rem;font-weight:600;color:var(--primary);text-decoration:none;">
+                    Lihat semua ({{ $blockedIpTotal ?? 0 }}) <i class="fas fa-arrow-right" style="font-size:0.68rem;"></i>
+                </a>
             </div>
 
             <div class="table-container">
                 <table class="custom-table table-to-cards">
                     <thead>
                         <tr>
-                            <th>Modul</th>
-                            <th class="text-right">Aktivitas</th>
-                            <th class="text-right">Akses</th>
+                            <th>Alamat IP</th>
+                            <th>Alasan</th>
+                            <th class="text-right">Waktu</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach ($modules as $slug => $mod)
+                        @forelse ($blockedIps ?? [] as $ip)
                             <tr>
-                                <td>
-                                    <div style="font-weight:600;color:var(--primary-dark);">{{ $mod['name'] }}</div>
-                                    <div style="font-size:0.7rem;color:var(--text-muted);">{{ $mod['entry'] ?? '/' }}</div>
+                                <td data-label="Alamat IP">
+                                    <span style="font-weight:600;color:#c62828;font-family:monospace;">{{ $ip->ip_address }}</span>
                                 </td>
-                                <td class="text-right" style="font-weight:600;color:var(--primary);">
-                                    {{ $moduleActivity[$slug] ?? 0 }}
+                                <td data-label="Alasan" style="font-size:0.76rem;color:var(--text-muted);">
+                                    {{ \Illuminate\Support\Str::limit($ip->reason ?: 'Diblokir otomatis', 40) }}
                                 </td>
-                                <td class="text-right">
-                                    <a href="{{ $mod['entry'] ?? route('portal') }}" class="action-btn btn-edit" style="text-decoration:none;padding:4px 10px;font-size:0.72rem;" title="Buka {{ $mod['name'] }}">
-                                        Buka <i class="fas fa-arrow-right" style="margin-left:3px;font-size:0.65rem;"></i>
-                                    </a>
+                                <td data-label="Waktu" class="text-right" style="font-size:0.72rem;color:var(--text-muted);">
+                                    {{ optional($ip->created_at)->format('d M H:i') ?? '-' }}
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="3" class="text-center" style="padding:24px;color:var(--text-muted);">
+                                    Tidak ada IP terblokir saat ini.
+                                </td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
