@@ -2556,7 +2556,7 @@ function renderPegawaiTable() {
     if (info) {
         info.textContent = total === 0
             ? 'Menampilkan 0 dari 0 data'
-            : `Menampilkan ${start + 1}â€“${Math.min(end, total)} dari ${total} data`;
+            : `Menampilkan ${start + 1}-${Math.min(end, total)} dari ${total} data`;
     }
 
     const btnWrap = document.getElementById('pegawaiPageButtons');
@@ -4202,7 +4202,7 @@ function restoreAppState() {
 /**
  * Modal Bukti Foto Presensi GPS (Dual Kamera: Depan & Belakang)
  */
-function viewPresensiPhotos(masukDepan, masukBelakang, pulangDepan, pulangBelakang, tanggal, info) {
+function viewPresensiPhotos(masukDepan, masukBelakang, pulangDepan, pulangBelakang, tanggal, info, locInfo = null) {
     const modal = document.getElementById('modalPresensiFoto');
     if (!modal) {
         console.warn('modalPresensiFoto tidak ditemukan di DOM');
@@ -4211,8 +4211,44 @@ function viewPresensiPhotos(masukDepan, masukBelakang, pulangDepan, pulangBelaka
 
     const titleEl = document.getElementById('modal-foto-title');
     const infoEl = document.getElementById('modal-foto-info');
-    if (titleEl) titleEl.innerHTML = '<i class="fas fa-camera"></i> Bukti Foto Presensi GPS (' + (tanggal || 'Hari Ini') + ')';
-    if (infoEl) infoEl.innerText = info || '';
+    if (titleEl) titleEl.innerHTML = '<i class="fas fa-camera"></i> Bukti Presensi';
+    if (infoEl) infoEl.innerText = tanggal || '';
+
+    const escHtml = function (str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    };
+
+    const renderLocBadge = function (wrapId, locName, latLong) {
+        const el = document.getElementById(wrapId);
+        if (!el) return;
+        const cleanLoc = (locName && locName !== '-') ? locName.trim() : '';
+        const cleanCoords = (latLong && latLong !== '-') ? latLong.trim() : '';
+        if (!cleanLoc && !cleanCoords) {
+            el.style.display = 'none';
+            el.innerHTML = '';
+            return;
+        }
+        let html = '<i class="fas fa-location-dot"></i> ';
+        if (cleanLoc) html += escHtml(cleanLoc);
+        if (cleanCoords) {
+            const mapUrl = 'https://www.google.com/maps?q=' + encodeURIComponent(cleanCoords);
+            if (cleanLoc) html += ' &bull; ';
+            html += `<a href="${mapUrl}" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">${escHtml(cleanCoords)} <i class="fas fa-up-right-from-square" style="font-size: 0.62rem;"></i></a>`;
+        }
+        el.innerHTML = html;
+        el.style.display = 'inline-flex';
+        el.style.alignItems = 'center';
+        el.style.gap = '4px';
+    };
+
+    const loc = locInfo || {};
+    renderLocBadge('view-masuk-loc-wrap', loc.lokMasuk || '', loc.latLongMasuk || '');
+    renderLocBadge('view-pulang-loc-wrap', loc.lokPulang || '', loc.latLongPulang || '');
 
     const formatPhotoUrl = function (p) {
         if (!p || typeof p !== 'string') return null;

@@ -91,8 +91,9 @@
                 
                 <!-- Section 1: Presensi Masuk -->
                 <div style="margin-bottom: 18px; border: 1px solid #c8e6c9; border-radius: 10px; overflow: hidden; background: white;">
-                    <div style="background: #e4f1ef; padding: 8px 14px; border-bottom: 1px solid #c8e6c9; font-size: 0.78rem; font-weight: 700; color: #1b5e20; display: flex; align-items: center; gap: 6px;">
-                        <i class="fas fa-sign-in-alt" style="color: #14544f;"></i> Foto Presensi Masuk
+                    <div style="background: #e4f1ef; padding: 8px 14px; border-bottom: 1px solid #c8e6c9; font-size: 0.78rem; font-weight: 700; color: #1b5e20; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                        <span style="display: flex; align-items: center; gap: 6px;"><i class="fas fa-sign-in-alt" style="color: #14544f;"></i> Foto Presensi Masuk</span>
+                        <span id="view-masuk-loc-wrap" style="display: none; font-size: 0.7rem; font-weight: 600; color: #0d3b38;"></span>
                     </div>
                     <div style="padding: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
                         <!-- Depan Masuk -->
@@ -137,8 +138,9 @@
 
                 <!-- Section 2: Presensi Pulang -->
                 <div style="border: 1px solid #ffe0b2; border-radius: 10px; overflow: hidden; background: white;">
-                    <div style="background: #fff3e0; padding: 8px 14px; border-bottom: 1px solid #ffe0b2; font-size: 0.78rem; font-weight: 700; color: #e65100; display: flex; align-items: center; gap: 6px;">
-                        <i class="fas fa-sign-out-alt" style="color: #f57c00;"></i> Foto Presensi Pulang
+                    <div style="background: #fff3e0; padding: 8px 14px; border-bottom: 1px solid #ffe0b2; font-size: 0.78rem; font-weight: 700; color: #e65100; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                        <span style="display: flex; align-items: center; gap: 6px;"><i class="fas fa-sign-out-alt" style="color: #f57c00;"></i> Foto Presensi Pulang</span>
+                        <span id="view-pulang-loc-wrap" style="display: none; font-size: 0.7rem; font-weight: 600; color: #bf360c;"></span>
                     </div>
                     <div style="padding: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
                         <!-- Depan Pulang -->

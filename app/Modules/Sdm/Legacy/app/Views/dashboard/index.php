@@ -2752,8 +2752,12 @@ function confirmDeleteJabatan(id, name) {
         const search = document.getElementById('filter-laporan-search').value;
 
         showLoading();
-        fetch(`index.php?url=dashboard/get_report_data&tab=${currentLaporanTab}&month=${month}&year=${year}&unit=${unit}&search=${search}`)
-            .then(res => res.json())
+        const baseUrl = typeof getBaseUrl === 'function' ? getBaseUrl() : '';
+        fetch(`${baseUrl}index.php?url=dashboard/get_report_data&tab=${encodeURIComponent(currentLaporanTab)}&month=${encodeURIComponent(month)}&year=${encodeURIComponent(year)}&unit=${encodeURIComponent(unit)}&search=${encodeURIComponent(search)}`)
+            .then(async (res) => {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+            })
             .then(res => {
                 hideLoading();
                 if (res.success) {

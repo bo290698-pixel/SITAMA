@@ -1,18 +1,72 @@
 
 <!-- SECTION 1: DASHBOARD SAYA (USER) -->
 <div id="section-user-dashboard" class="view-section">
+    <style>
+        /* Konsistensi Tipografi Dashboard: Maksimal 3 ukuran (1.25rem, 0.88rem, 0.75rem) & 2 style (700 Bold, 500 Regular) */
+        #section-user-dashboard { font-style: normal; }
+        #section-user-dashboard .sdm-hero-title,
+        #section-user-dashboard .stat-info h3,
+        #section-user-dashboard .sdm-status-time {
+            font-size: 1.25rem !important;
+            font-weight: 700 !important;
+            line-height: 1.25 !important;
+        }
+        #section-user-dashboard .sdm-card-heading,
+        #section-user-dashboard .sdm-hero-badge,
+        #section-user-dashboard .sdm-absen-btn {
+            font-size: 0.88rem !important;
+            font-weight: 700 !important;
+            line-height: 1.3 !important;
+        }
+        #section-user-dashboard .sdm-hero-subtitle,
+        #section-user-dashboard .stat-info p,
+        #section-user-dashboard .sdm-status-label,
+        #section-user-dashboard .sdm-status-loc {
+            font-size: 0.75rem !important;
+            font-weight: 500 !important;
+            text-transform: none !important;
+            letter-spacing: 0 !important;
+            line-height: 1.35 !important;
+        }
+        .sdm-status-grid {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-top: 12px;
+        }
+        .sdm-status-divider { height: 34px; width: 1px; background: #dce5e2; }
+        .sdm-status-label { color: #6b7b79; margin-bottom: 2px; }
+        .sdm-status-time { color: #1b2e2b; }
+        .sdm-status-loc { color: #5f7a76; margin-top: 3px; }
+        .sdm-mobile-br { display: none; }
+        @media (min-width: 769px) {
+            #section-user-dashboard .sdm-hero-title { font-size: 1.5rem !important; }
+            #section-user-dashboard .sdm-hero-subtitle { font-size: 0.88rem !important; }
+        }
+        @media (max-width: 768px) {
+            .sdm-mobile-br { display: inline; }
+        }
+    </style>
+
+    <?php
+        $todayJamMasuk = (!empty($stats['today']['jam_masuk']) && $stats['today']['jam_masuk'] !== '-- : --' && $stats['today']['jam_masuk'] !== '00:00:00') ? $stats['today']['jam_masuk'] : '-';
+        $todayJamPulang = (!empty($stats['today']['jam_pulang']) && $stats['today']['jam_pulang'] !== '-- : --' && $stats['today']['jam_pulang'] !== '00:00:00') ? $stats['today']['jam_pulang'] : '-';
+        $todayLokMasuk = ($todayJamMasuk !== '-') ? format_lokasi_mesin($stats['today'], 'masuk') : '';
+        $todayLokPulang = ($todayJamPulang !== '-') ? format_lokasi_mesin($stats['today'], 'pulang') : '';
+    ?>
+
     <div class="sdm-hero-banner">
         <div class="sdm-hero-content">
-            <h2 class="sdm-hero-title">Assalamualaikum, <?= htmlspecialchars((string) ($user_name ?? 'Pengguna'), ENT_QUOTES, 'UTF-8'); ?></h2>
+            <h2 class="sdm-hero-title">Assalamualaikum, <br class="sdm-mobile-br"><?= htmlspecialchars((string) ($user_name ?? 'Pengguna'), ENT_QUOTES, 'UTF-8'); ?></h2>
             <p class="sdm-hero-subtitle">
-                Selamat datang di Modul SDM. NIP: <?= htmlspecialchars((string) ($pegawai['nip'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?>
+                NIP: <?= htmlspecialchars((string) ($pegawai['nip'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?>
                 <?php if (!empty($list_jabatan_aktif)): ?>
                     &middot; <?= htmlspecialchars((string) $list_jabatan_aktif[0]['nama_jabatan'], ENT_QUOTES, 'UTF-8'); ?> <?= htmlspecialchars((string) $list_jabatan_aktif[0]['nama_unit'], ENT_QUOTES, 'UTF-8'); ?>
                 <?php endif; ?>
             </p>
         </div>
         <div class="sdm-hero-actions">
-            <div class="sdm-hero-badge" style="margin-bottom: 0; font-size: 0.92rem; padding: 8px 16px; font-weight: 600; gap: 8px;">
+            <div class="sdm-hero-badge" style="margin-bottom: 0; padding: 7px 14px; gap: 7px;">
                 <i class="fas fa-user"></i>
                 <span>Pegawai</span>
             </div>
@@ -21,44 +75,27 @@
     
     <!-- Status Hari Ini (Mobile Only) -->
     <div class="card show-mobile-only" style="margin: 0 0 20px 0; background: linear-gradient(145deg, #ffffff, #f1f8e9);">
-        <h4 style="margin-top: 0; color: #14544f;"><i class="fas fa-fingerprint"></i> Status Hari Ini</h4>
-        <div style="text-align: center; padding: 8px 0;">
-            <div style="display: flex; justify-content: space-around; align-items: center; margin-top: 15px;">
+        <h4 class="sdm-card-heading" style="margin: 0; color: #14544f;"><i class="fas fa-fingerprint"></i> Status Hari Ini</h4>
+        <div style="text-align: center; padding: 6px 0;">
+            <div class="sdm-status-grid">
                 <div>
-                    <div style="font-size: 0.65rem; color: #aaa; text-transform: uppercase;">Masuk</div>
-                    <div style="font-size: 1.2rem; font-weight: 700; color: #333;"><?= (!empty($stats['today']['jam_masuk']) && $stats['today']['jam_masuk'] !== '-- : --') ? $stats['today']['jam_masuk'] : '-'; ?></div>
-                    <div style="font-size: 0.6rem; color: #888; margin-top: 2px;"><i class="fas fa-map-marker-alt" style="font-size: 0.55rem;"></i> <?= (!empty($stats['today']['jam_masuk']) && $stats['today']['jam_masuk'] !== '-- : --') ? format_lokasi_mesin($stats['today'], 'masuk') : '-'; ?></div>
+                    <div class="sdm-status-label">Masuk</div>
+                    <div class="sdm-status-time"><?= $todayJamMasuk; ?></div>
+                    <?php if ($todayLokMasuk !== ''): ?>
+                        <div class="sdm-status-loc"><i class="fas fa-map-marker-alt"></i> <?= htmlspecialchars($todayLokMasuk, ENT_QUOTES, 'UTF-8'); ?></div>
+                    <?php endif; ?>
                 </div>
-                <div style="height: 30px; width: 1px; background: #ddd;"></div>
+                <div class="sdm-status-divider"></div>
                 <div>
-                    <div style="font-size: 0.65rem; color: #aaa; text-transform: uppercase;">Pulang</div>
-                    <div style="font-size: 1.2rem; font-weight: 700; color: #333;"><?= (!empty($stats['today']['jam_pulang']) && $stats['today']['jam_pulang'] !== '-- : --') ? $stats['today']['jam_pulang'] : '-'; ?></div>
-                    <div style="font-size: 0.6rem; color: #888; margin-top: 2px;"><i class="fas fa-map-marker-alt" style="font-size: 0.55rem;"></i> <?= (!empty($stats['today']['jam_pulang']) && $stats['today']['jam_pulang'] !== '-- : --') ? format_lokasi_mesin($stats['today'], 'pulang') : '-'; ?></div>
+                    <div class="sdm-status-label">Pulang</div>
+                    <div class="sdm-status-time"><?= $todayJamPulang; ?></div>
+                    <?php if ($todayLokPulang !== ''): ?>
+                        <div class="sdm-status-loc"><i class="fas fa-map-marker-alt"></i> <?= htmlspecialchars($todayLokPulang, ENT_QUOTES, 'UTF-8'); ?></div>
+                    <?php endif; ?>
                 </div>
             </div>
-            <?php 
-                $todayStatus = $stats['today']['status_kehadiran'] ?? null;
-                $todayHasLog = (!empty($stats['today']['jam_masuk']) && $stats['today']['jam_masuk'] !== '-- : --') || (!empty($stats['today']['jam_pulang']) && $stats['today']['jam_pulang'] !== '-- : --');
-                
-                if ($todayStatus && in_array($todayStatus, ['Izin', 'Sakit', 'Cuti'])) {
-                    $badgeText = $todayStatus;
-                    $badgeStyle = 'background: #14544f; color: white;';
-                } elseif ($todayStatus === 'Dinas Luar') {
-                    $badgeText = 'Dinas Luar';
-                    $badgeStyle = 'background: #14544f; color: white;';
-                } elseif ($todayHasLog || ($todayStatus && in_array($todayStatus, ['Hadir', 'Terlambat', 'Pulang Cepat']))) {
-                    $badgeText = $todayStatus ?: 'Hadir';
-                    $badgeStyle = 'background: #14544f; color: white;';
-                } elseif ($todayStatus === 'Alpha') {
-                    $badgeText = 'Alpha';
-                    $badgeStyle = 'background: #d32f2f; color: white;';
-                } else {
-                    $badgeText = 'Belum Absen';
-                    $badgeStyle = 'background: #f5f5f5; color: #757575; border: 1px solid #ddd;';
-                }
-            ?>
-            <div style="margin-top: 15px;">
-                <button type="button" onclick="openUserAbsenModal()" class="btn-save" style="padding: 8px 18px; font-size: 0.78rem; border-radius: 20px; background: linear-gradient(135deg, #14544f, #1b5e20); color: white; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(46,125,50,0.3);">
+            <div style="margin-top: 14px;">
+                <button type="button" onclick="openUserAbsenModal()" class="btn-save sdm-absen-btn" style="padding: 8px 18px; border-radius: 20px; background: linear-gradient(135deg, #14544f, #1b5e20); color: white; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(46,125,50,0.3);">
                     <i class="fas fa-location-dot"></i> Absen Sekarang
                 </button>
             </div>
@@ -101,7 +138,7 @@
         <div class="flex-2" style="display: flex; flex-direction: column; gap: 20px;">
             <!-- Grafik Kehadiran Pribadi -->
             <div class="card" style="margin: 0; flex: 1;">
-                <h4 style="margin-top: 0; color: #555;"><i class="fas fa-chart-line" style="color: var(--primary);"></i> Tren Kehadiran (7 Hari Terakhir)</h4>
+                <h4 class="sdm-card-heading" style="margin-top: 0; color: #555;"><i class="fas fa-chart-line" style="color: var(--primary);"></i> Tren Kehadiran (7 Hari Terakhir)</h4>
                 <canvas id="userAttendanceChart" height="100"></canvas>
             </div>
         </div>
@@ -110,44 +147,27 @@
         <div class="flex-1" style="display: flex; flex-direction: column; gap: 20px;">
             <!-- Status Hari Ini -->
             <div class="card hide-mobile-only" style="margin: 0; background: linear-gradient(145deg, #ffffff, #f1f8e9);">
-                <h4 style="margin-top: 0; color: #14544f;"><i class="fas fa-fingerprint"></i> Status Hari Ini</h4>
-                <div style="text-align: center; padding: 8px 0;">
-                    <div style="display: flex; justify-content: space-around; align-items: center; margin-top: 15px;">
+                <h4 class="sdm-card-heading" style="margin: 0; color: #14544f;"><i class="fas fa-fingerprint"></i> Status Hari Ini</h4>
+                <div style="text-align: center; padding: 6px 0;">
+                    <div class="sdm-status-grid">
                         <div>
-                            <div style="font-size: 0.65rem; color: #aaa; text-transform: uppercase;">Masuk</div>
-                            <div style="font-size: 1.2rem; font-weight: 700; color: #333;"><?= (!empty($stats['today']['jam_masuk']) && $stats['today']['jam_masuk'] !== '-- : --') ? $stats['today']['jam_masuk'] : '-'; ?></div>
-                            <div style="font-size: 0.6rem; color: #888; margin-top: 2px;"><i class="fas fa-map-marker-alt" style="font-size: 0.55rem;"></i> <?= (!empty($stats['today']['jam_masuk']) && $stats['today']['jam_masuk'] !== '-- : --') ? format_lokasi_mesin($stats['today'], 'masuk') : '-'; ?></div>
+                            <div class="sdm-status-label">Masuk</div>
+                            <div class="sdm-status-time"><?= $todayJamMasuk; ?></div>
+                            <?php if ($todayLokMasuk !== ''): ?>
+                                <div class="sdm-status-loc"><i class="fas fa-map-marker-alt"></i> <?= htmlspecialchars($todayLokMasuk, ENT_QUOTES, 'UTF-8'); ?></div>
+                            <?php endif; ?>
                         </div>
-                        <div style="height: 30px; width: 1px; background: #ddd;"></div>
+                        <div class="sdm-status-divider"></div>
                         <div>
-                            <div style="font-size: 0.65rem; color: #aaa; text-transform: uppercase;">Pulang</div>
-                            <div style="font-size: 1.2rem; font-weight: 700; color: #333;"><?= (!empty($stats['today']['jam_pulang']) && $stats['today']['jam_pulang'] !== '-- : --') ? $stats['today']['jam_pulang'] : '-'; ?></div>
-                            <div style="font-size: 0.6rem; color: #888; margin-top: 2px;"><i class="fas fa-map-marker-alt" style="font-size: 0.55rem;"></i> <?= (!empty($stats['today']['jam_pulang']) && $stats['today']['jam_pulang'] !== '-- : --') ? format_lokasi_mesin($stats['today'], 'pulang') : '-'; ?></div>
+                            <div class="sdm-status-label">Pulang</div>
+                            <div class="sdm-status-time"><?= $todayJamPulang; ?></div>
+                            <?php if ($todayLokPulang !== ''): ?>
+                                <div class="sdm-status-loc"><i class="fas fa-map-marker-alt"></i> <?= htmlspecialchars($todayLokPulang, ENT_QUOTES, 'UTF-8'); ?></div>
+                            <?php endif; ?>
                         </div>
                     </div>
-                    <?php 
-                        $todayStatusD = $stats['today']['status_kehadiran'] ?? null;
-                        $todayHasLogD = (!empty($stats['today']['jam_masuk']) && $stats['today']['jam_masuk'] !== '-- : --') || (!empty($stats['today']['jam_pulang']) && $stats['today']['jam_pulang'] !== '-- : --');
-                        
-                        if ($todayStatusD && in_array($todayStatusD, ['Izin', 'Sakit', 'Cuti'])) {
-                            $badgeTextD = $todayStatusD;
-                            $badgeStyleD = 'background: #14544f; color: white;';
-                        } elseif ($todayStatusD === 'Dinas Luar') {
-                            $badgeTextD = 'Dinas Luar';
-                            $badgeStyleD = 'background: #14544f; color: white;';
-                        } elseif ($todayHasLogD || ($todayStatusD && in_array($todayStatusD, ['Hadir', 'Terlambat', 'Pulang Cepat']))) {
-                            $badgeTextD = $todayStatusD ?: 'Hadir';
-                            $badgeStyleD = 'background: #14544f; color: white;';
-                        } elseif ($todayStatusD === 'Alpha') {
-                            $badgeTextD = 'Alpha';
-                            $badgeStyleD = 'background: #d32f2f; color: white;';
-                        } else {
-                            $badgeTextD = 'Belum Absen';
-                            $badgeStyleD = 'background: #f5f5f5; color: #757575; border: 1px solid #ddd;';
-                        }
-                    ?>
-                    <div style="margin-top: 15px;">
-                        <button type="button" onclick="openUserAbsenModal()" class="btn-save" style="padding: 8px 18px; font-size: 0.78rem; border-radius: 20px; background: linear-gradient(135deg, #14544f, #1b5e20); color: white; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(46,125,50,0.3);">
+                    <div style="margin-top: 14px;">
+                        <button type="button" onclick="openUserAbsenModal()" class="btn-save sdm-absen-btn" style="padding: 8px 18px; border-radius: 20px; background: linear-gradient(135deg, #14544f, #1b5e20); color: white; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(46,125,50,0.3);">
                             <i class="fas fa-location-dot"></i> Absen Sekarang
                         </button>
                     </div>
@@ -282,12 +302,6 @@
 <div id="section-user-presensi" class="view-section" style="display: none;">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
         <h2 class="page-title" style="margin-bottom: 0;">Riwayat Presensi Saya</h2>
-        <button class="btn-save btn-add-responsive" id="btn-tambah-absen" onclick="openUserAbsenModal()" 
-            style="background: <?= $isAbsenDisabled ? '#9e9e9e' : '#0d3b38' ?>; display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 8px; font-size: 0.8rem; <?= $isAbsenDisabled ? 'opacity: 0.6; cursor: not-allowed;' : '' ?>"
-            <?= $isAbsenDisabled ? 'disabled' : '' ?>
-            title="<?= htmlspecialchars($absenDisabledReason ?: 'Tambah Absen (Lokasi GPS)'); ?>">
-            <i class="fas fa-location-dot"></i> Tambah Absen (Lokasi)
-        </button>
     </div>
 
     <!-- Banner Info Presensi Dinonaktifkan jika Cuti/Izin atau Lengkap -->
@@ -351,39 +365,73 @@
                         $presenceMap[$lp['tgl_presensi']] = $lp;
                     }
 
+                    // Pre-process list_izin_user into a map indexed by date (priority: Approved > Pending > Rejected)
+                    $izinDateMap = [];
+                    $izinItemsById = [];
+                    $statusPriority = ['Approved' => 3, 'Pending' => 2, 'Rejected' => 1];
+                    foreach (($list_izin_user ?? []) as $iz) {
+                        $idIz = $iz['id_izin'] ?? null;
+                        if ($idIz) {
+                            $izinItemsById[$idIz] = $iz;
+                        }
+                        $curr = strtotime($iz['tgl_mulai'] ?? '');
+                        $last = strtotime($iz['tgl_selesai'] ?? '');
+                        if (!$curr || !$last) continue;
+                        $st = $iz['status'] ?? 'Pending';
+                        $prio = $statusPriority[$st] ?? 0;
+                        while ($curr <= $last) {
+                            $dStr = date('Y-m-d', $curr);
+                            $existingPrio = isset($izinDateMap[$dStr]) ? ($statusPriority[$izinDateMap[$dStr]['status'] ?? ''] ?? 0) : -1;
+                            if ($prio >= $existingPrio) {
+                                $izinDateMap[$dStr] = $iz;
+                            }
+                            $curr = strtotime('+1 day', $curr);
+                        }
+                    }
+
                     // Determine range of days to display
                     $targetMonth = (int)$filter_month;
                     $targetYear = (int)$filter_year;
                     $curMonth = (int)date('m');
                     $curYear = (int)date('Y');
                     $today = date('Y-m-d');
-                    
+                    $daysInMonth = (int)date('t', strtotime(sprintf('%04d-%02d-01', $targetYear, $targetMonth)));
+                    $firstWeekday = (int)date('N', strtotime(sprintf('%04d-%02d-01', $targetYear, $targetMonth))); // 1 (Mon) .. 7 (Sun)
+
                     if ($targetYear > $curYear || ($targetYear == $curYear && $targetMonth > $curMonth)) {
                         $maxDay = 0; // Future month
                     } elseif ($targetYear == $curYear && $targetMonth == $curMonth) {
                         $maxDay = (int)date('d'); // Current month
                     } else {
-                        $maxDay = (int)date('t', strtotime("$targetYear-$targetMonth-01")); // Past month
+                        $maxDay = $daysInMonth; // Past month
                     }
 
-                    $h = 0; $i = 0; $a = 0;
-                    $fullHistory = [];
+                    $h = 0; $i = 0; $iIzin = 0; $iCuti = 0; $a = 0;
+                    $calendarDays = [];
 
                     // Get Holiday List from Pegawai/Admin Setting
                     $adminHolidays = !empty($pegawai['hari_libur']) ? explode(',', $pegawai['hari_libur']) : ['Minggu'];
                     $indoDays = [
-                        'Sunday' => 'Minggu', 'Monday' => 'Senin', 'Tuesday' => 'Selasa', 
+                        'Sunday' => 'Minggu', 'Monday' => 'Senin', 'Tuesday' => 'Selasa',
                         'Wednesday' => 'Rabu', 'Thursday' => 'Kamis', 'Friday' => 'Jumat', 'Saturday' => 'Sabtu'
                     ];
-
-                    for ($d = $maxDay; $d >= 1; $d--) {
+                    $indoMonths = [
+                        1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni',
+                        7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+                    ];
+                    $filterS = $filter_status ?? '';
+                ?>
+            </div>
+        </div>
+        <?php
+                    for ($d = 1; $d <= $daysInMonth; $d++) {
                         $dateStr = sprintf('%04d-%02d-%02d', $targetYear, $targetMonth, $d);
                         $dayNameEn = date('l', strtotime($dateStr));
                         $dayNameId = $indoDays[$dayNameEn];
                         $isHoliday = in_array($dayNameId, $adminHolidays);
-                        
                         $isToday = ($dateStr === $today);
-                        
+                        $isPastOrToday = ($d <= $maxDay);
+
                         $dayData = isset($presenceMap[$dateStr]) ? $presenceMap[$dateStr] : [
                             'tgl_presensi' => $dateStr,
                             'jam_masuk' => null,
@@ -392,148 +440,343 @@
                             'mesin_pulang' => null,
                             'lokasi_masuk' => null,
                             'lokasi_pulang' => null,
-                            'status_kehadiran' => $isHoliday ? 'Libur' : ($isToday ? 'Belum Absen' : 'Alpha'),
+                            'lat_long_masuk' => null,
+                            'lat_long_pulang' => null,
+                            'status_kehadiran' => $isHoliday ? 'Libur' : ($isToday ? 'Belum Absen' : ($isPastOrToday ? 'Alpha' : 'Mendatang')),
                             'is_koreksi' => 0
                         ];
 
-                        // Logic for counts
                         $rs = strtolower($dayData['status_kehadiran'] ?? '');
-                        $hasLog = !empty($dayData['jam_masuk']) || !empty($dayData['jam_pulang']);
-                        
-                        if ($hasLog || strpos($rs, 'hadir') !== false || strpos($rs, 'tepat') !== false || strpos($rs, 'terlambat') !== false) {
-                            $h++;
+                        $hasMasuk = !empty($dayData['jam_masuk']) && $dayData['jam_masuk'] !== '-- : --' && $dayData['jam_masuk'] !== '-- : -- : --';
+                        $hasPulang = !empty($dayData['jam_pulang']) && $dayData['jam_pulang'] !== '-- : --' && $dayData['jam_pulang'] !== '-- : -- : --';
+                        $hasLog = $hasMasuk || $hasPulang;
+
+                        $izInfo = $izinDateMap[$dateStr] ?? null;
+                        $izJenis = strtolower($izInfo['jenis_izin'] ?? '');
+                        $izStatus = $izInfo['status'] ?? '';
+
+                        // Determine effective status & category
+                        $currentStatus = 'Mendatang';
+                        $sourceType = ''; // 'GPS' | 'Mesin' | 'Manual'
+
+                        if (strpos($rs, 'dinas') !== false) {
+                            if ($isPastOrToday) $h++;
                             $currentStatus = 'Hadir';
-                        } elseif (strpos($rs, 'izin') !== false || strpos($rs, 'sakit') !== false || strpos($rs, 'cuti') !== false) {
-                            $i++;
-                            $currentStatus = (strpos($rs, 'cuti') !== false) ? 'Cuti' : 'Izin';
-                        } elseif ($rs === 'libur') {
+                            $sourceType = 'Dinas Luar';
+                        } elseif ($hasLog || strpos($rs, 'hadir') !== false || strpos($rs, 'tepat') !== false || strpos($rs, 'terlambat') !== false) {
+                            if ($isPastOrToday) $h++;
+                            $currentStatus = 'Hadir';
+                            $isGps = !empty($dayData['lokasi_masuk']) || !empty($dayData['lokasi_pulang']) ||
+                                     !empty($dayData['lat_long_masuk']) || !empty($dayData['lat_long_pulang']) ||
+                                     !empty($dayData['foto_masuk']) || !empty($dayData['foto_pulang']);
+                            $isMesin = !empty($dayData['mesin_masuk']) || !empty($dayData['mesin_pulang']);
+                            $sourceType = $isGps ? 'GPS' : ($isMesin ? 'Mesin' : 'Manual');
+                        } elseif (strpos($rs, 'cuti') !== false || ($izInfo && strpos($izJenis, 'cuti') !== false && $izStatus !== 'Rejected')) {
+                            if ($isPastOrToday && (!$izInfo || $izStatus === 'Approved')) { $i++; $iCuti++; }
+                            $currentStatus = 'Cuti';
+                        } elseif (strpos($rs, 'izin') !== false || strpos($rs, 'sakit') !== false || ($izInfo && $izStatus !== 'Rejected')) {
+                            if ($isPastOrToday && (!$izInfo || $izStatus === 'Approved')) { $i++; $iIzin++; }
+                            $currentStatus = 'Izin';
+                        } elseif ($rs === 'libur' || $isHoliday) {
                             $currentStatus = 'Libur';
                         } elseif ($isToday && !$hasLog && $rs !== 'alpha') {
                             $currentStatus = 'Belum Absen';
-                        } else {
+                        } elseif ($isPastOrToday) {
                             $a++;
                             $currentStatus = 'Alpha';
                         }
 
-                        // Skip Libur entries from table
-                        if ($currentStatus === 'Libur') {
-                            continue;
-                        }
+                        $matchesFilter = ($filterS === '' || $currentStatus === $filterS);
 
-                        // Apply Filter Status
-                        $filterS = $filter_status ?? '';
-                        if ($filterS !== '' && $currentStatus !== $filterS) {
-                            continue;
-                        }
-
-                        $fullHistory[] = $dayData;
+                        $calendarDays[$dateStr] = [
+                            'date' => $dateStr,
+                            'day' => $d,
+                            'day_label' => $dayNameId . ', ' . $d . ' ' . ($indoMonths[$targetMonth] ?? '') . ' ' . $targetYear,
+                            'status' => $currentStatus,
+                            'source_type' => $sourceType,
+                            'is_today' => $isToday,
+                            'is_future' => ($dateStr > $today),
+                            'is_holiday' => ($currentStatus === 'Libur'),
+                            'matches_filter' => $matchesFilter,
+                            'jam_masuk' => $hasMasuk ? $dayData['jam_masuk'] : '-',
+                            'jam_pulang' => $hasPulang ? $dayData['jam_pulang'] : '-',
+                            'lokasi_masuk' => $hasMasuk ? format_lokasi_mesin($dayData, 'masuk') : '-',
+                            'lokasi_pulang' => $hasPulang ? format_lokasi_mesin($dayData, 'pulang') : '-',
+                            'lat_long_masuk' => $dayData['lat_long_masuk'] ?? '',
+                            'lat_long_pulang' => $dayData['lat_long_pulang'] ?? '',
+                            'foto_masuk' => $dayData['foto_masuk'] ?? '',
+                            'foto_masuk_belakang' => $dayData['foto_masuk_belakang'] ?? '',
+                            'foto_pulang' => $dayData['foto_pulang'] ?? '',
+                            'foto_pulang_belakang' => $dayData['foto_pulang_belakang'] ?? '',
+                            'id_izin' => $izInfo['id_izin'] ?? null,
+                            'izin_status' => $izStatus,
+                            'izin_jenis' => $izInfo['jenis_izin'] ?? '',
+                        ];
                     }
                 ?>
-                <div style="background: #e4f1ef; padding: 6px 12px; border-radius: 6px; font-size: 0.7rem; font-weight: 600; color: #14544f;">
-                    <i class="fas fa-check-circle"></i> Hadir: <strong><?= $h; ?></strong>
-                </div>
-                <div style="background: #e4f1ef; padding: 6px 12px; border-radius: 6px; font-size: 0.7rem; font-weight: 600; color: #0d3b38;">
-                    <i class="fas fa-calendar-alt"></i> Izin / Cuti: <strong><?= $i; ?></strong>
-                </div>
-                <div style="background: #ffebee; padding: 6px 12px; border-radius: 6px; font-size: 0.7rem; font-weight: 600; color: #c62828;">
-                    <i class="fas fa-times-circle"></i> Alpha: <strong><?= $a; ?></strong>
-                </div>
+        <style>
+            .sdm-cal-wrapper { width: 100%; }
+            .sdm-cal-grid {
+                display: grid;
+                grid-template-columns: repeat(7, minmax(0, 1fr));
+                gap: 6px;
+            }
+            .sdm-cal-weekday {
+                text-align: center;
+                font-size: 0.72rem;
+                font-weight: 700;
+                color: #5f7a76;
+                padding: 8px 4px;
+                background: #f4f8f7;
+                border-radius: 8px;
+                text-transform: uppercase;
+                letter-spacing: 0.03em;
+            }
+            .sdm-cal-weekday.is-sun { color: #c62828; background: #fff5f5; }
+            .sdm-cal-cell {
+                min-height: 78px;
+                border: 1px solid #e4ecea;
+                border-radius: 10px;
+                padding: 7px 6px;
+                background: #fff;
+                cursor: pointer;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+                position: relative;
+                text-align: left;
+                user-select: none;
+            }
+            .sdm-cal-cell:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 14px rgba(13, 59, 56, 0.09);
+                border-color: #14544f;
+            }
+            .sdm-cal-cell.is-empty {
+                background: transparent;
+                border-color: transparent;
+                cursor: default;
+                pointer-events: none;
+            }
+            .sdm-cal-cell.is-today {
+                border: 2px solid #0d3b38;
+                box-shadow: 0 0 0 3px rgba(20, 84, 79, 0.12);
+            }
+            .sdm-cal-cell.is-dimmed { opacity: 0.28; }
+            .sdm-cal-cell.st-hadir { background: #f2fbf6; border-color: #cdebd8; }
+            .sdm-cal-cell.st-izin { background: #eef6ff; border-color: #c8e0fa; }
+            .sdm-cal-cell.st-cuti { background: #faf1fc; border-color: #e6c6ef; }
+            .sdm-cal-cell.st-alpha { background: #fff5f5; border-color: #f6cdcd; }
+            .sdm-cal-cell.st-libur { background: #f7f8f9; border-color: #e5e8eb; }
+            .sdm-cal-cell.st-belum { background: #fffaf0; border-color: #ffe0b2; }
+            .sdm-cal-date-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 4px;
+            }
+            .sdm-cal-num {
+                font-size: 0.85rem;
+                font-weight: 700;
+                color: #1f2d2b;
+                line-height: 1;
+            }
+            .sdm-cal-cell.st-libur .sdm-cal-num { color: #8c9695; }
+            .sdm-cal-cell.st-alpha .sdm-cal-num { color: #c62828; }
+            .sdm-cal-today-dot {
+                font-size: 0.58rem;
+                font-weight: 700;
+                background: #0d3b38;
+                color: #fff;
+                padding: 1px 5px;
+                border-radius: 999px;
+            }
+            .sdm-cal-badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                font-size: 0.65rem;
+                font-weight: 700;
+                padding: 3px 6px;
+                border-radius: 6px;
+                line-height: 1.15;
+                max-width: 100%;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .sdm-cal-badge.b-gps,
+            .sdm-cal-badge.b-mesin { background: #dcf5e6; color: #146c43; }
+            .sdm-cal-badge.b-dl { background: #dbeafe; color: #1d4ed8; }
+            .sdm-cal-badge.b-izin { background: #dbeafe; color: #0369a1; }
+            .sdm-cal-badge.b-izin-pending { background: #fef3c7; color: #b45309; }
+            .sdm-cal-badge.b-cuti { background: #f3e8ff; color: #7e22ce; }
+            .sdm-cal-badge.b-alpha { background: #fee2e2; color: #b91c1c; }
+            .sdm-cal-badge.b-libur { background: #eceff1; color: #607d8b; }
+            .sdm-cal-badge.b-belum { background: #ffedd5; color: #c2410c; }
+            .sdm-cal-time {
+                font-size: 0.62rem;
+                color: #546e6a;
+                margin-top: 2px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .sdm-cal-legend {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+                margin-top: 14px;
+                padding-top: 12px;
+                border-top: 1px dashed #e1e8e6;
+                font-size: 0.72rem;
+                color: #555;
+            }
+            .sdm-cal-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+            .sdm-cal-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+            @media (max-width: 768px) {
+                .sdm-cal-grid { gap: 4px; }
+                .sdm-cal-weekday { font-size: 0.65rem; padding: 6px 2px; }
+                .sdm-cal-cell { min-height: 58px; padding: 5px 4px; border-radius: 8px; }
+                .sdm-cal-num { font-size: 0.78rem; }
+                .sdm-cal-today-dot { display: none; }
+                .sdm-cal-badge { font-size: 0.56rem; padding: 2px 4px; gap: 2px; }
+                .sdm-cal-badge .cal-lbl-long { display: none; }
+                .sdm-cal-time { display: none; }
+            }
+            @media (min-width: 769px) {
+                .sdm-cal-badge .cal-lbl-short { display: none; }
+            }
+        </style>
+
+        <div class="sdm-cal-wrapper">
+            <div class="sdm-cal-grid">
+                <div class="sdm-cal-weekday">Sen</div>
+                <div class="sdm-cal-weekday">Sel</div>
+                <div class="sdm-cal-weekday">Rab</div>
+                <div class="sdm-cal-weekday">Kam</div>
+                <div class="sdm-cal-weekday">Jum</div>
+                <div class="sdm-cal-weekday">Sab</div>
+                <div class="sdm-cal-weekday is-sun">Min</div>
+
+                <?php for ($e = 1; $e < $firstWeekday; $e++): ?>
+                    <div class="sdm-cal-cell is-empty"></div>
+                <?php endfor; ?>
+
+                <?php foreach ($calendarDays as $dateStr => $cDay):
+                    $st = $cDay['status'];
+                    $cellClass = '';
+                    $badgeClass = '';
+                    $badgeIcon = '';
+                    $labelLong = '';
+                    $labelShort = '';
+
+                    if ($st === 'Hadir') {
+                        $cellClass = 'st-hadir';
+                        $badgeClass = 'b-gps';
+                        $badgeIcon = 'fa-check-circle';
+                        $labelLong = 'Hadir';
+                        $labelShort = 'Hadir';
+                    } elseif ($st === 'Izin') {
+                        $cellClass = 'st-izin';
+                        $isPend = ($cDay['izin_status'] === 'Pending');
+                        $badgeClass = $isPend ? 'b-izin-pending' : 'b-izin';
+                        $badgeIcon = $isPend ? 'fa-clock' : 'fa-file-signature';
+                        $labelLong = $isPend ? 'Izin (Pending)' : 'Izin';
+                        $labelShort = $isPend ? 'Izin*' : 'Izin';
+                    } elseif ($st === 'Cuti') {
+                        $cellClass = 'st-cuti';
+                        $isPend = ($cDay['izin_status'] === 'Pending');
+                        $badgeClass = 'b-cuti';
+                        $badgeIcon = $isPend ? 'fa-clock' : 'fa-umbrella-beach';
+                        $labelLong = $isPend ? 'Cuti (Pending)' : 'Cuti';
+                        $labelShort = $isPend ? 'Cuti*' : 'Cuti';
+                    } elseif ($st === 'Alpha') {
+                        $cellClass = 'st-alpha';
+                        $badgeClass = 'b-alpha';
+                        $badgeIcon = 'fa-times-circle';
+                        $labelLong = 'Alpha';
+                        $labelShort = 'Alpha';
+                    } elseif ($st === 'Libur') {
+                        $cellClass = 'st-libur';
+                        $badgeClass = 'b-libur';
+                        $badgeIcon = 'fa-mug-hot';
+                        $labelLong = 'Libur';
+                        $labelShort = 'Libur';
+                    } elseif ($st === 'Belum Absen') {
+                        $cellClass = 'st-belum';
+                        $badgeClass = 'b-belum';
+                        $badgeIcon = 'fa-hourglass-half';
+                        $labelLong = 'Belum Absen';
+                        $labelShort = 'Absen';
+                    }
+                ?>
+                    <button type="button"
+                        class="sdm-cal-cell <?= $cellClass; ?> <?= $cDay['is_today'] ? 'is-today' : ''; ?> <?= !$cDay['matches_filter'] ? 'is-dimmed' : ''; ?>"
+                        onclick="openCalendarDay('<?= $dateStr; ?>')"
+                        title="<?= htmlspecialchars($cDay['day_label'] . ' - ' . $st); ?>">
+                        <div class="sdm-cal-date-row">
+                            <span class="sdm-cal-num"><?= $cDay['day']; ?></span>
+                            <?php if ($cDay['is_today']): ?>
+                                <span class="sdm-cal-today-dot">Hari Ini</span>
+                            <?php endif; ?>
+                        </div>
+                        <?php if ($badgeClass): ?>
+                            <div>
+                                <span class="sdm-cal-badge <?= $badgeClass; ?>">
+                                    <i class="fas <?= $badgeIcon; ?>"></i>
+                                    <span class="cal-lbl-long"><?= $labelLong; ?></span>
+                                    <span class="cal-lbl-short"><?= $labelShort; ?></span>
+                                </span>
+                                <?php if ($st === 'Hadir' && $cDay['jam_masuk'] !== '-'): ?>
+                                    <div class="sdm-cal-time">
+                                        <?= substr($cDay['jam_masuk'], 0, 5); ?><?= ($cDay['jam_pulang'] !== '-') ? ' - ' . substr($cDay['jam_pulang'], 0, 5) : ''; ?>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                        <?php else: ?>
+                            <div style="font-size: 0.6rem; color: #9eb0ad;">+ Aksi</div>
+                        <?php endif; ?>
+                    </button>
+                <?php endforeach; ?>
             </div>
-        </div>
-        <div style="width: 100%; margin-top: -10px; margin-bottom: 15px;">
-                <p style="font-size: 0.65rem; color: #888; font-style: italic; margin: 0;">
-                    * Jika ada ketidaksesuaian data, silakan 
+
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed #e1e8e6;">
+                <div style="display: flex; gap: 7px; flex-wrap: wrap; align-items: center;">
+                    <span style="display: inline-flex; align-items: center; gap: 6px; background: #dcf5e6; color: #146c43; padding: 5px 10px; border-radius: 6px; font-size: 0.7rem; font-weight: 600;">
+                        <span class="sdm-cal-dot" style="background: #146c43;"></span> Hadir: <strong><?= $h; ?></strong>
+                    </span>
+                    <span style="display: inline-flex; align-items: center; gap: 6px; background: #dbeafe; color: #0369a1; padding: 5px 10px; border-radius: 6px; font-size: 0.7rem; font-weight: 600;">
+                        <span class="sdm-cal-dot" style="background: #0369a1;"></span> Izin: <strong><?= $iIzin; ?></strong>
+                    </span>
+                    <span style="display: inline-flex; align-items: center; gap: 6px; background: #f3e8ff; color: #7e22ce; padding: 5px 10px; border-radius: 6px; font-size: 0.7rem; font-weight: 600;">
+                        <span class="sdm-cal-dot" style="background: #7e22ce;"></span> Cuti: <strong><?= $iCuti; ?></strong>
+                    </span>
+                    <span style="display: inline-flex; align-items: center; gap: 6px; background: #fee2e2; color: #b91c1c; padding: 5px 10px; border-radius: 6px; font-size: 0.7rem; font-weight: 600;">
+                        <span class="sdm-cal-dot" style="background: #b91c1c;"></span> Alpha: <strong><?= $a; ?></strong>
+                    </span>
+                    <span style="display: inline-flex; align-items: center; gap: 6px; background: #eceff1; color: #607d8b; padding: 5px 10px; border-radius: 6px; font-size: 0.7rem; font-weight: 600;">
+                        <span class="sdm-cal-dot" style="background: #607d8b;"></span> Libur
+                    </span>
+                </div>
+                <p style="font-size: 0.68rem; color: #777; font-style: italic; margin: 0;">
+                    * Ketuk tanggal untuk detail atau aksi. Jika ada ketidaksesuaian data,
                     <a href="https://wa.me/6285773060881" target="_blank" style="color: #25d366; font-weight: 700; text-decoration: none;">
                         <i class="fab fa-whatsapp"></i> Hubungi Admin
                     </a>
                 </p>
+            </div>
         </div>
-        <div class="table-container">
-            <table class="custom-table table-to-cards">
-                <thead>
-                    <tr>
-                        <th>Tanggal</th>
-                        <th>Jam Masuk</th>
-                        <th>Jam Pulang</th>
-                        <th class="hide-mobile">Lokasi / Mesin</th>
-                        <th class="text-center">Status</th>
-                        <th class="text-center">Foto</th>
-                    </tr>
-                </thead>
-                <tbody id="user-history-body">
-                    <?php if (empty($fullHistory)): ?>
-                        <tr><td colspan="6" class="text-center" style="padding: 30px; color: #888;">Belum ada data presensi pada periode ini.</td></tr>
-                    <?php else: ?>
-                        <?php foreach ($fullHistory as $ps): ?>
-                            <tr>
-                                <td style="font-weight: 600; color: var(--primary-dark);"><?= date('d M Y', strtotime($ps['tgl_presensi'])); ?></td>
-                                <td data-label="Jam Masuk">
-                                    <?= (!empty($ps['jam_masuk']) && $ps['jam_masuk'] !== '-- : --' && $ps['jam_masuk'] !== '-- : -- : --') ? $ps['jam_masuk'] : '-'; ?>
-                                </td>
-                                <td data-label="Jam Pulang">
-                                    <?= (!empty($ps['jam_pulang']) && $ps['jam_pulang'] !== '-- : --' && $ps['jam_pulang'] !== '-- : -- : --') ? $ps['jam_pulang'] : '-'; ?>
-                                </td>
-                                <td class="hide-mobile">
-                                    <div style="font-size: 0.75rem;">
-                                        <div><i class="fas fa-sign-in-alt" style="color: #4caf50; width: 14px;"></i> <?= (!empty($ps['jam_masuk']) && $ps['jam_masuk'] !== '-- : --' && $ps['jam_masuk'] !== '-- : -- : --') ? format_lokasi_mesin($ps, 'masuk') : '-'; ?></div>
-                                        <div style="margin-top: 3px; color: #888;"><i class="fas fa-sign-out-alt" style="color: #f44336; width: 14px;"></i> <?= (!empty($ps['jam_pulang']) && $ps['jam_pulang'] !== '-- : --' && $ps['jam_pulang'] !== '-- : -- : --') ? format_lokasi_mesin($ps, 'pulang') : '-'; ?></div>
-                                    </div>
-                                </td>
-                                <td class="text-center" data-label="Status">
-                                    <?php 
-                                        $rawStatus = strtolower($ps['status_kehadiran'] ?? '');
-                                        $hasLog = !empty($ps['jam_masuk']) || !empty($ps['jam_pulang']);
-                                        $isItemToday = ($ps['tgl_presensi'] === $today);
-                                        
-                                        $displayStatus = 'Alpha'; // Fallback / Tanpa Keterangan
-                                        $badgeClass = 'bg-red';
 
-                                        if (strpos($rawStatus, 'dinas') !== false) {
-                                            $displayStatus = 'Dinas Luar';
-                                            $badgeClass = 'bg-blue';
-                                        } elseif ($hasLog || strpos($rawStatus, 'hadir') !== false || strpos($rawStatus, 'tepat') !== false || strpos($rawStatus, 'terlambat') !== false) {
-                                            $displayStatus = 'Hadir';
-                                            $badgeClass = 'bg-green';
-                                        } elseif (strpos($rawStatus, 'izin') !== false || strpos($rawStatus, 'sakit') !== false || strpos($rawStatus, 'cuti') !== false) {
-                                            if (strpos($rawStatus, 'cuti') !== false) {
-                                                $displayStatus = 'Cuti';
-                                            } else {
-                                                $displayStatus = 'Izin';
-                                            }
-                                            $badgeClass = 'bg-blue';
-                                        } elseif ($rawStatus === 'libur') {
-                                            $displayStatus = 'Libur';
-                                            $badgeClass = 'bg-secondary';
-                                        } elseif ($rawStatus === 'belum absen' || ($isItemToday && !$hasLog && $rawStatus !== 'alpha')) {
-                                            $displayStatus = 'Belum Absen';
-                                            $badgeClass = '';
-                                        }
-                                    ?>
-                                    <?php if ($displayStatus === 'Belum Absen'): ?>
-                                        <span class="badge" style="background: #f5f5f5; color: #757575; border: 1px solid #ddd;"><?= $displayStatus; ?></span>
-                                    <?php else: ?>
-                                        <span class="badge <?= $badgeClass; ?>"><?= $displayStatus; ?></span>
-                                    <?php endif; ?>
-                                </td>
-                                <td class="text-center" data-label="Foto">
-                                    <?php 
-                                        $hasPhoto = !empty($ps['foto_masuk']) || !empty($ps['foto_masuk_belakang']) || !empty($ps['foto_pulang']) || !empty($ps['foto_pulang_belakang']);
-                                    ?>
-                                    <?php if ($hasPhoto): ?>
-                                        <button type="button" class="btn-save" style="padding: 4px 8px; font-size: 0.68rem; background: #e4f1ef; color: #0d3b38; border: 1px solid #d2e3e0; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-weight: 600;" 
-                                            onclick="viewPresensiPhotos('<?= addslashes($ps['foto_masuk'] ?? ''); ?>', '<?= addslashes($ps['foto_masuk_belakang'] ?? ''); ?>', '<?= addslashes($ps['foto_pulang'] ?? ''); ?>', '<?= addslashes($ps['foto_pulang_belakang'] ?? ''); ?>', '<?= date('d M Y', strtotime($ps['tgl_presensi'])); ?>', 'Presensi <?= htmlspecialchars(addslashes($user_name ?? ''), ENT_QUOTES); ?>')">
-                                            <i class="fas fa-camera"></i> <span class="hide-mobile">Lihat</span>
-                                        </button>
-                                    <?php else: ?>
-                                        <span style="color: #bbb; font-size: 0.72rem;">-</span>
-                                    <?php endif; ?>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    <?php endif; ?>
-                </tbody>
-            </table>
-        </div>
+        <script>
+            window.userCalendarDays = <?= json_encode($calendarDays, JSON_UNESCAPED_UNICODE); ?>;
+            window.izinDataMap = window.izinDataMap || {};
+            <?php if (!empty($izinItemsById)): ?>
+            Object.assign(window.izinDataMap, <?= json_encode($izinItemsById, JSON_UNESCAPED_UNICODE); ?>);
+            <?php endif; ?>
+        </script>
     </div>
 </div>
 
@@ -1187,6 +1430,102 @@
     </div>
 </div>
 
+<!-- MODAL DETAIL PRESENSI HADIR (GPS / MESIN) -->
+<div id="userPresensiDetailModal" class="modal-overlay" style="z-index: 1200; display: none;">
+    <div class="modal-content" style="max-width: 460px; border-radius: 14px; overflow: hidden;">
+        <div class="modal-header" style="background: linear-gradient(135deg, #14544f 0%, #0d3b38 100%); color: #fff;">
+            <h4 id="detail-presensi-title" style="margin: 0; color: #fff; font-size: 1rem; display: flex; align-items: center; gap: 8px;">
+                <i class="fas fa-calendar-check"></i> Detail Kehadiran
+            </h4>
+            <button class="btn-close-modal" onclick="closePresensiDetailModal()" style="color: #fff;">&times;</button>
+        </div>
+        <div class="modal-body" style="padding: 18px 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #eee; gap: 8px; flex-wrap: wrap;">
+                <div id="detail-presensi-date" style="font-weight: 700; font-size: 0.95rem; color: #0d3b38;">-</div>
+                <span id="detail-presensi-badge" class="badge bg-green">Hadir</span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div id="detail-box-masuk" style="background: #f4f9f7; border: 1px solid #dcebe7; border-radius: 10px; padding: 12px; transition: all 0.15s ease;">
+                    <div style="font-size: 0.7rem; color: #667; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center;">
+                        <span><i class="fas fa-sign-in-alt" style="color: #2e7d32;"></i> Masuk</span>
+                        <span id="detail-masuk-icon" style="display: none; color: #0d3b38;"><i class="fas fa-camera"></i></span>
+                    </div>
+                    <div id="detail-presensi-masuk" style="font-weight: 700; font-size: 1.05rem; color: #1b3a36;">-</div>
+                    <div id="detail-presensi-lok-masuk" style="font-size: 0.72rem; color: #5f7a76; margin-top: 4px;">-</div>
+                </div>
+                <div id="detail-box-pulang" style="background: #f9f6f6; border: 1px solid #eee3e3; border-radius: 10px; padding: 12px; transition: all 0.15s ease;">
+                    <div style="font-size: 0.7rem; color: #667; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center;">
+                        <span><i class="fas fa-sign-out-alt" style="color: #c62828;"></i> Pulang</span>
+                        <span id="detail-pulang-icon" style="display: none; color: #0d3b38;"><i class="fas fa-camera"></i></span>
+                    </div>
+                    <div id="detail-presensi-pulang" style="font-weight: 700; font-size: 1.05rem; color: #1b3a36;">-</div>
+                    <div id="detail-presensi-lok-pulang" style="font-size: 0.72rem; color: #5f7a76; margin-top: 4px;">-</div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer" style="justify-content: flex-end;">
+            <button type="button" class="btn-cancel" onclick="closePresensiDetailModal()">Tutup</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL PILIHAN CEPAT AKSI TANGGAL KALENDER -->
+<div id="calendarQuickActionModal" class="modal-overlay" style="z-index: 1200; display: none;">
+    <div class="modal-content" style="max-width: 420px; border-radius: 14px; overflow: hidden;">
+        <div class="modal-header" style="background: linear-gradient(135deg, #14544f 0%, #0d3b38 100%); color: #fff;">
+            <h4 style="margin: 0; color: #fff; font-size: 1rem; display: flex; align-items: center; gap: 8px;">
+                <i class="fas fa-bolt"></i> Pilih Aksi Tanggal
+            </h4>
+            <button class="btn-close-modal" onclick="closeQuickActionModal()" style="color: #fff;">&times;</button>
+        </div>
+        <div class="modal-body" style="padding: 18px 20px;">
+            <div style="margin-bottom: 14px;">
+                <div id="quick-action-date-label" style="font-weight: 700; font-size: 0.95rem; color: #0d3b38;">-</div>
+                <div id="quick-action-status-note" style="font-size: 0.78rem; color: #666; margin-top: 2px;">Pilih pengajuan atau presensi untuk tanggal ini:</div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <button type="button" id="qa-btn-absen" onclick="quickActionAbsen()" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; border: 1px solid #cce3df; background: #f2fbf8; cursor: pointer; text-align: left;">
+                    <span style="width: 36px; height: 36px; border-radius: 9px; background: #0d3b38; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <i class="fas fa-location-dot"></i>
+                    </span>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 700; font-size: 0.88rem; color: #0d3b38;">Presensi Lokasi (GPS)</div>
+                        <div id="qa-absen-sub" style="font-size: 0.73rem; color: #5f7a76;">Catat kehadiran masuk/pulang hari ini</div>
+                    </div>
+                    <i class="fas fa-chevron-right" style="color: #8ba8a4;"></i>
+                </button>
+
+                <button type="button" id="qa-btn-izin" onclick="quickActionIzin()" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; border: 1px solid #cbe0f7; background: #f2f8ff; cursor: pointer; text-align: left;">
+                    <span style="width: 36px; height: 36px; border-radius: 9px; background: #0277bd; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <i class="fas fa-file-signature"></i>
+                    </span>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 700; font-size: 0.88rem; color: #0d47a1;">Ajukan Izin</div>
+                        <div id="qa-izin-sub" style="font-size: 0.73rem; color: #546e7a;">Buka form pengajuan izin untuk tanggal ini</div>
+                    </div>
+                    <i class="fas fa-chevron-right" style="color: #90a4ae;"></i>
+                </button>
+
+                <button type="button" id="qa-btn-cuti" onclick="quickActionCuti()" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; border: 1px solid #e5c6ee; background: #faf2fc; cursor: pointer; text-align: left;">
+                    <span style="width: 36px; height: 36px; border-radius: 9px; background: #8e24aa; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <i class="fas fa-umbrella-beach"></i>
+                    </span>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 700; font-size: 0.88rem; color: #6a1b9a;">Ajukan Cuti</div>
+                        <div id="qa-cuti-sub" style="font-size: 0.73rem; color: #7b6085;">Buka form pengajuan cuti untuk tanggal ini</div>
+                    </div>
+                    <i class="fas fa-chevron-right" style="color: #b39ddb;"></i>
+                </button>
+            </div>
+        </div>
+        <div class="modal-footer" style="justify-content: flex-end;">
+            <button type="button" class="btn-cancel" onclick="closeQuickActionModal()">Batal</button>
+        </div>
+    </div>
+</div>
+
 <!-- MODAL USER: TAMBAH ABSEN PRESENSI (LOKASI & MAP) -->
 <div id="userAbsenModal" class="modal-overlay" style="z-index: 1200; display: none; background: rgba(7, 36, 42, 0.48); backdrop-filter: blur(4px);">
     <div class="modal-content" style="max-width: 620px; width: 95%; border-radius: 16px; overflow: hidden; box-shadow: 0 24px 56px rgba(7, 36, 42, 0.28); border: 1px solid #dfece9;">
@@ -1492,6 +1831,253 @@ window.isHadirToday = <?= $isHadirToday ? 'true' : 'false' ?>;
 window.isAbsenLengkap = <?= $isAbsenLengkap ? 'true' : 'false' ?>;
 window.todayStatusText = "<?= addslashes(htmlspecialchars($todayStatus)); ?>";
 window.userLockedDates = <?= json_encode($stats['locked_dates'] ?? new \stdClass()); ?>;
+window.selectedCalendarDate = '';
+
+function openCalendarDay(dateStr) {
+    const day = (window.userCalendarDays || {})[dateStr];
+    if (!day) return;
+
+    if (day.status === 'Hadir') {
+        openPresensiDetailModal(dateStr);
+        return;
+    }
+
+    if (day.status === 'Izin' || day.status === 'Cuti') {
+        if (day.id_izin && window.izinDataMap && window.izinDataMap[day.id_izin] && typeof openIzinDetailModal === 'function') {
+            openIzinDetailModal(day.id_izin, day.status.toLowerCase(), true);
+            return;
+        }
+    }
+
+    openQuickActionModal(dateStr);
+}
+
+function openPresensiDetailModal(dateStr) {
+    const day = (window.userCalendarDays || {})[dateStr];
+    if (!day) return;
+
+    document.getElementById('detail-presensi-date').innerText = day.day_label || dateStr;
+
+    const badgeEl = document.getElementById('detail-presensi-badge');
+    if (badgeEl) {
+        badgeEl.className = 'badge bg-green';
+        badgeEl.innerText = 'Hadir';
+    }
+
+    const masukEl = document.getElementById('detail-presensi-masuk');
+    const pulangEl = document.getElementById('detail-presensi-pulang');
+    masukEl.innerText = day.jam_masuk || '-';
+    pulangEl.innerText = day.jam_pulang || '-';
+    document.getElementById('detail-presensi-lok-masuk').innerText = day.lokasi_masuk || '-';
+    document.getElementById('detail-presensi-lok-pulang').innerText = day.lokasi_pulang || '-';
+
+    const canGpsToday = day.is_today && !window.isAbsenLengkap && !window.isIzinCutiToday;
+    const hasMasukPhoto = Boolean(day.foto_masuk || day.foto_masuk_belakang);
+    const hasPulangPhoto = Boolean(day.foto_pulang || day.foto_pulang_belakang);
+    const hasAnyPhoto = hasMasukPhoto || hasPulangPhoto;
+
+    const locPayload = {
+        lokMasuk: day.lokasi_masuk || '',
+        latLongMasuk: day.lat_long_masuk || '',
+        lokPulang: day.lokasi_pulang || '',
+        latLongPulang: day.lat_long_pulang || ''
+    };
+    const openPhotoEvidence = function() {
+        viewPresensiPhotos(
+            day.foto_masuk || '',
+            day.foto_masuk_belakang || '',
+            day.foto_pulang || '',
+            day.foto_pulang_belakang || '',
+            day.day_label || dateStr,
+            'Presensi <?= htmlspecialchars(addslashes($user_name ?? ''), ENT_QUOTES); ?>',
+            locPayload
+        );
+    };
+
+    const boxMasuk = document.getElementById('detail-box-masuk');
+    const iconMasuk = document.getElementById('detail-masuk-icon');
+    if (boxMasuk && iconMasuk) {
+        if (hasMasukPhoto && typeof viewPresensiPhotos === 'function') {
+            boxMasuk.style.cursor = 'pointer';
+            boxMasuk.title = 'Klik untuk lihat foto bukti presensi';
+            iconMasuk.innerHTML = '<i class="fas fa-camera"></i>';
+            iconMasuk.style.display = 'inline';
+            boxMasuk.onclick = openPhotoEvidence;
+        } else if (canGpsToday && (!day.jam_masuk || day.jam_masuk === '-')) {
+            boxMasuk.style.cursor = 'pointer';
+            boxMasuk.title = 'Klik untuk presensi GPS';
+            iconMasuk.innerHTML = '<i class="fas fa-location-dot"></i>';
+            iconMasuk.style.display = 'inline';
+            boxMasuk.onclick = function() {
+                closePresensiDetailModal();
+                if (typeof openUserAbsenModal === 'function') openUserAbsenModal();
+            };
+        } else {
+            boxMasuk.style.cursor = 'default';
+            boxMasuk.title = '';
+            iconMasuk.style.display = 'none';
+            boxMasuk.onclick = null;
+        }
+    }
+
+    const boxPulang = document.getElementById('detail-box-pulang');
+    const iconPulang = document.getElementById('detail-pulang-icon');
+    if (boxPulang && iconPulang) {
+        if (hasPulangPhoto && typeof viewPresensiPhotos === 'function') {
+            boxPulang.style.cursor = 'pointer';
+            boxPulang.title = 'Klik untuk lihat foto bukti presensi';
+            iconPulang.innerHTML = '<i class="fas fa-camera"></i>';
+            iconPulang.style.display = 'inline';
+            boxPulang.onclick = openPhotoEvidence;
+        } else if (canGpsToday && (!day.jam_pulang || day.jam_pulang === '-')) {
+            boxPulang.style.cursor = 'pointer';
+            boxPulang.title = 'Klik untuk presensi GPS';
+            iconPulang.innerHTML = '<i class="fas fa-location-dot"></i>';
+            iconPulang.style.display = 'inline';
+            pulangEl.innerText = '+ Presensi';
+            pulangEl.style.color = '#0d3b38';
+            boxPulang.onclick = function() {
+                closePresensiDetailModal();
+                if (typeof openUserAbsenModal === 'function') openUserAbsenModal();
+            };
+        } else if (hasAnyPhoto && typeof viewPresensiPhotos === 'function') {
+            boxPulang.style.cursor = 'pointer';
+            boxPulang.title = 'Klik untuk lihat foto bukti presensi';
+            iconPulang.innerHTML = '<i class="fas fa-camera"></i>';
+            iconPulang.style.display = 'inline';
+            pulangEl.style.color = '#1b3a36';
+            boxPulang.onclick = openPhotoEvidence;
+        } else {
+            boxPulang.style.cursor = 'default';
+            boxPulang.title = '';
+            iconPulang.style.display = 'none';
+            pulangEl.style.color = '#1b3a36';
+            boxPulang.onclick = null;
+        }
+    }
+
+    const modal = document.getElementById('userPresensiDetailModal');
+    if (modal) {
+        modal.style.display = 'flex';
+        modal.style.alignItems = 'center';
+        modal.style.justifyContent = 'center';
+    }
+}
+
+function closePresensiDetailModal() {
+    const modal = document.getElementById('userPresensiDetailModal');
+    if (modal) modal.style.display = 'none';
+}
+
+function openQuickActionModal(dateStr) {
+    const day = (window.userCalendarDays || {})[dateStr];
+    if (!day) return;
+    window.selectedCalendarDate = dateStr;
+
+    document.getElementById('quick-action-date-label').innerText = day.day_label || dateStr;
+    const statusNote = document.getElementById('quick-action-status-note');
+    if (statusNote) {
+        statusNote.innerText = 'Status: ' + day.status + ' — Pilih modal aksi di bawah:';
+    }
+
+    const btnAbsen = document.getElementById('qa-btn-absen');
+    const subAbsen = document.getElementById('qa-absen-sub');
+    if (btnAbsen && subAbsen) {
+        if (day.is_today && !window.isAbsenLengkap && !window.isIzinCutiToday) {
+            btnAbsen.disabled = false;
+            btnAbsen.style.opacity = '1';
+            btnAbsen.style.cursor = 'pointer';
+            subAbsen.innerText = 'Catat kehadiran masuk/pulang hari ini';
+        } else {
+            btnAbsen.disabled = true;
+            btnAbsen.style.opacity = '0.5';
+            btnAbsen.style.cursor = 'not-allowed';
+            subAbsen.innerText = day.is_today
+                ? (window.isIzinCutiToday ? 'Terkunci karena Izin/Cuti hari ini' : 'Presensi hari ini sudah lengkap')
+                : 'Presensi GPS hanya tersedia untuk tanggal hari ini';
+        }
+    }
+
+    const btnIzin = document.getElementById('qa-btn-izin');
+    const subIzin = document.getElementById('qa-izin-sub');
+    const todayStr = '<?= date('Y-m-d'); ?>';
+    if (btnIzin && subIzin) {
+        const isPast = dateStr < todayStr;
+        if (window.hasPendingIzin || isPast) {
+            btnIzin.disabled = true;
+            btnIzin.style.opacity = '0.5';
+            btnIzin.style.cursor = 'not-allowed';
+            subIzin.innerText = window.hasPendingIzin ? 'Masih ada pengajuan Izin berstatus Pending' : 'Pengajuan izin hanya untuk hari ini atau mendatang';
+        } else {
+            btnIzin.disabled = false;
+            btnIzin.style.opacity = '1';
+            btnIzin.style.cursor = 'pointer';
+            subIzin.innerText = 'Buka form pengajuan izin untuk tanggal ini';
+        }
+    }
+
+    const btnCuti = document.getElementById('qa-btn-cuti');
+    const subCuti = document.getElementById('qa-cuti-sub');
+    if (btnCuti && subCuti) {
+        const isPast = dateStr < todayStr;
+        if (window.hasPendingCuti || window.userSisaCuti <= 0 || isPast) {
+            btnCuti.disabled = true;
+            btnCuti.style.opacity = '0.5';
+            btnCuti.style.cursor = 'not-allowed';
+            if (isPast) subCuti.innerText = 'Pengajuan cuti hanya untuk hari ini atau mendatang';
+            else if (window.hasPendingCuti) subCuti.innerText = 'Masih ada pengajuan Cuti berstatus Pending';
+            else subCuti.innerText = 'Saldo cuti tahunan Anda sudah habis';
+        } else {
+            btnCuti.disabled = false;
+            btnCuti.style.opacity = '1';
+            btnCuti.style.cursor = 'pointer';
+            subCuti.innerText = 'Buka form pengajuan cuti untuk tanggal ini';
+        }
+    }
+
+    const modal = document.getElementById('calendarQuickActionModal');
+    if (modal) {
+        modal.style.display = 'flex';
+        modal.style.alignItems = 'center';
+        modal.style.justifyContent = 'center';
+    }
+}
+
+function closeQuickActionModal() {
+    const modal = document.getElementById('calendarQuickActionModal');
+    if (modal) modal.style.display = 'none';
+}
+
+function quickActionAbsen() {
+    closeQuickActionModal();
+    if (typeof openUserAbsenModal === 'function') openUserAbsenModal();
+}
+
+function quickActionIzin() {
+    const d = window.selectedCalendarDate;
+    closeQuickActionModal();
+    openIzinModal();
+    if (d) {
+        const mEl = document.getElementById('izin-tgl-mulai');
+        const sEl = document.getElementById('izin-tgl-selesai');
+        if (mEl) mEl.value = d;
+        if (sEl) sEl.value = d;
+        if (typeof validateIzinDates === 'function') validateIzinDates();
+    }
+}
+
+function quickActionCuti() {
+    const d = window.selectedCalendarDate;
+    closeQuickActionModal();
+    openCutiModal();
+    if (d) {
+        const mEl = document.getElementById('cuti-tgl-mulai');
+        const sEl = document.getElementById('cuti-tgl-selesai');
+        if (mEl) mEl.value = d;
+        if (sEl) sEl.value = d;
+        if (typeof calcCutiDays === 'function') calcCutiDays();
+    }
+}
 
 function openIzinModal() {
     if (window.hasPendingIzin) {
@@ -2331,6 +2917,8 @@ function submitUserAbsenForm() {
             } else {
                 alert(successText);
             }
+            sessionStorage.setItem('activePage', 'user-presensi');
+            window.location.hash = 'user-presensi';
             setTimeout(() => window.location.reload(), 1500);
         } else {
             if (btn) {

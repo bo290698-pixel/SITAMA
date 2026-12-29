@@ -801,6 +801,7 @@ class DashboardController extends Controller
             'list_jabatan_aktif' => $this->sdmModel->getJabatanAktif($id_pegawai),
             'list_jabatan_riwayat' => $this->sdmModel->getRiwayatJabatan($id_pegawai),
             'list_presensi'   => $this->sdmModel->getPresensiHistory($id_pegawai, $filterMonth, $filterYear),
+            'list_izin_user'  => $this->sdmModel->getIzinByPegawai($id_pegawai),
             'filter_month'    => $filterMonth,
             'filter_year'     => $filterYear,
             'filter_status'   => $filterStatus,
