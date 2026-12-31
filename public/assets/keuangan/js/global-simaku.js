@@ -98,15 +98,31 @@ window.onclick = function (event) {
 }
 
 function confirmLogout(event) {
-    event.preventDefault();
-    const logoutUrl = event.currentTarget.href;
+    if (event) event.preventDefault();
+    const doLogout = () => {
+        const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/logout';
+        const inp = document.createElement('input');
+        inp.type = 'hidden';
+        inp.name = '_token';
+        inp.value = token;
+        form.appendChild(inp);
+        document.body.appendChild(form);
+        form.submit();
+    };
 
-    showConfirm(
-        'Konfirmasi Logout',
-        'Apakah Anda yakin ingin keluar dari SIMAKU?',
-        () => { window.location.href = logoutUrl; },
-        'danger'
-    );
+    if (typeof showConfirm === 'function') {
+        showConfirm(
+            'Konfirmasi Keluar',
+            'Apakah Anda yakin ingin keluar dari sistem?',
+            doLogout,
+            'danger'
+        );
+    } else if (confirm('Apakah Anda yakin ingin keluar dari sistem?')) {
+        doLogout();
+    }
 }
 
 function toggleSubmenu(element) {

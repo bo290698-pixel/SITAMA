@@ -470,8 +470,20 @@ window.onclick = function (event) {
 }
 
 function confirmLogout(event) {
-    event.preventDefault();
-    const logoutUrl = event.currentTarget.href;
+    if (event) event.preventDefault();
+    const doLogout = () => {
+        const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/logout';
+        const inp = document.createElement('input');
+        inp.type = 'hidden';
+        inp.name = '_token';
+        inp.value = token;
+        form.appendChild(inp);
+        document.body.appendChild(form);
+        form.submit();
+    };
 
     if (typeof window.sitamaConfirm === 'function') {
         window.sitamaConfirm({
@@ -480,17 +492,21 @@ function confirmLogout(event) {
             confirmText: 'Ya, Lanjutkan',
             danger: true
         }).then((ok) => {
-            if (ok) window.location.href = logoutUrl;
+            if (ok) doLogout();
         });
         return;
     }
 
-    showConfirm(
-        'Konfirmasi Keluar',
-        'Apakah Anda yakin ingin keluar dari sistem?',
-        () => { window.location.href = logoutUrl; },
-        'danger'
-    );
+    if (typeof showConfirm === 'function') {
+        showConfirm(
+            'Konfirmasi Keluar',
+            'Apakah Anda yakin ingin keluar dari sistem?',
+            doLogout,
+            'danger'
+        );
+    } else if (confirm('Apakah Anda yakin ingin keluar dari sistem?')) {
+        doLogout();
+    }
 }
 
 function switchPage(pageId, navElement) {
@@ -3588,27 +3604,17 @@ function handleIzinAction(idIzin, status, listType = 'izin') {
 function updateIzinFormPendingState() {
     const alertBox = document.getElementById('izin-pending-alert');
     const bannerBox = document.getElementById('user-izin-pending-banner');
-    const btnSubmit = document.getElementById('btn-submit-izin');
     const btnTambah = document.getElementById('btn-tambah-izin');
 
-    const hasPendingIzin = Boolean(window.hasPendingIzin);
-    const reason = hasPendingIzin ? 'Anda masih memiliki pengajuan izin yang menunggu keputusan (Pending).' : '';
+    if (bannerBox) bannerBox.style.display = 'none';
+    if (alertBox) alertBox.style.display = 'none';
 
-    if (bannerBox) bannerBox.style.display = hasPendingIzin ? 'flex' : 'none';
-    if (alertBox) alertBox.style.display = hasPendingIzin ? 'flex' : 'none';
-
-    if (btnSubmit) {
-        btnSubmit.disabled = hasPendingIzin;
-        btnSubmit.style.opacity = hasPendingIzin ? '0.6' : '1';
-        btnSubmit.style.cursor = hasPendingIzin ? 'not-allowed' : 'pointer';
-        btnSubmit.title = reason;
-    }
     if (btnTambah) {
-        btnTambah.disabled = hasPendingIzin;
-        btnTambah.style.opacity = hasPendingIzin ? '0.6' : '1';
-        btnTambah.style.cursor = hasPendingIzin ? 'not-allowed' : 'pointer';
-        btnTambah.style.background = hasPendingIzin ? '#9e9e9e' : '';
-        btnTambah.title = reason || 'Buat pengajuan izin baru';
+        btnTambah.disabled = false;
+        btnTambah.style.opacity = '1';
+        btnTambah.style.cursor = 'pointer';
+        btnTambah.style.background = '';
+        btnTambah.title = 'Buat pengajuan izin atau cuti baru';
     }
 }
 
@@ -3620,19 +3626,12 @@ function updateCutiFormPendingState() {
     const btnTambah = document.getElementById('btn-tambah-cuti');
     const sisaCuti = (typeof window.userSisaCuti !== 'undefined') ? parseInt(window.userSisaCuti) : 12;
 
-    const hasPendingCuti = Boolean(window.hasPendingCuti);
-    const isDisabled = hasPendingCuti || sisaCuti <= 0;
+    const isDisabled = sisaCuti <= 0;
+    const reason = isDisabled ? 'Saldo cuti tahunan Anda telah habis (0 hari tersisa).' : '';
 
-    let reason = '';
-    if (hasPendingCuti) {
-        reason = 'Anda masih memiliki pengajuan cuti yang menunggu keputusan (Pending).';
-    } else if (sisaCuti <= 0) {
-        reason = 'Saldo cuti tahunan Anda telah habis (0 hari tersisa).';
-    }
-
-    if (bannerBox) bannerBox.style.display = hasPendingCuti ? 'flex' : 'none';
-    if (habisBanner) habisBanner.style.display = (!hasPendingCuti && sisaCuti <= 0) ? 'flex' : 'none';
-    if (alertBox) alertBox.style.display = hasPendingCuti ? 'flex' : 'none';
+    if (bannerBox) bannerBox.style.display = 'none';
+    if (habisBanner) habisBanner.style.display = isDisabled ? 'flex' : 'none';
+    if (alertBox) alertBox.style.display = 'none';
 
     if (btnSubmit) {
         btnSubmit.disabled = isDisabled;
@@ -3691,10 +3690,8 @@ function validateIzinDates() {
 
     if (!startVal || !endVal) {
         alertBox.style.display = 'none';
-        if (btnSubmit) {
-            btnSubmit.disabled = Boolean(window.hasPendingIzin);
-            btnSubmit.style.opacity = btnSubmit.disabled ? '0.6' : '1';
-            btnSubmit.style.cursor = btnSubmit.disabled ? 'not-allowed' : 'pointer';
+        if (typeof validateIzinWorkingDays === 'function') {
+            validateIzinWorkingDays();
         }
         return true;
     }
@@ -3735,10 +3732,12 @@ function validateIzinDates() {
     }
 
     alertBox.style.display = 'none';
-    if (btnSubmit) {
-        btnSubmit.disabled = Boolean(window.hasPendingIzin);
-        btnSubmit.style.opacity = btnSubmit.disabled ? '0.6' : '1';
-        btnSubmit.style.cursor = btnSubmit.disabled ? 'not-allowed' : 'pointer';
+    if (typeof validateIzinWorkingDays === 'function') {
+        validateIzinWorkingDays();
+    } else if (btnSubmit) {
+        btnSubmit.disabled = false;
+        btnSubmit.style.opacity = '1';
+        btnSubmit.style.cursor = 'pointer';
     }
     return true;
 }
@@ -3748,14 +3747,8 @@ function renderUserIzinTable(data, targetId = 'tbody-user-izin') {
     if (!container) return;
 
     if (targetId === 'tbody-user-izin') {
-        if (data.some(item => item.status === 'Pending')) {
-            window.hasPendingIzin = true;
-        }
         updateIzinFormPendingState();
     } else if (targetId === 'tbody-user-cuti') {
-        if (data.some(item => item.status === 'Pending')) {
-            window.hasPendingCuti = true;
-        }
         updateCutiFormPendingState();
     }
 
@@ -3892,11 +3885,6 @@ function loadUserDinasLuarList() {
 }
 
 function submitIzinForm() {
-    if (window.hasPendingIzin) {
-        notify('Anda masih memiliki pengajuan izin yang berstatus Pending. Tunggu keputusan admin terlebih dahulu.', 'warning');
-        return;
-    }
-
     if (typeof validateIzinDates === 'function' && !validateIzinDates()) {
         notify('Tanggal yang dipilih sudah terisi keputusan atau tidak valid. Silakan pilih tanggal lain.', 'warning');
         return;
@@ -4080,7 +4068,7 @@ function calcCutiDays() {
             </div>
         `;
         if (btnSubmit) {
-            const dis = Boolean(window.hasPendingCuti) || sisaCuti <= 0;
+            const dis = sisaCuti <= 0;
             btnSubmit.disabled = dis;
             btnSubmit.style.opacity = dis ? '0.6' : '1';
             btnSubmit.style.cursor = dis ? 'not-allowed' : 'pointer';
@@ -4089,11 +4077,6 @@ function calcCutiDays() {
 }
 
 function submitUserCutiForm() {
-    if (window.hasPendingCuti) {
-        notify('Anda masih memiliki pengajuan cuti yang berstatus Pending. Tunggu keputusan admin terlebih dahulu.', 'warning');
-        return;
-    }
-
     const startVal = document.getElementById('cuti-tgl-mulai')?.value;
     const endVal = document.getElementById('cuti-tgl-selesai')?.value;
 

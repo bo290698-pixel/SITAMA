@@ -1735,70 +1735,851 @@
     </div>
 </div>
 
-<!-- SECTION 7: PENILAIAN SDM -->
-<div id="section-penilaian" class="view-section" style="display: none;">
-    <h2 class="page-title">Penilaian & Evaluasi Kinerja SDM</h2>
+<!-- SECTION 7: MONITORING SDM -->
+<div id="section-monitoring" class="view-section" style="display: none;">
+    <h2 class="page-title">Monitoring</h2>
 
-    <!-- Navigation & Tabs Removed (Moved to Modal) -->
+    <div class="card" style="padding: 18px 20px;">
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 16px;">
+            <button type="button" class="btn-save" onclick="openMonitoringModal()" style="border-radius: 10px; padding: 9px 16px;">
+                <i class="fas fa-plus"></i> Buat Sesi Monitoring
+            </button>
+        </div>
 
-    <!-- Tab 1: Kontrol Unit (Sesi Pembukaan) -->
-    <div id="penilaian-kontrol-unit" class="penilaian-tab-content">
-        <div class="card">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                <div class="section-divider" style="margin: 0;"><i class="fas fa-calendar-plus"></i> Daftar Pembukaan Sesi Penilaian</div>
-                <button class="btn-save" onclick="openSessionFormModal()">
-                    <i class="fas fa-plus"></i> Buka Sesi Penilaian
+        <div class="table-container">
+            <table class="custom-table table-to-cards" id="table-monitoring">
+                <thead>
+                    <tr>
+                        <th>Judul Monitoring</th>
+                        <th>Tanggal &amp; Waktu</th>
+                        <th>Petugas</th>
+                        <th class="text-center">Sudah Terscan</th>
+                        <th class="text-center">Belum Terscan</th>
+                        <th class="text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="monitoringTableBody">
+                    <tr>
+                        <td colspan="6" class="text-center" style="padding: 28px 14px; color: #889998;">Belum ada sesi monitoring.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL 1: BUAT SESI MONITORING -->
+<div id="modalBuatMonitoring" class="modal-overlay" style="display: none; z-index: 2100;">
+    <div class="modal-content" style="max-width: 460px; width: 94%;">
+        <div class="modal-header">
+            <h4 style="margin: 0; font-size: 0.95rem;"><i class="fas fa-calendar-plus"></i> Buat Sesi Monitoring</h4>
+            <button type="button" class="btn-close-modal" onclick="closeMonitoringModal()">&times;</button>
+        </div>
+        <div class="modal-body" style="padding: 16px 20px;">
+            <input type="hidden" id="monTanggal">
+            <input type="hidden" id="monWaktu">
+            <input type="hidden" id="monLat">
+            <input type="hidden" id="monLng">
+
+            <div class="form-group">
+                <label>Tanggal &amp; Waktu</label>
+                <input type="text" class="form-control" id="monTanggalWaktu" readonly style="background: #f8fafc; color: #475569; cursor: default;">
+            </div>
+            <div class="form-group">
+                <label>Judul Monitoring</label>
+                <input type="text" class="form-control" id="monJudul" value="Monitoring Harian">
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+                <label>Titik Koordinat (Maks. 500m)</label>
+                <input type="text" class="form-control" id="monKoordinat" readonly placeholder="Mendeteksi lokasi..." style="background: #f8fafc; color: #475569; cursor: default;">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-cancel" onclick="closeMonitoringModal()">Batal</button>
+            <button type="button" class="btn-save" onclick="saveMonitoringSession()"><i class="fas fa-save"></i> Simpan Sesi</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL 2: SDM SCAN & DAFTAR PEGAWAI (2 TABULASI) -->
+<div id="modalScanMonitoring" class="modal-overlay" style="display: none; z-index: 2110;">
+    <div class="modal-content" style="max-width: 720px; width: 95%; max-height: 90vh; display: flex; flex-direction: column;">
+        <div class="modal-header">
+            <div>
+                <h4 id="monScanModalTitle" style="margin: 0; font-size: 0.95rem;"><i class="fas fa-qrcode"></i> Monitoring SDM</h4>
+                <div id="monScanModalMeta" style="font-size: 0.74rem; color: rgba(255,255,255,0.82); margin-top: 2px;"></div>
+            </div>
+            <button type="button" class="btn-close-modal" onclick="closeMonitoringScanModal()">&times;</button>
+        </div>
+        <div class="modal-body" style="overflow-y: auto; padding: 16px 20px;">
+            <div style="display: flex; gap: 6px; background: #f1f5f4; padding: 4px; border-radius: 10px; margin-bottom: 16px;">
+                <button type="button" id="btnMonMainTabScan" onclick="switchMonitoringMainTab('scan')" style="flex: 1; padding: 8px 12px; border: none; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer; background: #008B5E; color: #fff;">
+                    <i class="fas fa-qrcode"></i> Scan
+                </button>
+                <button type="button" id="btnMonMainTabPegawai" onclick="switchMonitoringMainTab('pegawai')" style="flex: 1; padding: 8px 12px; border: none; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer; background: transparent; color: #334e4c;">
+                    <i class="fas fa-users"></i> Daftar Pegawai
                 </button>
             </div>
 
-            <div class="table-container">
-                <table class="custom-table">
-                    <thead>
-                        <tr>
-                            <th>Nama Sesi / Pembukaan</th>
-                            <th class="text-center">Periode</th>
-                            <th class="text-center">Status Sesi</th>
-                            <th class="text-center">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><strong>Penilaian Kinerja Semester 1 - 2026</strong></td>
-                            <td class="text-center">Jan - Jun 2026</td>
-                            <td class="text-center"><span class="badge bg-green">Aktif / Terbuka</span></td>
-                            <td class="text-center">
-                                <button class="action-btn btn-save" title="Edit Sesi" onclick="openSessionFormModal('Penilaian Kinerja Semester 1 - 2026')"><i class="fas fa-edit"></i></button>
-                                <button class="action-btn btn-delete" title="Hapus Sesi" onclick="showConfirm('Hapus Sesi', 'Apakah Anda yakin ingin menghapus sesi penilaian ini? Semua data terkait akan ikut terhapus.', () => showAlert('Sesi dihapus', 'success'), 'danger')"><i class="fas fa-trash"></i></button>
-                                <button class="action-btn btn-edit" title="Kontrol Unit & Detail" onclick="openEvaluationDetailModal('Penilaian Kinerja Semester 1 - 2026')"><i class="fas fa-sliders"></i></button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td><strong>Evaluasi Pasca Percobaan (Andi Saputra)</strong></td>
-                            <td class="text-center">Mar 2026</td>
-                            <td class="text-center"><span class="badge" style="background: #eee; color: #888;">Draft</span></td>
-                            <td class="text-center">
-                                <button class="action-btn btn-save" title="Edit Sesi" onclick="openSessionFormModal('Evaluasi Pasca Percobaan (Andi Saputra)')"><i class="fas fa-edit"></i></button>
-                                <button class="action-btn btn-delete" title="Hapus Sesi" onclick="showConfirm('Hapus Sesi', 'Apakah Anda yakin ingin menghapus sesi ini?', () => showAlert('Sesi dihapus', 'success'), 'danger')"><i class="fas fa-trash"></i></button>
-                                <button class="action-btn btn-edit" onclick="openEvaluationDetailModal('Evaluasi Pasca Percobaan (Andi Saputra)')"><i class="fas fa-sliders"></i></button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td><strong>Reward & Punishment Q4 - 2025</strong></td>
-                            <td class="text-center">Okt - Des 2025</td>
-                            <td class="text-center"><span class="badge" style="background: #ffebee; color: #ef5350;">Selesai / Ditutup</span></td>
-                            <td class="text-center">
-                                <button class="action-btn btn-save" title="Edit Sesi" onclick="openSessionFormModal('Reward & Punishment Q4 - 2025')"><i class="fas fa-edit"></i></button>
-                                <button class="action-btn btn-delete" title="Hapus Sesi" onclick="showConfirm('Hapus Sesi', 'Apakah Anda yakin ingin menghapus sesi ini?', () => showAlert('Sesi dihapus', 'success'), 'danger')"><i class="fas fa-trash"></i></button>
-                                <button class="action-btn btn-edit" onclick="openEvaluationDetailModal('Reward & Punishment Q4 - 2025')"><i class="fas fa-sliders"></i></button>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+            <!-- TAB 1: SCAN (BUKA KAMERA) -->
+            <div id="monMainPanelScan" style="text-align: center; padding: 28px 10px;">
+                <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+                    <button type="button" class="btn-save" id="btnToggleMonQr" style="padding: 12px 24px; font-size: 0.86rem; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px;" onclick="openMonitoringCameraModal()">
+                        <i class="fas fa-camera"></i> Buka Kamera
+                    </button>
+                    <button type="button" class="btn-cancel" style="padding: 12px 20px; font-size: 0.86rem; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px;" onclick="openMonitoringSessionQrTab()">
+                        <i class="fas fa-qrcode"></i> QR Sesi
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 2: DAFTAR PEGAWAI -->
+            <div id="monMainPanelPegawai" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+                    <div style="display: flex; align-items: center; gap: 10px; font-size: 0.78rem; color: #475569; font-weight: 600;">
+                        <span>Sudah Scan: <strong id="monCountSudah" style="color: #008B5E;">0</strong></span>
+                        <span>&middot;</span>
+                        <span>Belum Scan: <strong id="monCountBelum" style="color: #64748b;">0</strong></span>
+                    </div>
+                    <select id="monPegawaiFilter" class="form-control" onchange="renderMonitoringPegawaiList()" style="width: auto; min-width: 150px; padding: 6px 10px; font-size: 0.8rem;">
+                        <option value="semua">Semua</option>
+                        <option value="sudah" selected>Sudah Scan</option>
+                        <option value="belum">Belum Scan</option>
+                    </select>
+                </div>
+                <div class="table-container" style="border: 1px solid #e2e8f0; border-radius: 12px; max-height: 310px; overflow-y: auto;">
+                    <table class="custom-table table-to-cards" id="monPegawaiTable" style="margin: 0;">
+                        <thead>
+                            <tr>
+                                <th>Nama Pegawai</th>
+                                <th>NIP</th>
+                                <th class="text-center">Waktu</th>
+                                <th class="text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="monPegawaiListBody"></tbody>
+                    </table>
+                </div>
             </div>
         </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-save" onclick="closeMonitoringScanModal()">Selesai</button>
+        </div>
     </div>
-
 </div>
+
+<!-- MODAL 3: POP UP CAMERA VIEW TERSENDIRI (FULL SCREEN MOBILE) -->
+<style>
+    .mon-cam-dialog {
+        width: 94%;
+        max-width: 520px;
+        border-radius: 16px;
+        overflow: hidden;
+        background: #0b1615;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 24px 56px rgba(0, 0, 0, 0.45);
+    }
+    .mon-cam-viewport {
+        position: relative;
+        width: 100%;
+        height: 380px;
+        background: #000;
+        overflow: hidden;
+    }
+    #monQrReader {
+        width: 100%;
+        height: 100%;
+    }
+    #monQrReader video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    @media (max-width: 768px) {
+        #modalMonitoringCamera {
+            padding: 0 !important;
+        }
+        #modalMonitoringCamera .mon-cam-dialog {
+            width: 100vw !important;
+            max-width: 100vw !important;
+            height: 100dvh !important;
+            max-height: 100dvh !important;
+            border-radius: 0 !important;
+            margin: 0 !important;
+        }
+        #modalMonitoringCamera .mon-cam-viewport {
+            flex: 1 1 auto !important;
+            height: auto !important;
+        }
+    }
+</style>
+<div id="modalMonitoringCamera" class="modal-overlay" style="display: none; z-index: 2200; background: rgba(0, 0, 0, 0.85);">
+    <div class="mon-cam-dialog">
+        <div class="modal-header" style="background: #0d3b38; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+            <h4 style="margin: 0; font-size: 0.92rem; color: #fff; display: flex; align-items: center; gap: 8px;">
+                <i class="fas fa-qrcode"></i> Scan QR Pegawai
+            </h4>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <button type="button" id="btnSwitchMonCam" onclick="switchMonitoringCamera()" style="display: none; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.14); color: #fff; font-size: 0.74rem; cursor: pointer;">
+                    <i class="fas fa-sync-alt"></i> Ganti
+                </button>
+                <button type="button" class="btn-close-modal" onclick="closeMonitoringCameraModal()" style="color: #fff; background: transparent; border: none; font-size: 1.4rem; line-height: 1; cursor: pointer;">&times;</button>
+            </div>
+        </div>
+        <div class="mon-cam-viewport">
+            <div id="monQrReader"></div>
+            <div style="pointer-events: none; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;">
+                <div style="width: 66%; max-width: 260px; aspect-ratio: 1 / 1; border: 2px solid rgba(0, 230, 140, 0.9); border-radius: 14px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.32);"></div>
+            </div>
+            <div id="monQrStatus" style="position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); width: calc(100% - 32px); max-width: 340px; text-align: center; font-size: 0.78rem; color: #fff; background: rgba(11, 22, 21, 0.82); border: 1px solid rgba(255,255,255,0.16); border-radius: 10px; padding: 8px 12px; font-weight: 600;">Membuka kamera...</div>
+        </div>
+    </div>
+</div>
+
+<script src="<?= legacy_sdm_url('js/jsqr.min.js'); ?>?v=<?= @filemtime(public_path('assets/sdm/js/jsqr.min.js')) ?: '1'; ?>"></script>
+<script>
+const monAllPegawai = <?= json_encode(array_values(array_map(function ($p) {
+    return [
+        'id_pegawai' => (int) ($p['id_pegawai'] ?? 0),
+        'nip'        => (string) ($p['nip'] ?? '-'),
+        'nama'       => (string) ($p['nama_lengkap'] ?? '-'),
+    ];
+}, $pegawai_list ?? [])), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
+
+const MON_CSRF_TOKEN = <?= json_encode($_SESSION['csrf_token'] ?? (function_exists('csrf_token') ? csrf_token() : '')); ?>;
+let monitoringSessions = [];
+let activeMonFormIdx = null;
+let activeMonScanIdx = null;
+let monQrScanner = null;
+let lastMonScannedQrKey = '';
+let lastMonScannedAt = 0;
+
+function getMonCsrf() {
+    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || MON_CSRF_TOKEN || '';
+}
+
+async function loadMonitoringSessions() {
+    try {
+        const res = await fetch(getBaseUrl() + 'index.php?url=dashboard/monitoring_sessions', {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+        const data = await res.json();
+        if (data && data.success && Array.isArray(data.sessions)) {
+            monitoringSessions = data.sessions;
+            renderMonitoringTable();
+            if (activeMonScanIdx !== null) {
+                renderMonitoringPegawaiList();
+            }
+        }
+    } catch (e) {}
+}
+
+function formatMonTanggalDisplay(ymd, hm) {
+    if (!ymd) return hm || '-';
+    const p = String(ymd).split('-');
+    const tgl = p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : ymd;
+    return hm ? `${tgl} · ${hm}` : tgl;
+}
+
+function detectMonitoringCoords() {
+    const coordEl = document.getElementById('monKoordinat');
+    const latEl = document.getElementById('monLat');
+    const lngEl = document.getElementById('monLng');
+    if (!coordEl || !latEl || !lngEl) return;
+
+    latEl.value = '';
+    lngEl.value = '';
+    coordEl.value = 'Mendeteksi lokasi...';
+
+    if (!navigator.geolocation) {
+        coordEl.value = 'GPS tidak didukung';
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        (pos) => {
+            const acc = Number(pos.coords.accuracy || 0);
+            if (acc > 500) {
+                coordEl.value = `Akurasi ${Math.round(acc)}m (>500m)`;
+                return;
+            }
+            const lat = Number(pos.coords.latitude).toFixed(6);
+            const lng = Number(pos.coords.longitude).toFixed(6);
+            latEl.value = lat;
+            lngEl.value = lng;
+            coordEl.value = `${lat}, ${lng}`;
+        },
+        () => {
+            coordEl.value = 'Lokasi tidak terdeteksi';
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+}
+
+function openMonitoringModal(sessionIdx = null) {
+    activeMonFormIdx = sessionIdx;
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+
+    if (sessionIdx !== null && monitoringSessions[sessionIdx]) {
+        const s = monitoringSessions[sessionIdx];
+        document.getElementById('monTanggal').value = s.tanggal;
+        document.getElementById('monWaktu').value = s.waktu;
+        document.getElementById('monTanggalWaktu').value = formatMonTanggalDisplay(s.tanggal, s.waktu);
+        document.getElementById('monJudul').value = s.judul;
+        if (s.latitude && s.longitude) {
+            document.getElementById('monLat').value = s.latitude;
+            document.getElementById('monLng').value = s.longitude;
+            document.getElementById('monKoordinat').value = `${s.latitude}, ${s.longitude}`;
+        } else {
+            detectMonitoringCoords();
+        }
+    } else {
+        const tgl = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+        const wkt = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+        document.getElementById('monTanggal').value = tgl;
+        document.getElementById('monWaktu').value = wkt;
+        document.getElementById('monTanggalWaktu').value = formatMonTanggalDisplay(tgl, wkt);
+        document.getElementById('monJudul').value = 'Monitoring Harian';
+        detectMonitoringCoords();
+    }
+
+    document.getElementById('modalBuatMonitoring').style.display = 'flex';
+}
+
+function closeMonitoringModal() {
+    document.getElementById('modalBuatMonitoring').style.display = 'none';
+}
+
+async function saveMonitoringSession() {
+    const tanggal = document.getElementById('monTanggal').value;
+    const judul = document.getElementById('monJudul').value.trim() || 'Monitoring Harian';
+    const waktu = document.getElementById('monWaktu').value;
+    const lat = document.getElementById('monLat').value;
+    const lng = document.getElementById('monLng').value;
+    const existing = activeMonFormIdx !== null ? monitoringSessions[activeMonFormIdx] : null;
+
+    const fd = new FormData();
+    fd.append('csrf_token', getMonCsrf());
+    if (existing && existing.id_sesi) fd.append('id_sesi', existing.id_sesi);
+    fd.append('tanggal', tanggal);
+    fd.append('judul', judul);
+    fd.append('waktu', waktu);
+    if (lat && lng) {
+        fd.append('latitude', lat);
+        fd.append('longitude', lng);
+    }
+
+    try {
+        const res = await fetch(getBaseUrl() + 'index.php?url=dashboard/monitoring_save', {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': getMonCsrf() },
+            body: fd
+        });
+        const data = await res.json();
+        if (data && data.success) {
+            monitoringSessions = data.sessions || [];
+            closeMonitoringModal();
+            renderMonitoringTable();
+            if (typeof showAlert === 'function') showAlert('Berhasil', data.message || 'Sesi monitoring tersimpan.', 'success');
+        } else {
+            if (typeof showAlert === 'function') showAlert('Gagal', data?.message || 'Gagal menyimpan sesi.', 'error');
+        }
+    } catch (e) {
+        if (typeof showAlert === 'function') showAlert('Gagal', 'Terjadi kesalahan saat menyimpan sesi.', 'error');
+    }
+}
+
+function openMonitoringScanModal(sessionIdx) {
+    const s = monitoringSessions[sessionIdx];
+    if (!s) return;
+    activeMonScanIdx = sessionIdx;
+    if (!Array.isArray(s.scannedIds)) s.scannedIds = [];
+
+    document.getElementById('monScanModalTitle').innerHTML = `<i class="fas fa-qrcode"></i> ${s.judul}`;
+    document.getElementById('monScanModalMeta').textContent = `${s.tanggal || '-'} · ${s.waktu || '-'}`;
+    const filterEl = document.getElementById('monPegawaiFilter');
+    if (filterEl) filterEl.value = 'sudah';
+    const statusEl = document.getElementById('monQrStatus');
+    if (statusEl) statusEl.textContent = 'Tekan tombol Buka Kamera untuk memindai QR Pegawai.';
+    renderMonitoringPegawaiList();
+    switchMonitoringMainTab('scan');
+    document.getElementById('modalScanMonitoring').style.display = 'flex';
+}
+
+function closeMonitoringScanModal() {
+    stopMonitoringQrScanner();
+    activeMonScanIdx = null;
+    document.getElementById('modalScanMonitoring').style.display = 'none';
+    renderMonitoringTable();
+}
+
+function switchMonitoringMainTab(tab) {
+    const panelScan = document.getElementById('monMainPanelScan');
+    const panelPegawai = document.getElementById('monMainPanelPegawai');
+    const btnScan = document.getElementById('btnMonMainTabScan');
+    const btnPegawai = document.getElementById('btnMonMainTabPegawai');
+
+    if (tab === 'pegawai') {
+        stopMonitoringQrScanner();
+        panelScan.style.display = 'none';
+        panelPegawai.style.display = 'block';
+        btnPegawai.style.background = '#008B5E'; btnPegawai.style.color = '#fff';
+        btnScan.style.background = 'transparent'; btnScan.style.color = '#334e4c';
+        renderMonitoringPegawaiList();
+    } else {
+        panelScan.style.display = 'block';
+        panelPegawai.style.display = 'none';
+        btnScan.style.background = '#008B5E'; btnScan.style.color = '#fff';
+        btnPegawai.style.background = 'transparent'; btnPegawai.style.color = '#334e4c';
+    }
+}
+
+function renderMonitoringPegawaiList() {
+    const s = activeMonScanIdx !== null ? monitoringSessions[activeMonScanIdx] : null;
+    const scannedIdsArr = Array.isArray(s?.scannedIds) ? s.scannedIds : [];
+    const scannedTimes = (s && s.scannedTimes && typeof s.scannedTimes === 'object') ? s.scannedTimes : {};
+    const scannedSet = new Set(scannedIdsArr);
+    const scannedOrder = new Map(scannedIdsArr.map((id, i) => [id, i]));
+
+    const sudahList = monAllPegawai
+        .filter(p => scannedSet.has(p.id_pegawai))
+        .sort((a, b) => (scannedOrder.get(a.id_pegawai) ?? 9999) - (scannedOrder.get(b.id_pegawai) ?? 9999));
+    const belumList = monAllPegawai.filter(p => !scannedSet.has(p.id_pegawai));
+
+    const countSudahEl = document.getElementById('monCountSudah');
+    const countBelumEl = document.getElementById('monCountBelum');
+    if (countSudahEl) countSudahEl.textContent = sudahList.length;
+    if (countBelumEl) countBelumEl.textContent = belumList.length;
+
+    const filterVal = document.getElementById('monPegawaiFilter')?.value || 'sudah';
+    const list = filterVal === 'sudah' ? sudahList : (filterVal === 'belum' ? belumList : [...sudahList, ...belumList]);
+
+    const tbody = document.getElementById('monPegawaiListBody');
+    if (!tbody) return;
+    if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="text-center" style="padding: 16px; color: #888;">Tidak ada pegawai pada filter ini.</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = list.map(p => {
+        const isSudah = scannedSet.has(p.id_pegawai);
+        const waktuScan = isSudah ? (scannedTimes[String(p.id_pegawai)] || '-') : '-';
+        const badge = isSudah
+            ? `<span class="badge bg-green" style="cursor:pointer;" onclick="toggleManualScan(${p.id_pegawai})">Terscan</span>`
+            : `<span class="badge" style="background:#f1f5f9; color:#64748b; cursor:pointer;" onclick="toggleManualScan(${p.id_pegawai})">Belum Scan</span>`;
+        return `<tr>
+            <td data-card-head="1" data-label="Nama Pegawai"><strong>${p.nama}</strong></td>
+            <td data-label="NIP">${p.nip}</td>
+            <td data-label="Waktu" class="text-center">${waktuScan}</td>
+            <td data-label="Status" class="text-center">${badge}</td>
+        </tr>`;
+    }).join('');
+}
+
+async function toggleManualScan(idPegawai) {
+    if (activeMonScanIdx === null || !monitoringSessions[activeMonScanIdx]) return;
+    const s = monitoringSessions[activeMonScanIdx];
+    const fd = new FormData();
+    fd.append('csrf_token', getMonCsrf());
+    fd.append('id_sesi', s.id_sesi);
+    fd.append('id_pegawai', idPegawai);
+    fd.append('manual', '1');
+
+    try {
+        const res = await fetch(getBaseUrl() + 'index.php?url=dashboard/monitoring_scan', {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': getMonCsrf() },
+            body: fd
+        });
+        const data = await res.json();
+        if (data && data.success && Array.isArray(data.sessions)) {
+            monitoringSessions = data.sessions;
+            renderMonitoringPegawaiList();
+            renderMonitoringTable();
+        }
+    } catch (e) {}
+}
+
+function openMonitoringCameraModal() {
+    const camModal = document.getElementById('modalMonitoringCamera');
+    if (!camModal) return;
+    camModal.style.display = 'flex';
+    startMonitoringQrScanner();
+}
+
+function closeMonitoringCameraModal() {
+    stopMonitoringQrScanner();
+}
+
+function openMonitoringSessionQrTab() {
+    if (activeMonScanIdx === null || !monitoringSessions[activeMonScanIdx]) return;
+    const s = monitoringSessions[activeMonScanIdx];
+    window.open(getBaseUrl() + 'index.php?url=dashboard/monitoring_qr/' + s.id_sesi, '_blank', 'noopener');
+}
+
+let monQrStream = null;
+let monQrRafId = null;
+let monQrVideoEl = null;
+let monQrCanvasEl = null;
+let monQrDetector = null;
+let monQrBusy = false;
+let monQrDevices = [];
+let monQrDeviceIdx = 0;
+let monQrTickCount = 0;
+
+async function handleMonDecodedText(decodedText) {
+    const statusEl = document.getElementById('monQrStatus');
+    const nowMs = Date.now();
+    if (!decodedText || (decodedText === lastMonScannedQrKey && (nowMs - lastMonScannedAt) < 2500)) {
+        return;
+    }
+    if (activeMonScanIdx === null || !monitoringSessions[activeMonScanIdx]) return;
+    const s = monitoringSessions[activeMonScanIdx];
+
+    try {
+        const parsed = JSON.parse(decodedText);
+        if (!parsed || parsed.type !== 'sitama_pegawai') {
+            if (statusEl) statusEl.innerHTML = '<span style="color:#dc2626;">QR bukan identitas pegawai SITAMA.</span>';
+            return;
+        }
+    } catch (e) {
+        if (statusEl) statusEl.innerHTML = '<span style="color:#dc2626;">Format QR tidak valid.</span>';
+        return;
+    }
+
+    lastMonScannedQrKey = decodedText;
+    lastMonScannedAt = nowMs;
+    if (statusEl) statusEl.textContent = 'Memvalidasi QR...';
+
+    const fd = new FormData();
+    fd.append('csrf_token', getMonCsrf());
+    fd.append('id_sesi', s.id_sesi);
+    fd.append('qr_raw', decodedText);
+
+    try {
+        const res = await fetch(getBaseUrl() + 'index.php?url=dashboard/monitoring_scan', {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': getMonCsrf() },
+            body: fd
+        });
+        const data = await res.json();
+        if (data && data.success) {
+            if (Array.isArray(data.sessions)) {
+                monitoringSessions = data.sessions;
+            }
+            stopMonitoringQrScanner();
+            renderMonitoringTable();
+            if (statusEl) statusEl.textContent = 'Tekan Buka Kamera untuk memindai QR Pegawai.';
+            switchMonitoringMainTab('pegawai');
+            if (typeof showAlert === 'function') {
+                showAlert('Scan Berhasil', data.message || 'Pegawai berhasil terscan.', 'success');
+            }
+        } else {
+            lastMonScannedQrKey = '';
+            if (statusEl) statusEl.innerHTML = `<span style="color:#dc2626;font-weight:600;">${data?.message || 'QR ditolak.'}</span>`;
+        }
+    } catch (e) {
+        lastMonScannedQrKey = '';
+        if (statusEl) statusEl.innerHTML = '<span style="color:#dc2626;">Gagal memvalidasi QR ke server.</span>';
+    }
+}
+
+async function decodeQrFromCanvas(canvas, attemptFlipped = false) {
+    if (monQrDetector) {
+        try {
+            const codes = await monQrDetector.detect(canvas);
+            if (codes && codes.length > 0 && codes[0].rawValue) {
+                return codes[0].rawValue;
+            }
+        } catch (e) {}
+    }
+    if (typeof jsQR === 'function') {
+        const cw = canvas.width;
+        const ch = canvas.height;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const imgData = ctx.getImageData(0, 0, cw, ch);
+        const res = jsQR(imgData.data, cw, ch, { inversionAttempts: 'attemptBoth' });
+        if (res && res.data) return res.data;
+
+        // Pass kontras tinggi (membantu foto/kamera layar HP yang terlalu terang/silau)
+        const d = imgData.data;
+        const hiData = new Uint8ClampedArray(d.length);
+        let sum = 0;
+        for (let i = 0; i < d.length; i += 4) {
+            sum += (d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114);
+        }
+        const avg = sum / (d.length / 4);
+        const thresh = Math.min(210, Math.max(95, avg * 0.92));
+        for (let i = 0; i < d.length; i += 4) {
+            const lum = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+            const v = lum > thresh ? 255 : 0;
+            hiData[i] = v; hiData[i + 1] = v; hiData[i + 2] = v; hiData[i + 3] = 255;
+        }
+        const hres = jsQR(hiData, cw, ch, { inversionAttempts: 'dontInvert' });
+        if (hres && hres.data) return hres.data;
+
+        if (attemptFlipped) {
+            const flipCanvas = document.createElement('canvas');
+            flipCanvas.width = cw;
+            flipCanvas.height = ch;
+            const fctx = flipCanvas.getContext('2d', { willReadFrequently: true });
+            fctx.translate(cw, 0);
+            fctx.scale(-1, 1);
+            fctx.drawImage(canvas, 0, 0);
+            const fData = fctx.getImageData(0, 0, cw, ch);
+            const fres = jsQR(fData.data, cw, ch, { inversionAttempts: 'attemptBoth' });
+            if (fres && fres.data) return fres.data;
+        }
+    }
+    return '';
+}
+
+async function switchMonitoringCamera() {
+    if (monQrDevices.length < 2) return;
+    monQrDeviceIdx = (monQrDeviceIdx + 1) % monQrDevices.length;
+    stopMonitoringQrStreamsOnly();
+    const camModal = document.getElementById('modalMonitoringCamera');
+    if (camModal && camModal.style.display === 'flex') {
+        startMonitoringQrScanner(monQrDevices[monQrDeviceIdx].deviceId);
+    }
+}
+
+async function startMonitoringQrScanner(forcedDeviceId = null) {
+    const statusEl = document.getElementById('monQrStatus');
+    const btnToggle = document.getElementById('btnToggleMonQr');
+    const btnSwitch = document.getElementById('btnSwitchMonCam');
+    const readerEl = document.getElementById('monQrReader');
+    if (monQrStream || !readerEl) return;
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (statusEl) statusEl.innerHTML = '<span style="color:#dc2626;">Browser tidak mendukung akses kamera (pastikan memakai HTTPS).</span>';
+        return;
+    }
+
+    if (btnToggle) btnToggle.innerHTML = '<i class="fas fa-stop"></i> Tutup Kamera';
+    if (statusEl) statusEl.textContent = 'Membuka kamera...';
+
+    try {
+        if (forcedDeviceId) {
+            monQrStream = await navigator.mediaDevices.getUserMedia({
+                video: { deviceId: { exact: forcedDeviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+                audio: false
+            });
+        } else {
+            try {
+                monQrStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+                    audio: false
+                });
+            } catch (envErr) {
+                monQrStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            }
+        }
+
+        const track = monQrStream.getVideoTracks()[0];
+        if (track && typeof track.applyConstraints === 'function') {
+            const caps = track.getCapabilities ? track.getCapabilities() : {};
+            if (caps.focusMode && Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous')) {
+                track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+            }
+        }
+
+        try {
+            const allDevs = await navigator.mediaDevices.enumerateDevices();
+            monQrDevices = allDevs.filter(d => d.kind === 'videoinput');
+            if (btnSwitch) btnSwitch.style.display = monQrDevices.length > 1 ? 'inline-flex' : 'none';
+        } catch (e) {}
+
+        readerEl.innerHTML = '';
+        monQrVideoEl = document.createElement('video');
+        monQrVideoEl.setAttribute('playsinline', 'true');
+        monQrVideoEl.muted = true;
+        monQrVideoEl.autoplay = true;
+        monQrVideoEl.style.width = '100%';
+        monQrVideoEl.style.display = 'block';
+        monQrVideoEl.srcObject = monQrStream;
+        readerEl.appendChild(monQrVideoEl);
+        await monQrVideoEl.play();
+
+        if (!monQrCanvasEl) {
+            monQrCanvasEl = document.createElement('canvas');
+        }
+        if ('BarcodeDetector' in window && !monQrDetector) {
+            try {
+                monQrDetector = new BarcodeDetector({ formats: ['qr_code'] });
+            } catch (e) {
+                monQrDetector = null;
+            }
+        }
+
+        const vwInit = monQrVideoEl.videoWidth || 0;
+        const vhInit = monQrVideoEl.videoHeight || 0;
+        if (statusEl) statusEl.innerHTML = `<span style="color:#008B5E;">● Memindai${vwInit ? ` (${vwInit}×${vhInit})` : ''}</span> &middot; Posisikan QR di dalam kotak hijau`;
+
+        const tickScan = async () => {
+            if (!monQrStream || !monQrVideoEl) return;
+            if (!monQrBusy && monQrVideoEl.readyState >= 2 && monQrVideoEl.videoWidth > 0) {
+                monQrBusy = true;
+                monQrTickCount++;
+                try {
+                    let decoded = '';
+                    if (monQrDetector) {
+                        try {
+                            const codes = await monQrDetector.detect(monQrVideoEl);
+                            if (codes && codes.length > 0 && codes[0].rawValue) {
+                                decoded = codes[0].rawValue;
+                            }
+                        } catch (e) {}
+                    }
+
+                    const vw = monQrVideoEl.videoWidth;
+                    const vh = monQrVideoEl.videoHeight;
+
+                    // 1. Center crop (68%) pada resolusi asli
+                    if (!decoded && typeof jsQR === 'function') {
+                        const cropSize = Math.floor(Math.min(vw, vh) * 0.68);
+                        const sx = Math.floor((vw - cropSize) / 2);
+                        const sy = Math.floor((vh - cropSize) / 2);
+                        const targetSize = Math.min(720, cropSize);
+                        monQrCanvasEl.width = targetSize;
+                        monQrCanvasEl.height = targetSize;
+                        const ctx = monQrCanvasEl.getContext('2d', { willReadFrequently: true });
+                        ctx.drawImage(monQrVideoEl, sx, sy, cropSize, cropSize, 0, 0, targetSize, targetSize);
+                        decoded = await decodeQrFromCanvas(monQrCanvasEl, (monQrTickCount % 3 === 0));
+                    }
+
+                    // 2. Tight crop (45%) untuk QR kecil/agak jauh
+                    if (!decoded && typeof jsQR === 'function' && (monQrTickCount % 2 === 1)) {
+                        const cropSize = Math.floor(Math.min(vw, vh) * 0.45);
+                        const sx = Math.floor((vw - cropSize) / 2);
+                        const sy = Math.floor((vh - cropSize) / 2);
+                        monQrCanvasEl.width = cropSize;
+                        monQrCanvasEl.height = cropSize;
+                        const ctx = monQrCanvasEl.getContext('2d', { willReadFrequently: true });
+                        ctx.drawImage(monQrVideoEl, sx, sy, cropSize, cropSize, 0, 0, cropSize, cropSize);
+                        decoded = await decodeQrFromCanvas(monQrCanvasEl, false);
+                    }
+
+                    // 3. Full frame jika QR di luar area tengah
+                    if (!decoded && typeof jsQR === 'function' && (monQrTickCount % 2 === 0)) {
+                        const scale = Math.min(1, 960 / Math.max(vw, vh));
+                        const cw = Math.max(1, Math.floor(vw * scale));
+                        const ch = Math.max(1, Math.floor(vh * scale));
+                        monQrCanvasEl.width = cw;
+                        monQrCanvasEl.height = ch;
+                        const ctx = monQrCanvasEl.getContext('2d', { willReadFrequently: true });
+                        ctx.drawImage(monQrVideoEl, 0, 0, cw, ch);
+                        decoded = await decodeQrFromCanvas(monQrCanvasEl, false);
+                    }
+
+                    if (decoded) {
+                        await handleMonDecodedText(decoded);
+                    }
+                } finally {
+                    monQrBusy = false;
+                }
+            }
+            if (monQrStream) {
+                monQrRafId = setTimeout(() => requestAnimationFrame(tickScan), 100);
+            }
+        };
+
+        requestAnimationFrame(tickScan);
+    } catch (err) {
+        stopMonitoringQrStreamsOnly();
+        if (statusEl) statusEl.innerHTML = `<span style="color:#fca5a5;">Kamera tidak dapat diakses: ${err?.message || err}</span>`;
+    }
+}
+
+function stopMonitoringQrStreamsOnly() {
+    const btnSwitch = document.getElementById('btnSwitchMonCam');
+    const readerEl = document.getElementById('monQrReader');
+    if (btnSwitch) btnSwitch.style.display = 'none';
+    if (monQrRafId) {
+        clearTimeout(monQrRafId);
+        monQrRafId = null;
+    }
+    if (monQrStream) {
+        monQrStream.getTracks().forEach(t => t.stop());
+        monQrStream = null;
+    }
+    if (monQrVideoEl) {
+        monQrVideoEl.srcObject = null;
+        monQrVideoEl = null;
+    }
+    if (readerEl) readerEl.innerHTML = '';
+    monQrBusy = false;
+}
+
+function stopMonitoringQrScanner() {
+    stopMonitoringQrStreamsOnly();
+    const camModal = document.getElementById('modalMonitoringCamera');
+    if (camModal) camModal.style.display = 'none';
+}
+
+function deleteMonitoringSession(idx) {
+    const s = monitoringSessions[idx];
+    if (!s) return;
+    const doDel = async () => {
+        const fd = new FormData();
+        fd.append('csrf_token', getMonCsrf());
+        fd.append('id_sesi', s.id_sesi);
+        try {
+            const res = await fetch(getBaseUrl() + 'index.php?url=dashboard/monitoring_delete', {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': getMonCsrf() },
+                body: fd
+            });
+            const data = await res.json();
+            if (data && data.success) {
+                monitoringSessions = data.sessions || [];
+                renderMonitoringTable();
+                if (typeof showAlert === 'function') showAlert('Berhasil', data.message || 'Sesi monitoring dihapus.', 'success');
+            }
+        } catch (e) {}
+    };
+    if (typeof showConfirm === 'function') {
+        showConfirm('Hapus Sesi Monitoring', `Hapus sesi "${s.judul}"?`, doDel, 'danger');
+    } else {
+        doDel();
+    }
+}
+
+function renderMonitoringTable() {
+    const tbody = document.getElementById('monitoringTableBody');
+    if (!tbody) return;
+    if (monitoringSessions.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center" style="padding: 28px 14px; color: #889998;">Belum ada sesi monitoring.</td></tr>`;
+        return;
+    }
+    const total = monAllPegawai.length;
+    tbody.innerHTML = monitoringSessions.map((s, idx) => {
+        const sudah = Array.isArray(s.scannedIds) ? s.scannedIds.length : 0;
+        const belum = Math.max(0, total - sudah);
+        const tglWaktu = [s.tanggal || '-', s.waktu || ''].filter(Boolean).join(' · ');
+        const petugas = s.petugas_nama || 'Admin';
+        return `
+            <tr>
+                <td data-card-head="1" data-label="Judul Monitoring"><strong>${s.judul}</strong></td>
+                <td data-label="Tanggal & Waktu">${tglWaktu}</td>
+                <td data-label="Petugas">${petugas}</td>
+                <td data-label="Sudah Terscan" class="text-center"><span class="badge bg-green">${sudah}</span></td>
+                <td data-label="Belum Terscan" class="text-center"><span class="badge" style="background:#f1f5f9; color:#64748b;">${belum}</span></td>
+                <td data-card-actions="1" class="text-center">
+                    <button type="button" class="action-btn btn-save" title="Scan SDM" onclick="openMonitoringScanModal(${idx})"><i class="fas fa-qrcode"></i></button>
+                    <button type="button" class="action-btn btn-edit" title="Edit Sesi" onclick="openMonitoringModal(${idx})"><i class="fas fa-edit"></i></button>
+                    <button type="button" class="action-btn btn-delete" title="Hapus" onclick="deleteMonitoringSession(${idx})"><i class="fas fa-trash"></i></button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+document.addEventListener('DOMContentLoaded', loadMonitoringSessions);
+</script>
 
 <!-- SECTION 8: LAPORAN & REKAPITULASI -->
 <div id="section-laporan" class="view-section" style="display: none;">

@@ -221,10 +221,25 @@ class AuthController extends Controller
 
     public function logout()
     {
-        session_destroy();
-        session_start();
-        $_SESSION['success'] = "Anda telah berhasil logout.";
-        redirect('auth');
+        $_SESSION = [];
+        if (ini_get('session.use_cookies')) {
+            $params = session_get_cookie_params();
+            setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
+        }
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_destroy();
+        }
+
+        if (class_exists(\Illuminate\Support\Facades\Auth::class)) {
+            \Illuminate\Support\Facades\Auth::guard('web')->logout();
+            if (function_exists('request') && request()->hasSession()) {
+                request()->session()->invalidate();
+                request()->session()->regenerateToken();
+            }
+        }
+
+        header('Location: /login');
+        exit;
     }
 
     private function setSession($user)

@@ -671,17 +671,7 @@ class DashboardController extends Controller
             }
         }
 
-        if (!$idIzin) {
-            $cat = ($jenisIzin === 'Cuti') ? 'Cuti' : (($jenisIzin === 'Dinas Luar') ? 'Dinas Luar' : 'Izin');
-            $pending = $this->sdmModel->hasPendingIzin($idPegawai, $cat);
-            if ($pending) {
-                $typeName = ($cat === 'Cuti') ? 'cuti' : (($cat === 'Dinas Luar') ? 'dinas luar' : 'izin');
-                return $this->jsonResponse([
-                    'success' => false,
-                    'message' => 'Anda masih memiliki pengajuan ' . $typeName . ' yang berstatus Menunggu Keputusan (Pending). Pengajuan baru dapat diajukan setelah pengajuan sebelumnya disetujui atau ditolak oleh admin.'
-                ], 400);
-            }
-        }
+        // Pegawai diperbolehkan mengajukan lebih dari 1 pengajuan selama tanggal tidak bentrok (dicek oleh checkDateOverlapIzin di atas).
 
         $data = [
             'id_izin' => $idIzin,
@@ -2353,5 +2343,459 @@ public function check_uniqueness()
         }
 
         return 'uploads/' . trim($localSubFolder, '/') . '/' . $fileName;
+    }
+
+    // ============================================================
+    // MONITORING QR PEGAWAI (SESI & VALIDASI 30 DETIK)
+    // ============================================================
+
+    private function getMonitoringPdo(): \PDO
+    {
+        $pdo = \App\Modules\Sdm\Compat\LegacyDb::pdo();
+        $pdo->exec("
+            CREATE TABLE IF NOT EXISTS sdm_monitoring_sesi (
+                id_sesi INT AUTO_INCREMENT PRIMARY KEY,
+                tanggal DATE NOT NULL,
+                judul VARCHAR(150) NOT NULL DEFAULT 'Monitoring Harian',
+                waktu VARCHAR(10) NOT NULL DEFAULT '',
+                created_by INT NULL,
+                petugas_nama VARCHAR(150) NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+        ");
+        $colChk = $pdo->query("SHOW COLUMNS FROM sdm_monitoring_sesi LIKE 'petugas_nama'")->fetch(\PDO::FETCH_ASSOC);
+        if (!$colChk) {
+            $pdo->exec("ALTER TABLE sdm_monitoring_sesi ADD COLUMN petugas_nama VARCHAR(150) NULL AFTER created_by");
+        }
+        $colLat = $pdo->query("SHOW COLUMNS FROM sdm_monitoring_sesi LIKE 'latitude'")->fetch(\PDO::FETCH_ASSOC);
+        if (!$colLat) {
+            $pdo->exec("ALTER TABLE sdm_monitoring_sesi ADD COLUMN latitude DECIMAL(10,7) NULL AFTER petugas_nama, ADD COLUMN longitude DECIMAL(10,7) NULL AFTER latitude");
+        }
+        $pdo->exec("
+            CREATE TABLE IF NOT EXISTS sdm_monitoring_scan (
+                id_scan INT AUTO_INCREMENT PRIMARY KEY,
+                id_sesi INT NOT NULL,
+                id_pegawai INT NOT NULL,
+                scanned_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                scanned_by INT NULL,
+                UNIQUE KEY uq_sesi_pegawai (id_sesi, id_pegawai),
+                CONSTRAINT fk_mon_scan_sesi FOREIGN KEY (id_sesi) REFERENCES sdm_monitoring_sesi(id_sesi) ON DELETE CASCADE
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+        ");
+        return $pdo;
+    }
+
+    private function fetchMonitoringSessionsList(\PDO $pdo): array
+    {
+        $sessions = $pdo->query("
+            SELECT m.id_sesi, m.tanggal, m.judul, m.waktu, m.latitude, m.longitude,
+                   COALESCE(NULLIF(m.petugas_nama, ''), p.nama_lengkap, 'Admin') AS petugas_nama
+            FROM sdm_monitoring_sesi m
+            LEFT JOIN sdm_pegawai p ON p.id_pegawai = m.created_by
+            ORDER BY m.tanggal DESC, m.waktu DESC, m.id_sesi DESC
+        ")->fetchAll(\PDO::FETCH_ASSOC);
+
+        if (empty($sessions)) {
+            return [];
+        }
+
+        $scans = $pdo->query("SELECT id_sesi, id_pegawai, scanned_at FROM sdm_monitoring_scan ORDER BY scanned_at DESC, id_scan DESC")->fetchAll(\PDO::FETCH_ASSOC);
+        $bySession = [];
+        $timesBySession = [];
+        foreach ($scans as $sc) {
+            $sid = (int) $sc['id_sesi'];
+            $pid = (int) $sc['id_pegawai'];
+            $bySession[$sid][] = $pid;
+            if (!isset($timesBySession[$sid][(string) $pid]) && !empty($sc['scanned_at'])) {
+                $timesBySession[$sid][(string) $pid] = date('H:i:s', strtotime($sc['scanned_at']));
+            }
+        }
+
+        foreach ($sessions as &$s) {
+            $id = (int) $s['id_sesi'];
+            $s['id_sesi'] = $id;
+            $s['scannedIds'] = array_values(array_unique($bySession[$id] ?? []));
+            $s['scannedTimes'] = $timesBySession[$id] ?? [];
+        }
+        unset($s);
+
+        return $sessions;
+    }
+
+    public function monitoring_sessions()
+    {
+        $this->checkAdminOrViewer();
+        try {
+            $pdo = $this->getMonitoringPdo();
+            $this->jsonResponse([
+                'success'  => true,
+                'sessions' => $this->fetchMonitoringSessionsList($pdo),
+            ]);
+        } catch (\Exception $e) {
+            $this->handleException($e, 'Gagal memuat sesi monitoring.');
+        }
+    }
+
+    public function monitoring_save()
+    {
+        $this->requirePostMethod();
+        $this->checkAdminOnly();
+
+        try {
+            $pdo = $this->getMonitoringPdo();
+            $idSesi  = (int) ($_POST['id_sesi'] ?? 0);
+            $tanggal = trim((string) ($_POST['tanggal'] ?? date('Y-m-d')));
+            $judul   = trim((string) ($_POST['judul'] ?? 'Monitoring Harian'));
+            $waktu   = trim((string) ($_POST['waktu'] ?? date('H:i')));
+            $lat     = isset($_POST['latitude']) && $_POST['latitude'] !== '' ? (float) $_POST['latitude'] : null;
+            $lng     = isset($_POST['longitude']) && $_POST['longitude'] !== '' ? (float) $_POST['longitude'] : null;
+            $petugasNama = trim((string) ($_SESSION['user_name'] ?? 'Admin'));
+
+            if ($judul === '') {
+                $judul = 'Monitoring Harian';
+            }
+            if ($tanggal === '') {
+                $tanggal = date('Y-m-d');
+            }
+
+            if ($idSesi > 0) {
+                $stmt = $pdo->prepare("UPDATE sdm_monitoring_sesi SET tanggal = ?, judul = ?, waktu = ?, latitude = COALESCE(?, latitude), longitude = COALESCE(?, longitude) WHERE id_sesi = ?");
+                $stmt->execute([$tanggal, $judul, $waktu, $lat, $lng, $idSesi]);
+            } else {
+                $stmt = $pdo->prepare("INSERT INTO sdm_monitoring_sesi (tanggal, judul, waktu, created_by, petugas_nama, latitude, longitude) VALUES (?, ?, ?, ?, ?, ?, ?)");
+                $stmt->execute([$tanggal, $judul, $waktu, (int) ($_SESSION['user_id'] ?? 0), $petugasNama, $lat, $lng]);
+                $idSesi = (int) $pdo->lastInsertId();
+            }
+
+            $this->jsonResponse([
+                'success'  => true,
+                'id_sesi'  => $idSesi,
+                'sessions' => $this->fetchMonitoringSessionsList($pdo),
+                'message'  => 'Sesi monitoring berhasil disimpan.',
+            ]);
+        } catch (\Exception $e) {
+            $this->handleException($e, 'Gagal menyimpan sesi monitoring.');
+        }
+    }
+
+    public function monitoring_delete()
+    {
+        $this->requirePostMethod();
+        $this->checkAdminOnly();
+
+        try {
+            $pdo = $this->getMonitoringPdo();
+            $idSesi = (int) ($_POST['id_sesi'] ?? 0);
+            if ($idSesi <= 0) {
+                $this->jsonResponse(['success' => false, 'message' => 'ID sesi tidak valid.'], 422);
+            }
+
+            $stmt = $pdo->prepare("DELETE FROM sdm_monitoring_sesi WHERE id_sesi = ?");
+            $stmt->execute([$idSesi]);
+
+            $this->jsonResponse([
+                'success'  => true,
+                'sessions' => $this->fetchMonitoringSessionsList($pdo),
+                'message'  => 'Sesi monitoring berhasil dihapus.',
+            ]);
+        } catch (\Exception $e) {
+            $this->handleException($e, 'Gagal menghapus sesi monitoring.');
+        }
+    }
+
+    public function monitoring_scan()
+    {
+        $this->requirePostMethod();
+        $this->checkAdminOnly();
+
+        try {
+            $pdo = $this->getMonitoringPdo();
+            $idSesi = (int) ($_POST['id_sesi'] ?? 0);
+            if ($idSesi <= 0) {
+                $this->jsonResponse(['success' => false, 'message' => 'Sesi monitoring tidak valid.'], 422);
+            }
+
+            $chkSesi = $pdo->prepare("SELECT id_sesi FROM sdm_monitoring_sesi WHERE id_sesi = ?");
+            $chkSesi->execute([$idSesi]);
+            if (!$chkSesi->fetchColumn()) {
+                $this->jsonResponse(['success' => false, 'message' => 'Sesi monitoring tidak ditemukan.'], 404);
+            }
+
+            $isManual = !empty($_POST['manual']);
+            $idPegawai = 0;
+            $namaPegawai = '';
+
+            if ($isManual) {
+                $idPegawai = (int) ($_POST['id_pegawai'] ?? 0);
+                if ($idPegawai <= 0) {
+                    $this->jsonResponse(['success' => false, 'message' => 'Pegawai tidak valid.'], 422);
+                }
+
+                $chkScan = $pdo->prepare("SELECT id_scan FROM sdm_monitoring_scan WHERE id_sesi = ? AND id_pegawai = ?");
+                $chkScan->execute([$idSesi, $idPegawai]);
+                if ($chkScan->fetchColumn()) {
+                    $del = $pdo->prepare("DELETE FROM sdm_monitoring_scan WHERE id_sesi = ? AND id_pegawai = ?");
+                    $del->execute([$idSesi, $idPegawai]);
+                    $actionLabel = 'unscanned';
+                } else {
+                    $ins = $pdo->prepare("INSERT INTO sdm_monitoring_scan (id_sesi, id_pegawai, scanned_by) VALUES (?, ?, ?)");
+                    $ins->execute([$idSesi, $idPegawai, (int) ($_SESSION['user_id'] ?? 0)]);
+                    $actionLabel = 'scanned';
+                }
+
+                $this->jsonResponse([
+                    'success'  => true,
+                    'action'   => $actionLabel,
+                    'sessions' => $this->fetchMonitoringSessionsList($pdo),
+                ]);
+            }
+
+            // Mode Scan QR Kamera: Wajib validasi format JSON & masa berlaku 30 detik (exp)
+            $qrRaw = trim((string) ($_POST['qr_raw'] ?? ''));
+            $parsed = json_decode($qrRaw, true);
+            if (!is_array($parsed) || ($parsed['type'] ?? '') !== 'sitama_pegawai') {
+                $this->jsonResponse(['success' => false, 'message' => 'QR Code bukan identitas pegawai SITAMA yang valid.'], 422);
+            }
+
+            $ts  = (int) ($parsed['ts'] ?? 0);
+            $exp = (int) ($parsed['exp'] ?? 0);
+            $now = time();
+            if ($ts <= 0 || $exp <= 0 || ($exp - $ts) > 35 || $now > ($exp + 5)) {
+                $this->jsonResponse([
+                    'success' => false,
+                    'message' => 'QR Code sudah kadaluarsa (>30 detik). Minta pegawai membuka QR terbaru.',
+                ], 422);
+            }
+
+            $idPegawai = (int) ($parsed['id_pegawai'] ?? 0);
+            $nip       = trim((string) ($parsed['nip'] ?? ''));
+            $emailQr   = trim((string) ($parsed['email'] ?? ''));
+            $namaQr    = trim((string) ($parsed['nama'] ?? ''));
+
+            $pegRow = false;
+            if ($idPegawai > 0) {
+                $pStmt = $pdo->prepare("SELECT id_pegawai, nama_lengkap FROM sdm_pegawai WHERE id_pegawai = ? LIMIT 1");
+                $pStmt->execute([$idPegawai]);
+                $pegRow = $pStmt->fetch(\PDO::FETCH_ASSOC);
+            }
+            if (!$pegRow && $nip !== '') {
+                $pStmt = $pdo->prepare("SELECT id_pegawai, nama_lengkap FROM sdm_pegawai WHERE nip = ? LIMIT 1");
+                $pStmt->execute([$nip]);
+                $pegRow = $pStmt->fetch(\PDO::FETCH_ASSOC);
+            }
+            if (!$pegRow && $emailQr !== '') {
+                $pStmt = $pdo->prepare("
+                    SELECT p.id_pegawai, p.nama_lengkap
+                    FROM sdm_pegawai p
+                    LEFT JOIN sdm_users u ON u.id_pegawai = p.id_pegawai
+                    WHERE LOWER(TRIM(p.email_institusi)) = LOWER(TRIM(?))
+                       OR LOWER(TRIM(u.email)) = LOWER(TRIM(?))
+                    LIMIT 1
+                ");
+                $pStmt->execute([$emailQr, $emailQr]);
+                $pegRow = $pStmt->fetch(\PDO::FETCH_ASSOC);
+            }
+            if (!$pegRow && $namaQr !== '') {
+                $pStmt = $pdo->prepare("SELECT id_pegawai, nama_lengkap FROM sdm_pegawai WHERE LOWER(TRIM(nama_lengkap)) = LOWER(TRIM(?)) LIMIT 1");
+                $pStmt->execute([$namaQr]);
+                $pegRow = $pStmt->fetch(\PDO::FETCH_ASSOC);
+            }
+
+            if (!$pegRow) {
+                $this->jsonResponse(['success' => false, 'message' => 'Data pegawai pada QR tidak ditemukan di SDM.'], 404);
+            }
+
+            $idPegawai = (int) $pegRow['id_pegawai'];
+            $namaPegawai = (string) $pegRow['nama_lengkap'];
+
+            $ins = $pdo->prepare("
+                INSERT INTO sdm_monitoring_scan (id_sesi, id_pegawai, scanned_at, scanned_by)
+                VALUES (?, ?, NOW(), ?)
+                ON DUPLICATE KEY UPDATE scanned_at = VALUES(scanned_at), scanned_by = VALUES(scanned_by)
+            ");
+            $ins->execute([$idSesi, $idPegawai, (int) ($_SESSION['user_id'] ?? 0)]);
+
+            $this->jsonResponse([
+                'success'    => true,
+                'id_pegawai' => $idPegawai,
+                'nama'       => $namaPegawai,
+                'sessions'   => $this->fetchMonitoringSessionsList($pdo),
+                'message'    => "Terscan: {$namaPegawai}",
+            ]);
+        } catch (\Exception $e) {
+            $this->handleException($e, 'Gagal memproses scan QR monitoring.');
+        }
+    }
+
+    /**
+     * Scan QR Sesi Monitoring oleh Pegawai (tanpa koordinat GPS / foto).
+     * Hanya menerima QR Code sesi valid yang dibuat oleh Admin di sdm_monitoring_sesi.
+     */
+    public function submit_presensi_sesi()
+    {
+        $this->requirePostMethod();
+
+        if (!isset($_SESSION['user_id'])) {
+            $this->jsonResponse(['success' => false, 'message' => 'Sesi login telah berakhir. Silakan login kembali.'], 401);
+        }
+
+        try {
+            $pdo = $this->getMonitoringPdo();
+
+            $qrRaw  = trim((string) ($_POST['qr_raw'] ?? ''));
+            $parsed = json_decode($qrRaw, true);
+            if (!is_array($parsed) || ($parsed['type'] ?? '') !== 'sitama_sesi') {
+                $this->jsonResponse([
+                    'success' => false,
+                    'message' => 'QR Code tidak valid. Hanya berlaku untuk sesi monitoring yang dibuat Admin.',
+                ], 422);
+            }
+
+            $ts  = (int) ($parsed['ts'] ?? 0);
+            $exp = (int) ($parsed['exp'] ?? 0);
+            if ($ts > 0 && $exp > 0) {
+                $now = time();
+                if (($exp - $ts) > 35 || $now > ($exp + 2)) {
+                    $this->jsonResponse([
+                        'success' => false,
+                        'message' => 'QR Sesi sudah kadaluarsa. Silakan scan QR terbaru.',
+                    ], 422);
+                }
+            }
+
+            $idSesi = (int) ($parsed['id_sesi'] ?? 0);
+            if ($idSesi <= 0) {
+                $this->jsonResponse(['success' => false, 'message' => 'ID sesi pada QR tidak valid.'], 422);
+            }
+
+            $sStmt = $pdo->prepare("SELECT id_sesi, judul, tanggal, waktu FROM sdm_monitoring_sesi WHERE id_sesi = ? LIMIT 1");
+            $sStmt->execute([$idSesi]);
+            $sesi = $sStmt->fetch(\PDO::FETCH_ASSOC);
+            if (!$sesi) {
+                $this->jsonResponse(['success' => false, 'message' => 'Sesi monitoring tidak ditemukan atau sudah dihapus Admin.'], 404);
+            }
+
+            // Resolve id_pegawai pegawai yang sedang login
+            $idPegawai = (int) ($_SESSION['id_pegawai'] ?? ($_SESSION['user_id'] ?? 0));
+            $pegRow = false;
+            if ($idPegawai > 0) {
+                $pStmt = $pdo->prepare("SELECT id_pegawai, nama_lengkap FROM sdm_pegawai WHERE id_pegawai = ? LIMIT 1");
+                $pStmt->execute([$idPegawai]);
+                $pegRow = $pStmt->fetch(\PDO::FETCH_ASSOC);
+            }
+            if (!$pegRow && !empty($_SESSION['user_email'])) {
+                $pStmt = $pdo->prepare("
+                    SELECT p.id_pegawai, p.nama_lengkap
+                    FROM sdm_pegawai p
+                    LEFT JOIN sdm_users u ON u.id_pegawai = p.id_pegawai
+                    WHERE LOWER(TRIM(p.email_institusi)) = LOWER(TRIM(?))
+                       OR LOWER(TRIM(u.email)) = LOWER(TRIM(?))
+                    LIMIT 1
+                ");
+                $pStmt->execute([$_SESSION['user_email'], $_SESSION['user_email']]);
+                $pegRow = $pStmt->fetch(\PDO::FETCH_ASSOC);
+            }
+            if (!$pegRow && !empty($_SESSION['user_name'])) {
+                $pStmt = $pdo->prepare("SELECT id_pegawai, nama_lengkap FROM sdm_pegawai WHERE LOWER(TRIM(nama_lengkap)) = LOWER(TRIM(?)) LIMIT 1");
+                $pStmt->execute([$_SESSION['user_name']]);
+                $pegRow = $pStmt->fetch(\PDO::FETCH_ASSOC);
+            }
+
+            if (!$pegRow) {
+                $this->jsonResponse(['success' => false, 'message' => 'Data pegawai Anda belum terhubung di SDM.'], 404);
+            }
+
+            $realPegawaiId = (int) $pegRow['id_pegawai'];
+            $ins = $pdo->prepare("
+                INSERT INTO sdm_monitoring_scan (id_sesi, id_pegawai, scanned_at, scanned_by)
+                VALUES (?, ?, NOW(), ?)
+                ON DUPLICATE KEY UPDATE scanned_at = VALUES(scanned_at), scanned_by = VALUES(scanned_by)
+            ");
+            $ins->execute([$idSesi, $realPegawaiId, $realPegawaiId]);
+
+            $this->jsonResponse([
+                'success' => true,
+                'id_sesi' => $idSesi,
+                'message' => 'Presensi sesi "' . ($sesi['judul'] ?? 'Monitoring') . '" berhasil dicatat.',
+            ]);
+        } catch (\Exception $e) {
+            $this->handleException($e, 'Gagal memproses presensi sesi monitoring.');
+        }
+    }
+
+    private function fetchScannedEmployeesForSession(\PDO $pdo, int $idSesi): array
+    {
+        $stmt = $pdo->prepare("
+            SELECT p.id_pegawai, p.nama_lengkap, p.nip,
+                   DATE_FORMAT(s.scanned_at, '%H:%i:%s') AS waktu_scan
+            FROM sdm_monitoring_scan s
+            JOIN sdm_pegawai p ON p.id_pegawai = s.id_pegawai
+            WHERE s.id_sesi = ?
+            ORDER BY s.scanned_at DESC, s.id_scan DESC
+        ");
+        $stmt->execute([$idSesi]);
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+    public function monitoring_qr($id = null)
+    {
+        if (!$this->isAdminOrViewer()) {
+            http_response_code(404);
+            if (function_exists('\\view')) {
+                echo \view('errors.404')->render();
+            } else {
+                echo 'Halaman Tidak Tersedia';
+            }
+            return;
+        }
+
+        $idSesi = (int) ($id ?: ($_GET['id'] ?? 0));
+        $pdo = $this->getMonitoringPdo();
+
+        $stmt = $pdo->prepare("
+            SELECT m.id_sesi, m.tanggal, m.judul, m.waktu,
+                   COALESCE(NULLIF(m.petugas_nama, ''), p.nama_lengkap, 'Admin') AS petugas_nama
+            FROM sdm_monitoring_sesi m
+            LEFT JOIN sdm_pegawai p ON p.id_pegawai = m.created_by
+            WHERE m.id_sesi = ?
+            LIMIT 1
+        ");
+        $stmt->execute([$idSesi]);
+        $sesi = $stmt->fetch(\PDO::FETCH_ASSOC);
+
+        if (!$sesi) {
+            http_response_code(404);
+            if (function_exists('\\view')) {
+                echo \view('errors.404')->render();
+            } else {
+                echo 'Halaman Tidak Tersedia';
+            }
+            return;
+        }
+
+        $scannedList = $this->fetchScannedEmployeesForSession($pdo, $idSesi);
+
+        $this->view('dashboard/monitoring_qr', [
+            'sesi'         => $sesi,
+            'scanned_list' => $scannedList,
+        ]);
+    }
+
+    public function monitoring_qr_list($id = null)
+    {
+        $this->checkAdminOrViewer();
+        $idSesi = (int) ($id ?: ($_GET['id'] ?? 0));
+        if ($idSesi <= 0) {
+            $this->jsonResponse(['success' => false, 'scanned' => []], 422);
+        }
+        try {
+            $pdo = $this->getMonitoringPdo();
+            $this->jsonResponse([
+                'success' => true,
+                'scanned' => $this->fetchScannedEmployeesForSession($pdo, $idSesi),
+            ]);
+        } catch (\Exception $e) {
+            $this->handleException($e, 'Gagal memuat daftar scan.');
+        }
     }
 }

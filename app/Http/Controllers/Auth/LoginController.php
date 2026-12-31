@@ -188,7 +188,9 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        return redirect()->route('login')
+            ->withoutCookie('SDM_SESSION_ID')
+            ->withoutCookie('SIMAKU_SESSION_ID');
     }
 
     private function resolveGoogleRedirectUri(Request $request): string

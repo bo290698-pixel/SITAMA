@@ -196,14 +196,12 @@
     $isIzinDisabled = false;
     $izinDisabledReason = '';
 
-    // 2. Cuti Disabled Condition: Hanya nonaktif jika ada permohonan cuti Pending atau saldo cuti habis
-    $isCutiPending = !empty($has_pending_cuti);
+    // 2. Cuti Disabled Condition: Hanya nonaktif jika saldo cuti tahunan habis
+    $isCutiPending = false;
     $sisaCutiCount = (int)($stats['sisa_cuti'] ?? 0);
-    $isCutiDisabled = $isCutiPending || ($sisaCutiCount <= 0);
+    $isCutiDisabled = ($sisaCutiCount <= 0);
     $cutiDisabledReason = '';
-    if ($isCutiPending) {
-        $cutiDisabledReason = 'Anda masih memiliki permohonan cuti yang menunggu keputusan (Pending).';
-    } elseif ($sisaCutiCount <= 0) {
+    if ($sisaCutiCount <= 0) {
         $cutiDisabledReason = 'Saldo cuti tahunan Anda telah habis (0 hari tersisa).';
     }
 
@@ -224,14 +222,6 @@
             title="<?= htmlspecialchars($izinDisabledReason ?: 'Buat pengajuan izin atau cuti baru'); ?>">
             <i class="fas fa-plus"></i> Buat Pengajuan
         </button>
-    </div>
-    
-    <!-- Alert jika masih ada pending izin -->
-    <div id="user-izin-pending-banner" style="display: <?= $isIzinPending ? 'flex' : 'none' ?>; background: #fff8e1; border-left: 4px solid #ffa000; padding: 12px 16px; border-radius: 8px; margin-bottom: 15px; align-items: center; gap: 12px; color: #795548; font-size: 0.85rem;">
-        <i class="fas fa-clock" style="font-size: 1.2rem; color: #ffa000;"></i>
-        <div>
-            <strong>Pengajuan Izin Sedang Diproses:</strong> Anda masih memiliki permohonan izin yang berstatus <strong>Pending</strong> (menunggu keputusan). Pengajuan baru dapat diajukan setelah permohonan ini disetujui atau ditolak oleh admin.
-        </div>
     </div>
     
     <div class="card">
@@ -1282,12 +1272,6 @@
             <button class="btn-close-modal" onclick="closeIzinModal()">&times;</button>
         </div>
         <div class="modal-body">
-            <div id="izin-pending-alert" style="display: <?= !empty($has_pending_izin) ? 'flex' : 'none' ?>; background: #fff3cd; color: #856404; border: 1px solid #ffeeba; padding: 12px 14px; border-radius: 8px; margin-bottom: 15px; font-size: 0.82rem; line-height: 1.4; align-items: flex-start; gap: 10px;">
-                <i class="fas fa-exclamation-triangle" style="font-size: 1rem; color: #d39e00; margin-top: 2px;"></i>
-                <div>
-                    <strong>Perhatian:</strong> Anda masih memiliki pengajuan yang berstatus <strong>Pending</strong> (menunggu keputusan). Pengajuan baru dapat diajukan setelah pengajuan sebelumnya disetujui atau ditolak oleh admin.
-                </div>
-            </div>
             <form id="form-user-izin" onsubmit="event.preventDefault(); if (validateIzinWorkingDays()) submitIzinForm()">
                 <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; background: #f6faf9; border: 1px solid #e1ece9; border-radius: 10px; padding: 8px;">
                     <div style="text-align: center; padding: 4px 2px;">
@@ -3144,42 +3128,142 @@ function submitUserAbsenForm() {
             </div>
 
             <div id="tabQrIdentitas" style="text-align: center;">
-                <div id="userQrCodeBox" style="display: inline-flex; padding: 14px; background: #fff; border: 1.5px solid #dbe6e4; border-radius: 12px; margin-bottom: 12px;"></div>
+                <div id="userQrCodeBox" style="display: inline-flex; padding: 20px; background: #fff; border: 1.5px solid #dbe6e4; border-radius: 12px; margin-bottom: 12px;"></div>
                 <div style="font-weight: 700; font-size: 0.9rem; color: #143836;"><?= htmlspecialchars((string) ($user_name ?? 'Pengguna'), ENT_QUOTES, 'UTF-8'); ?></div>
                 <div style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">NIP: <?= htmlspecialchars((string) ($pegawai['nip'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?></div>
             </div>
 
-            <div id="tabQrScan" style="display: none; text-align: center;">
-                <div id="userQrReader" style="width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid #dbe6e4;"></div>
-                <div id="userQrScanStatus" style="font-size: 0.78rem; color: #64748b; margin-top: 10px;">Arahkan kamera ke QR Code absensi.</div>
+            <div id="tabQrScan" style="display: none; text-align: center; padding: 28px 10px;">
+                <button type="button" class="btn-save" onclick="openUserCameraModal()" style="padding: 12px 24px; font-size: 0.86rem; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px; background: #008B5E; color: #fff; border: none; cursor: pointer;">
+                    <i class="fas fa-camera"></i> Buka Kamera
+                </button>
             </div>
         </div>
     </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<!-- MODAL POP UP CAMERA VIEW PEGAWAI (FULL SCREEN MOBILE) -->
+<style>
+    .user-cam-dialog {
+        width: 94%;
+        max-width: 520px;
+        border-radius: 16px;
+        overflow: hidden;
+        background: #0b1615;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 24px 56px rgba(0, 0, 0, 0.45);
+    }
+    .user-cam-viewport {
+        position: relative;
+        width: 100%;
+        height: 380px;
+        background: #000;
+        overflow: hidden;
+    }
+    #userQrReader {
+        width: 100%;
+        height: 100%;
+    }
+    #userQrReader video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    @media (max-width: 768px) {
+        #modalUserCamera {
+            padding: 0 !important;
+        }
+        #modalUserCamera .user-cam-dialog {
+            width: 100vw !important;
+            max-width: 100vw !important;
+            height: 100dvh !important;
+            max-height: 100dvh !important;
+            border-radius: 0 !important;
+            margin: 0 !important;
+        }
+        #modalUserCamera .user-cam-viewport {
+            flex: 1 1 auto !important;
+            height: auto !important;
+        }
+    }
+</style>
+<div id="modalUserCamera" class="modal-overlay" style="display: none; z-index: 2200; background: rgba(0, 0, 0, 0.85);">
+    <div class="user-cam-dialog">
+        <div class="modal-header" style="background: #0d3b38; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+            <h4 style="margin: 0; font-size: 0.92rem; color: #fff; display: flex; align-items: center; gap: 8px;">
+                <i class="fas fa-qrcode"></i> Scan QR Absensi
+            </h4>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <button type="button" id="btnSwitchUserCam" onclick="switchUserCamera()" style="display: none; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.14); color: #fff; font-size: 0.74rem; cursor: pointer;">
+                    <i class="fas fa-sync-alt"></i> Ganti
+                </button>
+                <button type="button" class="btn-close-modal" onclick="closeUserCameraModal()" style="color: #fff; background: transparent; border: none; font-size: 1.4rem; line-height: 1; cursor: pointer;">&times;</button>
+            </div>
+        </div>
+        <div class="user-cam-viewport">
+            <div id="userQrReader"></div>
+            <div style="pointer-events: none; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;">
+                <div style="width: 66%; max-width: 260px; aspect-ratio: 1 / 1; border: 2px solid rgba(0, 230, 140, 0.9); border-radius: 14px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.32);"></div>
+            </div>
+            <div id="userQrScanStatus" style="position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); width: calc(100% - 32px); max-width: 340px; text-align: center; font-size: 0.78rem; color: #fff; background: rgba(11, 22, 21, 0.82); border: 1px solid rgba(255,255,255,0.16); border-radius: 10px; padding: 8px 12px; font-weight: 600;">Membuka kamera...</div>
+        </div>
+    </div>
+</div>
+
+<script src="<?= legacy_sdm_url('js/qrcode.min.js'); ?>?v=<?= @filemtime(public_path('assets/sdm/js/qrcode.min.js')) ?: '1'; ?>"></script>
+<script src="<?= legacy_sdm_url('js/jsqr.min.js'); ?>?v=<?= @filemtime(public_path('assets/sdm/js/jsqr.min.js')) ?: '1'; ?>"></script>
 <script>
+<?php
+$qrPegawaiId = (int) ($pegawai['id_pegawai'] ?? ($_SESSION['id_pegawai'] ?? 0));
+$qrPegawaiNip = (string) ($pegawai['nip'] ?? '');
+$qrPegawaiEmail = (string) ($pegawai['email_institusi'] ?? ($_SESSION['user_email'] ?? ''));
+$qrPegawaiNama = (string) ($pegawai['nama_lengkap'] ?? ($user_name ?? ''));
+if (($qrPegawaiId <= 0 || $qrPegawaiNip === '') && class_exists(\App\Modules\Sdm\Compat\LegacyDb::class)) {
+    try {
+        $qrPdo = \App\Modules\Sdm\Compat\LegacyDb::pdo();
+        $qrRow = false;
+        if ($qrPegawaiId > 0) {
+            $st = $qrPdo->prepare('SELECT id_pegawai, nip, nama_lengkap FROM sdm_pegawai WHERE id_pegawai = ? LIMIT 1');
+            $st->execute([$qrPegawaiId]);
+            $qrRow = $st->fetch(\PDO::FETCH_ASSOC);
+        }
+        if (!$qrRow && $qrPegawaiEmail !== '') {
+            $st = $qrPdo->prepare('SELECT p.id_pegawai, p.nip, p.nama_lengkap FROM sdm_pegawai p LEFT JOIN sdm_users u ON u.id_pegawai = p.id_pegawai WHERE LOWER(TRIM(p.email_institusi)) = LOWER(TRIM(?)) OR LOWER(TRIM(u.email)) = LOWER(TRIM(?)) LIMIT 1');
+            $st->execute([$qrPegawaiEmail, $qrPegawaiEmail]);
+            $qrRow = $st->fetch(\PDO::FETCH_ASSOC);
+        }
+        if (!$qrRow && $qrPegawaiNama !== '') {
+            $st = $qrPdo->prepare('SELECT id_pegawai, nip, nama_lengkap FROM sdm_pegawai WHERE LOWER(TRIM(nama_lengkap)) = LOWER(TRIM(?)) LIMIT 1');
+            $st->execute([$qrPegawaiNama]);
+            $qrRow = $st->fetch(\PDO::FETCH_ASSOC);
+        }
+        if ($qrRow) {
+            $qrPegawaiId = (int) $qrRow['id_pegawai'];
+            $qrPegawaiNip = (string) ($qrRow['nip'] ?? '');
+        }
+    } catch (\Throwable $e) {}
+}
+?>
 const userBarcodePayload = <?= json_encode([
     'type'       => 'sitama_pegawai',
-    'id_pegawai' => (int) ($pegawai['id_pegawai'] ?? 0),
-    'nip'        => (string) ($pegawai['nip'] ?? ''),
-    'nama'       => (string) ($user_name ?? ''),
-    'email'      => (string) ($pegawai['email_institusi'] ?? ($_SESSION['user_email'] ?? '')),
-    'unit'       => !empty($list_jabatan_aktif) ? (string) ($list_jabatan_aktif[0]['nama_unit'] ?? '') : '',
+    'id_pegawai' => $qrPegawaiId,
+    'nip'        => $qrPegawaiNip,
+    'nama'       => $qrPegawaiNama,
 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
 
 let userQrTimer = null;
-let userQrSecondsLeft = 30;
 let userHtml5QrScanner = null;
+const userQrServerOffsetSec = <?= time(); ?> - Math.floor(Date.now() / 1000);
 
 function renderDynamicUserQr() {
     if (typeof QRCode === 'undefined') return;
     const box = document.getElementById('userQrCodeBox');
     if (!box) return;
 
-    const ts = Math.floor(Date.now() / 1000);
-    const nonce = Math.random().toString(36).substring(2, 10);
+    const ts = Math.floor(Date.now() / 1000) + userQrServerOffsetSec;
+    const nonce = Math.random().toString(36).substring(2, 8);
     const payload = {
         ...userBarcodePayload,
         ts: ts,
@@ -3190,12 +3274,16 @@ function renderDynamicUserQr() {
     box.innerHTML = '';
     new QRCode(box, {
         text: JSON.stringify(payload),
-        width: 190,
-        height: 190,
-        colorDark: '#0d3b38',
+        width: 260,
+        height: 260,
+        colorDark: '#000000',
         colorLight: '#ffffff',
-        correctLevel: QRCode.CorrectLevel.M
+        correctLevel: QRCode.CorrectLevel.L
     });
+    const qrImg = box.querySelector('img');
+    if (qrImg) {
+        qrImg.style.imageRendering = 'pixelated';
+    }
 }
 
 function startUserQrTimer() {
@@ -3239,7 +3327,6 @@ function switchBarcodeTab(tab) {
         btnId.style.color = '#334e4c';
         btnScan.style.background = '#008B5E';
         btnScan.style.color = '#fff';
-        startUserQrScanner();
     } else {
         stopUserQrScanner();
         tabId.style.display = 'block';
@@ -3252,86 +3339,211 @@ function switchBarcodeTab(tab) {
     }
 }
 
-function startUserQrScanner() {
+let userQrStream = null;
+let userQrRafId = null;
+let userQrVideoEl = null;
+let userQrCanvasEl = null;
+let userQrDetector = null;
+let userQrBusy = false;
+let userQrDevices = [];
+let userQrDeviceIdx = 0;
+
+function openUserCameraModal() {
+    const camModal = document.getElementById('modalUserCamera');
+    if (!camModal) return;
+    camModal.style.display = 'flex';
+    startUserQrScanner();
+}
+
+function closeUserCameraModal() {
+    stopUserQrScanner();
+}
+
+async function switchUserCamera() {
+    if (userQrDevices.length < 2) return;
+    userQrDeviceIdx = (userQrDeviceIdx + 1) % userQrDevices.length;
+    stopUserQrStreamsOnly();
+    const camModal = document.getElementById('modalUserCamera');
+    if (camModal && camModal.style.display === 'flex') {
+        startUserQrScanner(userQrDevices[userQrDeviceIdx].deviceId);
+    }
+}
+
+async function startUserQrScanner(forcedDeviceId = null) {
     const statusEl = document.getElementById('userQrScanStatus');
-    if (typeof Html5Qrcode === 'undefined') {
-        if (statusEl) statusEl.textContent = 'Library scanner belum siap. Periksa koneksi internet.';
+    const btnSwitch = document.getElementById('btnSwitchUserCam');
+    const readerEl = document.getElementById('userQrReader');
+    if (userQrStream || !readerEl) return;
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (statusEl) statusEl.innerHTML = '<span style="color:#fca5a5;">Browser tidak mendukung akses kamera (pastikan memakai HTTPS).</span>';
         return;
     }
-    if (userHtml5QrScanner) return;
 
-    userHtml5QrScanner = new Html5Qrcode('userQrReader');
-    userHtml5QrScanner.start(
-        { facingMode: 'environment' },
-        { fps: 10, qrbox: { width: 220, height: 220 } },
-        (decodedText) => {
-            stopUserQrScanner();
-            handleScannedAbsensiQr(decodedText);
-        },
-        () => {}
-    ).catch((err) => {
-        userHtml5QrScanner = null;
-        if (statusEl) statusEl.textContent = 'Kamera tidak dapat diakses: ' + (err?.message || err);
-    });
+    if (statusEl) statusEl.textContent = 'Membuka kamera...';
+    try {
+        if (forcedDeviceId) {
+            userQrStream = await navigator.mediaDevices.getUserMedia({
+                video: { deviceId: { exact: forcedDeviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+                audio: false
+            });
+        } else {
+            try {
+                userQrStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+                    audio: false
+                });
+            } catch (e) {
+                userQrStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            }
+        }
+
+        const track = userQrStream.getVideoTracks()[0];
+        if (track && typeof track.applyConstraints === 'function') {
+            const caps = track.getCapabilities ? track.getCapabilities() : {};
+            if (caps.focusMode && Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous')) {
+                track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+            }
+        }
+
+        try {
+            const allDevs = await navigator.mediaDevices.enumerateDevices();
+            userQrDevices = allDevs.filter(d => d.kind === 'videoinput');
+            if (btnSwitch) btnSwitch.style.display = userQrDevices.length > 1 ? 'inline-flex' : 'none';
+        } catch (e) {}
+
+        readerEl.innerHTML = '';
+        userQrVideoEl = document.createElement('video');
+        userQrVideoEl.setAttribute('playsinline', 'true');
+        userQrVideoEl.muted = true;
+        userQrVideoEl.autoplay = true;
+        userQrVideoEl.style.width = '100%';
+        userQrVideoEl.style.display = 'block';
+        userQrVideoEl.srcObject = userQrStream;
+        readerEl.appendChild(userQrVideoEl);
+        await userQrVideoEl.play();
+
+        if (!userQrCanvasEl) userQrCanvasEl = document.createElement('canvas');
+        if ('BarcodeDetector' in window && !userQrDetector) {
+            try { userQrDetector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { userQrDetector = null; }
+        }
+        if (statusEl) statusEl.textContent = 'Arahkan kamera ke QR Code absensi.';
+
+        const tickUserScan = async () => {
+            if (!userQrStream || !userQrVideoEl) return;
+            if (!userQrBusy && userQrVideoEl.readyState >= 2 && userQrVideoEl.videoWidth > 0) {
+                userQrBusy = true;
+                try {
+                    let decoded = '';
+                    if (userQrDetector) {
+                        try {
+                            const codes = await userQrDetector.detect(userQrVideoEl);
+                            if (codes && codes.length > 0 && codes[0].rawValue) decoded = codes[0].rawValue;
+                        } catch (e) {}
+                    }
+                    if (!decoded && typeof jsQR === 'function') {
+                        const vw = userQrVideoEl.videoWidth;
+                        const vh = userQrVideoEl.videoHeight;
+                        const cropSize = Math.floor(Math.min(vw, vh) * 0.68);
+                        const sx = Math.floor((vw - cropSize) / 2);
+                        const sy = Math.floor((vh - cropSize) / 2);
+                        const targetSize = Math.min(720, cropSize);
+                        userQrCanvasEl.width = targetSize;
+                        userQrCanvasEl.height = targetSize;
+                        const ctx = userQrCanvasEl.getContext('2d', { willReadFrequently: true });
+                        ctx.drawImage(userQrVideoEl, sx, sy, cropSize, cropSize, 0, 0, targetSize, targetSize);
+                        const imgData = ctx.getImageData(0, 0, targetSize, targetSize);
+                        const res = jsQR(imgData.data, targetSize, targetSize, { inversionAttempts: 'attemptBoth' });
+                        if (res && res.data) decoded = res.data;
+                    }
+                    if (decoded) {
+                        stopUserQrScanner();
+                        handleScannedAbsensiQr(decoded);
+                        return;
+                    }
+                } finally {
+                    userQrBusy = false;
+                }
+            }
+            if (userQrStream) {
+                userQrRafId = setTimeout(() => requestAnimationFrame(tickUserScan), 100);
+            }
+        };
+        requestAnimationFrame(tickUserScan);
+    } catch (err) {
+        stopUserQrStreamsOnly();
+        if (statusEl) statusEl.innerHTML = `<span style="color:#fca5a5;">Kamera tidak dapat diakses: ${err?.message || err}</span>`;
+    }
+}
+
+function stopUserQrStreamsOnly() {
+    const btnSwitch = document.getElementById('btnSwitchUserCam');
+    const readerEl = document.getElementById('userQrReader');
+    if (btnSwitch) btnSwitch.style.display = 'none';
+    if (userQrRafId) {
+        clearTimeout(userQrRafId);
+        userQrRafId = null;
+    }
+    if (userQrStream) {
+        userQrStream.getTracks().forEach(t => t.stop());
+        userQrStream = null;
+    }
+    if (userQrVideoEl) {
+        userQrVideoEl.srcObject = null;
+        userQrVideoEl = null;
+    }
+    if (readerEl) readerEl.innerHTML = '';
+    userQrBusy = false;
 }
 
 function stopUserQrScanner() {
-    if (userHtml5QrScanner) {
-        const s = userHtml5QrScanner;
-        userHtml5QrScanner = null;
-        s.stop().then(() => s.clear()).catch(() => {});
-    }
+    stopUserQrStreamsOnly();
+    const camModal = document.getElementById('modalUserCamera');
+    if (camModal) camModal.style.display = 'none';
 }
 
 function handleScannedAbsensiQr(decodedText) {
     const statusEl = document.getElementById('userQrScanStatus');
 
+    let parsed = null;
     try {
-        const parsed = JSON.parse(decodedText);
-        if (parsed && parsed.type === 'sitama_pegawai') {
-            const sameId = userBarcodePayload.id_pegawai && Number(parsed.id_pegawai) === Number(userBarcodePayload.id_pegawai);
-            const sameNip = userBarcodePayload.nip && parsed.nip && String(parsed.nip) === String(userBarcodePayload.nip);
-            if (sameId || sameNip) {
-                closeUserBarcodeModal();
-                if (typeof showAlert === 'function') showAlert('Presensi Ditolak', 'Tidak dapat memindai QR Code milik sendiri.', 'warning');
-                return;
-            }
-        }
+        parsed = JSON.parse(decodedText);
     } catch (e) {
-        // Bukan JSON identitas pegawai, lanjutkan proses scan
+        parsed = null;
     }
 
-    if (statusEl) statusEl.textContent = 'Memproses presensi QR...';
+    if (!parsed || parsed.type !== 'sitama_sesi' || !Number(parsed.id_sesi)) {
+        closeUserCameraModal();
+        if (typeof showAlert === 'function') {
+            showAlert('QR Tidak Valid', 'Scan hanya berlaku untuk QR sesi monitoring yang dibuat oleh Admin.', 'warning');
+        }
+        return;
+    }
 
-    const now = new Date();
-    const pad = (n) => String(n).padStart(2, '0');
-    const tgl = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-    const waktu = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-    const kategori = <?= !empty($hasMasukToday) ? "'pulang'" : "'masuk'"; ?>;
-
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || <?= json_encode($_SESSION['csrf_token'] ?? (function_exists('csrf_token') ? csrf_token() : '')); ?>;
     const formData = new FormData();
-    formData.append('tanggal', tgl);
-    formData.append('waktu', waktu);
-    formData.append('kategori', kategori);
-    formData.append('catatan', 'Scan QR: ' + decodedText);
+    formData.append('csrf_token', csrfToken);
+    formData.append('qr_raw', decodedText);
 
-    fetch(getBaseUrl() + 'index.php?url=dashboard/submit_presensi_lokasi', {
+    fetch(getBaseUrl() + 'index.php?url=dashboard/submit_presensi_sesi', {
         method: 'POST',
         body: formData,
-        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-TOKEN': csrfToken
+        }
     })
     .then(r => r.json())
     .then(res => {
         closeUserBarcodeModal();
         if (res && res.success) {
-            if (typeof showAlert === 'function') showAlert('Presensi Berhasil', res.message || 'Presensi QR berhasil dicatat.', 'success');
-            setTimeout(() => window.location.reload(), 1200);
+            if (typeof showAlert === 'function') showAlert('Presensi Berhasil', res.message || 'Presensi sesi berhasil dicatat.', 'success');
         } else {
-            if (typeof showAlert === 'function') showAlert('Presensi Ditolak', res?.message || 'QR absensi tidak dapat diproses.', 'warning');
+            if (typeof showAlert === 'function') showAlert('Presensi Ditolak', res?.message || 'QR sesi tidak dapat diproses.', 'warning');
         }
     })
     .catch((err) => {
-        if (statusEl) statusEl.textContent = 'Gagal mengirim presensi: ' + (err?.message || 'Error');
+        if (statusEl) statusEl.innerHTML = `<span style="color:#fca5a5;">Gagal mengirim presensi: ${err?.message || 'Error'}</span>`;
     });
 }
 </script>

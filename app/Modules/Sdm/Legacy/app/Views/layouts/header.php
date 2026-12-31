@@ -60,8 +60,8 @@
                     <span id="nav-badge-izin-cuti" data-count="<?= $totalIzinCutiPending; ?>" title="Ada pengajuan izin/cuti baru belum dibaca" style="<?= $totalIzinCutiPending > 0 ? 'display: inline-block;' : 'display: none;' ?> width: 9px; height: 9px; border-radius: 50%; background: #ff3b30; margin-left: 8px; box-shadow: 0 0 0 2px rgba(255,59,48,0.28); flex-shrink: 0;"></span>
                 </div>
                 <?php if ($user_role !== 'viewer'): ?>
-                <div id="nav-penilaian" class="nav-item" onclick="switchPage('penilaian', this)">
-                    <i class="fas fa-star-half-stroke"></i> <span>Penilaian SDM</span>
+                <div id="nav-monitoring" class="nav-item" onclick="switchPage('monitoring', this)">
+                    <i class="fas fa-qrcode"></i> <span>Monitoring</span>
                 </div>
                 <?php endif; ?>
 

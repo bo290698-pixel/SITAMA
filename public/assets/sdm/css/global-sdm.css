@@ -175,6 +175,8 @@ select option[value=""] {
     min-height: 100vh;
     background: var(--bg-light);
     position: relative;
+    display: flex;
+    flex-direction: column;
 }
 
 /* Top Header */
@@ -533,6 +535,7 @@ select option[value=""] {
 .content-body {
     padding: 20px 30px 30px 30px;
     animation: fadeIn 0.4s ease;
+    flex: 1 0 auto;
 }
 
 @keyframes fadeIn {
@@ -2377,8 +2380,8 @@ input[type="radio"] {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding-bottom: 10px;
-    border-bottom: 1.5px solid #e2ebe9;
+    padding-bottom: 0;
+    border-bottom: none;
     margin-bottom: 18px;
 }
 
