@@ -1820,11 +1820,11 @@ class SDMModel
         }
         if (!empty($params['jenis_izin'])) {
             if ($params['jenis_izin'] === 'Cuti') {
-                $where[] = "i.jenis_izin IN ('Cuti', 'Cuti Tahunan')";
+                $where[] = "i.jenis_izin LIKE '%Cuti%'";
             } elseif ($params['jenis_izin'] === 'Dinas Luar') {
                 $where[] = "i.jenis_izin = 'Dinas Luar'";
             } elseif ($params['jenis_izin'] === 'Izin') {
-                $where[] = "i.jenis_izin NOT IN ('Cuti', 'Cuti Tahunan', 'Dinas Luar')";
+                $where[] = "i.jenis_izin NOT LIKE '%Cuti%' AND i.jenis_izin != 'Dinas Luar'";
             } else {
                 $where[] = "i.jenis_izin = :jenis_izin";
                 $bind['jenis_izin'] = $params['jenis_izin'];
@@ -1873,11 +1873,11 @@ class SDMModel
         }
         if (!empty($params['jenis_izin'])) {
             if ($params['jenis_izin'] === 'Cuti') {
-                $where[] = "i.jenis_izin IN ('Cuti', 'Cuti Tahunan')";
+                $where[] = "i.jenis_izin LIKE '%Cuti%'";
             } elseif ($params['jenis_izin'] === 'Dinas Luar') {
                 $where[] = "i.jenis_izin = 'Dinas Luar'";
             } elseif ($params['jenis_izin'] === 'Izin') {
-                $where[] = "i.jenis_izin NOT IN ('Cuti', 'Cuti Tahunan', 'Dinas Luar')";
+                $where[] = "i.jenis_izin NOT LIKE '%Cuti%' AND i.jenis_izin != 'Dinas Luar'";
             } else {
                 $where[] = "i.jenis_izin = :jenis";
                 $bind['jenis'] = $params['jenis_izin'];
@@ -1985,6 +1985,107 @@ class SDMModel
         $stmt = $this->db->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetch(\PDO::FETCH_ASSOC);
+    }
+
+    public function getIzinApprovers($idPegawai)
+    {
+        $atasan = 'Atasan Langsung';
+        $ketua = 'Ketua STITMA';
+
+        try {
+            // 1. Cari Ketua STITMA dari sdm_riwayat_jabatan + sdm_master_jabatan
+            $sqlKetua = "SELECT CONCAT_WS(' ', NULLIF(p.gelar_depan, ''), p.nama_lengkap, NULLIF(p.gelar_belakang, '')) AS full_name
+                         FROM sdm_riwayat_jabatan rj
+                         JOIN sdm_pegawai p ON p.id_pegawai = rj.id_pegawai
+                         JOIN sdm_master_jabatan mj ON mj.id_jabatan = rj.id_jabatan
+                         WHERE rj.status_aktif = 1
+                           AND (LOWER(mj.nama_jabatan) = 'ketua' OR mj.level_hirarki = 1)
+                         ORDER BY rj.is_utama DESC, rj.tgl_mulai DESC
+                         LIMIT 1";
+            $kRow = $this->db->query($sqlKetua)->fetch(\PDO::FETCH_ASSOC);
+            if ($kRow && !empty(trim($kRow['full_name']))) {
+                $ketua = trim(preg_replace('/\s+/', ' ', $kRow['full_name']));
+            }
+
+            // 2. Cari unit & level jabatan pegawai saat ini
+            $sqlMe = "SELECT COALESCE(rj.id_unit, p.id_unit) AS my_unit,
+                             COALESCE(mj.level_hirarki, 99) AS my_level,
+                             mu.parent_id AS parent_unit_id,
+                             pu.nama_unit AS parent_unit_name
+                      FROM sdm_pegawai p
+                      LEFT JOIN sdm_riwayat_jabatan rj ON rj.id_pegawai = p.id_pegawai AND rj.status_aktif = 1
+                      LEFT JOIN sdm_master_jabatan mj ON mj.id_jabatan = rj.id_jabatan
+                      LEFT JOIN sdm_master_unit mu ON mu.id_unit = COALESCE(rj.id_unit, p.id_unit)
+                      LEFT JOIN sdm_master_unit pu ON pu.id_unit = mu.parent_id
+                      WHERE p.id_pegawai = ?
+                      ORDER BY rj.is_utama DESC
+                      LIMIT 1";
+            $stMe = $this->db->prepare($sqlMe);
+            $stMe->execute([$idPegawai]);
+            $me = $stMe->fetch(\PDO::FETCH_ASSOC);
+
+            if ($me && !empty($me['my_unit'])) {
+                // 2a. Cek atasan struktural di unit yang sama (level_hirarki lebih tinggi / angka lebih kecil)
+                $sqlSame = "SELECT CONCAT_WS(' ', NULLIF(p.gelar_depan, ''), p.nama_lengkap, NULLIF(p.gelar_belakang, '')) AS full_name
+                            FROM sdm_riwayat_jabatan rj
+                            JOIN sdm_pegawai p ON p.id_pegawai = rj.id_pegawai
+                            JOIN sdm_master_jabatan mj ON mj.id_jabatan = rj.id_jabatan
+                            WHERE rj.status_aktif = 1
+                              AND rj.id_unit = ?
+                              AND rj.id_pegawai != ?
+                              AND mj.level_hirarki < ?
+                            ORDER BY mj.level_hirarki ASC, rj.is_utama DESC
+                            LIMIT 1";
+                $stSame = $this->db->prepare($sqlSame);
+                $stSame->execute([$me['my_unit'], $idPegawai, $me['my_level']]);
+                $aRow = $stSame->fetch(\PDO::FETCH_ASSOC);
+
+                // 2b. Jika tidak ada di unit sendiri, cek pimpinan di parent_unit
+                if ((!$aRow || empty(trim($aRow['full_name']))) && !empty($me['parent_unit_id'])) {
+                    $sqlParent = "SELECT CONCAT_WS(' ', NULLIF(p.gelar_depan, ''), p.nama_lengkap, NULLIF(p.gelar_belakang, '')) AS full_name
+                                  FROM sdm_riwayat_jabatan rj
+                                  JOIN sdm_pegawai p ON p.id_pegawai = rj.id_pegawai
+                                  JOIN sdm_master_jabatan mj ON mj.id_jabatan = rj.id_jabatan
+                                  WHERE rj.status_aktif = 1
+                                    AND rj.id_unit = ?
+                                    AND rj.id_pegawai != ?
+                                  ORDER BY mj.level_hirarki ASC, rj.is_utama DESC
+                                  LIMIT 1";
+                    $stParent = $this->db->prepare($sqlParent);
+                    $stParent->execute([$me['parent_unit_id'], $idPegawai]);
+                    $aRow = $stParent->fetch(\PDO::FETCH_ASSOC);
+                }
+
+                if ($aRow && !empty(trim($aRow['full_name']))) {
+                    $atasan = trim(preg_replace('/\s+/', ' ', $aRow['full_name']));
+                } elseif (!empty($me['parent_unit_name'])) {
+                    $atasan = ($me['parent_unit_name'] === 'STITMA') ? $ketua : $me['parent_unit_name'];
+                }
+            }
+        } catch (\Throwable $e) {
+            // Fallback to default labels
+        }
+
+        return ['atasan' => $atasan, 'ketua' => $ketua];
+    }
+
+    public static function getIzinCutiRules()
+    {
+        return [
+            'Sakit' => ['kelompok' => 'Izin', 'maks_hari_kerja' => null, 'wajib_lampiran' => true, 'label_lampiran' => 'Surat Keterangan Dokter', 'potong_saldo' => false],
+            'Pernikahan Sendiri' => ['kelompok' => 'Izin', 'maks_hari_kerja' => 3, 'wajib_lampiran' => false, 'label_lampiran' => 'Lampiran Pendukung (Opsional)', 'potong_saldo' => false],
+            'Menikahkan Anak' => ['kelompok' => 'Izin', 'maks_hari_kerja' => 2, 'wajib_lampiran' => false, 'label_lampiran' => 'Lampiran Pendukung (Opsional)', 'potong_saldo' => false],
+            'Aqiqah / Khitan Anak' => ['kelompok' => 'Izin', 'maks_hari_kerja' => 2, 'wajib_lampiran' => false, 'label_lampiran' => 'Lampiran Pendukung (Opsional)', 'potong_saldo' => false],
+            'Istri Melahirkan / Keguguran' => ['kelompok' => 'Izin', 'maks_hari_kerja' => 2, 'wajib_lampiran' => false, 'label_lampiran' => 'Lampiran Pendukung (Opsional)', 'potong_saldo' => false],
+            'Keluarga Meninggal' => ['kelompok' => 'Izin', 'maks_hari_kerja' => 2, 'wajib_lampiran' => false, 'label_lampiran' => 'Lampiran Pendukung (Opsional)', 'potong_saldo' => false],
+            'Ibadah Haji' => ['kelompok' => 'Izin', 'maks_hari_kerja' => null, 'wajib_lampiran' => true, 'label_lampiran' => 'Surat Keterangan dari Biro Travel', 'potong_saldo' => false],
+            'Umrah Pertama' => ['kelompok' => 'Izin', 'maks_hari_kerja' => 9, 'wajib_lampiran' => true, 'label_lampiran' => 'Surat Keterangan dari Biro Travel', 'potong_saldo' => false],
+            'Umrah Kedua dst' => ['kelompok' => 'Izin', 'maks_hari_kerja' => 9, 'wajib_lampiran' => true, 'label_lampiran' => 'Surat Keterangan dari Biro Travel', 'potong_saldo' => false],
+            'Cuti Haid' => ['kelompok' => 'Cuti', 'maks_hari_kerja' => 2, 'wajib_lampiran' => true, 'label_lampiran' => 'Surat Keterangan Dokter', 'potong_saldo' => false],
+            'Cuti Melahirkan' => ['kelompok' => 'Cuti', 'maks_hari_kerja' => 90, 'wajib_lampiran' => true, 'label_lampiran' => 'Surat Keterangan Dokter/Bidan', 'potong_saldo' => false],
+            'Cuti Keguguran' => ['kelompok' => 'Cuti', 'maks_hari_kerja' => 30, 'wajib_lampiran' => true, 'label_lampiran' => 'Surat Keterangan Dokter', 'potong_saldo' => false],
+            'Cuti Tahunan' => ['kelompok' => 'Cuti', 'maks_hari_kerja' => null, 'wajib_lampiran' => false, 'label_lampiran' => 'Lampiran Pendukung (Opsional)', 'potong_saldo' => true],
+        ];
     }
 
     public function getUserLockedDates($idPegawai)

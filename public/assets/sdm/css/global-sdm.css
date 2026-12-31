@@ -170,6 +170,8 @@ select option[value=""] {
 .main-content {
     margin-left: var(--sidebar-width);
     width: calc(100% - var(--sidebar-width));
+    flex: 1;
+    min-width: 0;
     min-height: 100vh;
     background: var(--bg-light);
     position: relative;
@@ -1998,15 +2000,26 @@ nav-user-profil {
 
 
 /* =====================================================================
-   Skala Visual 90% (efek zoom out rapi di seluruh modul SDM)
+   Skala Visual Rapi & Presisi 100% Viewport (bebas bug CSS zoom)
    ===================================================================== */
+html {
+    font-size: 93.75%;
+}
+
+html,
+body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
 .app-container {
-    zoom: 0.9;
-    min-height: 111.12vh;
+    width: 100%;
+    min-height: 100vh;
 }
 
 .sidebar {
-    height: 111.12vh;
+    height: 100vh;
 }
 
 

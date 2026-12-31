@@ -7,18 +7,22 @@
 @endpush
 
 @section('sidebar')
-    <div class="menu-label">Menu Utama</div>
-    <a href="{{ route('kontroling.dashboard') }}" class="nav-item active"><i class="fas fa-chart-line"></i> <span>Dashboard</span></a>
-    <div class="menu-label">Pemantauan</div>
-    <a href="{{ route('kontroling.dashboard') }}#tugas" class="nav-item"><i class="fas fa-list-check"></i> <span>Tugas &amp; Tindak Lanjut</span></a>
-    <a href="{{ route('kontroling.dashboard') }}#rekap" class="nav-item"><i class="fas fa-chart-pie"></i> <span>Rekap Modul</span></a>
-    <div class="menu-label">Laporan</div>
-    <a href="{{ route('kontroling.dashboard') }}#laporan" class="nav-item"><i class="fas fa-file-invoice"></i> <span>Laporan Terpadu</span></a>
+    @include('modules.kontroling._sidebar')
 @endsection
 
 @section('content')
-<h2 class="page-title">Dashboard Overview</h2>
-<p class="page-subtitle">Ringkasan data dari modul SDM, Keuangan, dan Sarpras.</p>
+<div class="sdm-hero-banner">
+    <div class="sdm-hero-content">
+        <h2 class="sdm-hero-title">Assalamualaikum, {{ auth()->user()->name ?? 'Pimpinan' }}</h2>
+        <p class="sdm-hero-subtitle">Ringkasan statistik dan pemantauan seluruh modul SITAMA STITMA.</p>
+    </div>
+    <div class="sdm-hero-actions">
+        <div class="sdm-hero-badge" style="margin-bottom: 0; font-size: 0.92rem; padding: 8px 16px; font-weight: 600; gap: 8px;">
+            <i class="fas fa-user"></i>
+            <span>Pimpinan</span>
+        </div>
+    </div>
+</div>
 
 {{-- KPI --}}
 <div class="stat-grid">
@@ -55,10 +59,10 @@
         </div>
         <div class="modul-row">
             <div style="display:flex; align-items:center; gap:10px">
-                <div class="modul-badge" style="background:linear-gradient(135deg,#94a3b8,#64748b)"><i class="fas fa-coins"></i></div>
-                <div><div style="font-weight:600; font-size:.8rem">Keuangan</div><div style="font-size:.68rem; color:#889998">Belum aktif</div></div>
+                <div class="modul-badge" style="background:linear-gradient(135deg,#ffa726,#fb8c00)"><i class="fas fa-coins"></i></div>
+                <div><div style="font-weight:600; font-size:.8rem">Keuangan</div><div style="font-size:.68rem; color:#889998">{{ $keuangan['tersedia'] ? 'Aktif' : 'Belum aktif' }}</div></div>
             </div>
-            <span class="badge b-abu">Nonaktif</span>
+            <span class="badge {{ $keuangan['tersedia'] ? 'b-hijau' : 'b-abu' }}">{{ $keuangan['tersedia'] ? 'Normal' : 'Nonaktif' }}</span>
         </div>
         <div class="modul-row">
             <div style="display:flex; align-items:center; gap:10px">

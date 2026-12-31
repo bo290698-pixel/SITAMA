@@ -65,11 +65,15 @@
                 <?php endif; ?>
             </p>
         </div>
-        <div class="sdm-hero-actions">
+        <div class="sdm-hero-actions" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
             <div class="sdm-hero-badge" style="margin-bottom: 0; padding: 7px 14px; gap: 7px;">
                 <i class="fas fa-user"></i>
                 <span>Pegawai</span>
             </div>
+            <button type="button" class="sdm-hero-badge" onclick="openUserBarcodeModal()" title="QR Identitas &amp; Scan Absensi" style="margin-bottom: 0; padding: 7px 14px; gap: 7px; cursor: pointer; border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.16); color: #fff;">
+                <i class="fas fa-qrcode"></i>
+                <span>Barcode</span>
+            </button>
         </div>
     </div>
     
@@ -187,10 +191,10 @@
     $isIzinCutiToday = in_array($todayStatus, ['Izin', 'Sakit', 'Cuti']);
     $isAbsenLengkap = $hasMasukToday && $hasPulangToday;
 
-    // 1. Izin Disabled Condition: Hanya nonaktif jika ada permohonan izin berstatus Pending
-    $isIzinPending = !empty($has_pending_izin);
-    $isIzinDisabled = $isIzinPending;
-    $izinDisabledReason = $isIzinPending ? 'Anda masih memiliki permohonan izin yang menunggu keputusan (Pending).' : '';
+    // Pegawai diperbolehkan mengajukan lebih dari 1 pengajuan (validasi bentrok tanggal tetap aktif)
+    $isIzinPending = false;
+    $isIzinDisabled = false;
+    $izinDisabledReason = '';
 
     // 2. Cuti Disabled Condition: Hanya nonaktif jika ada permohonan cuti Pending atau saldo cuti habis
     $isCutiPending = !empty($has_pending_cuti);
@@ -214,10 +218,10 @@
 ?>
 <div id="section-user-izin" class="view-section" style="display: none;">
     <div class="kamus-filter-bar" style="margin-bottom: 20px;">
-        <h2 class="page-title" style="margin-bottom: 0;">Pengajuan Izin</h2>
+        <h2 class="page-title" style="margin-bottom: 0;">Pengajuan Izin & Cuti</h2>
         <button class="btn-save btn-add-responsive" id="btn-tambah-izin" onclick="openIzinModal()"
             <?= $isIzinDisabled ? 'disabled style="opacity: 0.6; cursor: not-allowed; background: #9e9e9e;"' : '' ?>
-            title="<?= htmlspecialchars($izinDisabledReason ?: 'Buat pengajuan izin baru'); ?>">
+            title="<?= htmlspecialchars($izinDisabledReason ?: 'Buat pengajuan izin atau cuti baru'); ?>">
             <i class="fas fa-plus"></i> Buat Pengajuan
         </button>
     </div>
@@ -233,13 +237,20 @@
     <div class="card">
         <!-- Riwayat Pengajuan -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
-            <h4 style="margin: 0; color: #555;"><i class="fas fa-list-check" style="color: var(--primary);"></i> Riwayat Pengajuan Izin</h4>
-            <select id="user-filter-izin-status" class="form-control" style="width: 130px; font-size: 0.8rem;" onchange="loadUserIzinList()">
+            <h4 style="margin: 0; color: #555;"><i class="fas fa-list-check" style="color: var(--primary);"></i> Riwayat Pengajuan Izin & Cuti</h4>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <select id="user-filter-izin-jenis" class="form-control" style="width: 130px; font-size: 0.8rem;" onchange="loadUserIzinList()">
+                    <option value="">Semua Jenis</option>
+                    <option value="Izin">Izin</option>
+                    <option value="Cuti">Cuti</option>
+                </select>
+                <select id="user-filter-izin-status" class="form-control" style="width: 130px; font-size: 0.8rem;" onchange="loadUserIzinList()">
                 <option value="">Semua Status</option>
                 <option value="Pending">Pending</option>
                 <option value="Approved">Setuju</option>
                 <option value="Rejected">Ditolak</option>
             </select>
+            </div>
         </div>
         <div id="tbody-user-izin" style="display: flex; flex-direction: column; gap: 10px;">
             <!-- Data ditarik via AJAX -->
@@ -1263,48 +1274,78 @@
     </div>
 </div>
 
-<!-- MODAL USER PENGAJUAN IZIN -->
+<!-- MODAL USER PENGAJUAN IZIN & CUTI DINAMIS -->
 <div id="userIzinModal" class="modal-overlay" style="z-index: 1200; display: none;">
-    <div class="modal-content" style="max-width: 500px;">
+    <div class="modal-content" style="max-width: 520px;">
         <div class="modal-header">
-            <h4 id="userIzinTitle">Form Pengajuan Izin</h4>
+            <h4 id="userIzinTitle">Form Pengajuan Izin & Cuti</h4>
             <button class="btn-close-modal" onclick="closeIzinModal()">&times;</button>
         </div>
         <div class="modal-body">
             <div id="izin-pending-alert" style="display: <?= !empty($has_pending_izin) ? 'flex' : 'none' ?>; background: #fff3cd; color: #856404; border: 1px solid #ffeeba; padding: 12px 14px; border-radius: 8px; margin-bottom: 15px; font-size: 0.82rem; line-height: 1.4; align-items: flex-start; gap: 10px;">
                 <i class="fas fa-exclamation-triangle" style="font-size: 1rem; color: #d39e00; margin-top: 2px;"></i>
                 <div>
-                    <strong>Perhatian:</strong> Anda masih memiliki pengajuan izin yang berstatus <strong>Pending</strong> (menunggu keputusan). Pengajuan baru dapat diajukan setelah pengajuan sebelumnya disetujui atau ditolak oleh admin.
+                    <strong>Perhatian:</strong> Anda masih memiliki pengajuan yang berstatus <strong>Pending</strong> (menunggu keputusan). Pengajuan baru dapat diajukan setelah pengajuan sebelumnya disetujui atau ditolak oleh admin.
                 </div>
             </div>
-            <form id="form-user-izin" onsubmit="event.preventDefault(); submitIzinForm()">
-                <div class="form-group" style="margin-bottom: 15px;">
-                    <label>Jenis Izin</label>
-                    <select class="form-control" name="jenis_izin" required>
-                        <option value="">-- Pilih Jenis Izin --</option>
-                        <option value="Sakit">Sakit</option>
-                        <option value="Kepentingan Lainnya">Kepentingan Lainnya</option>
-                    </select>
+            <form id="form-user-izin" onsubmit="event.preventDefault(); if (validateIzinWorkingDays()) submitIzinForm()">
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; background: #f6faf9; border: 1px solid #e1ece9; border-radius: 10px; padding: 8px;">
+                    <div style="text-align: center; padding: 4px 2px;">
+                        <div style="width: 22px; height: 22px; border-radius: 50%; background: #0d3b38; color: #fff; font-size: 0.68rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;">1</div>
+                        <div style="font-size: 0.68rem; font-weight: 700; color: #0d3b38; margin-top: 3px;">Pengajuan</div>
+                    </div>
+                    <div style="text-align: center; padding: 4px 2px; border-left: 1px dashed #d3e2de; border-right: 1px dashed #d3e2de;">
+                        <div style="width: 22px; height: 22px; border-radius: 50%; background: #e4f1ef; color: #0d3b38; font-size: 0.68rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;">2</div>
+                        <div style="font-size: 0.68rem; font-weight: 700; color: #334; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="<?= htmlspecialchars($izin_approvers['atasan'] ?? 'Atasan Langsung'); ?>">Atasan</div>
+                    </div>
+                    <div style="text-align: center; padding: 4px 2px;">
+                        <div style="width: 22px; height: 22px; border-radius: 50%; background: #e4f1ef; color: #0d3b38; font-size: 0.68rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;">3</div>
+                        <div style="font-size: 0.68rem; font-weight: 700; color: #334; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="<?= htmlspecialchars($izin_approvers['ketua'] ?? 'Ketua'); ?>">Ketua</div>
+                    </div>
                 </div>
-                <div class="form-grid">
+                <div class="form-grid" style="margin-bottom: 12px;">
+                    <div class="form-group">
+                        <label>Kategori</label>
+                        <select class="form-control" id="izin-kategori-select" onchange="onIzinKategoriChange()">
+                            <option value="Izin">Izin</option>
+                            <option value="Cuti">Cuti</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Jenis Pengajuan</label>
+                        <select class="form-control" name="jenis_izin" id="izin-jenis-select" onchange="onIzinJenisChange()" required>
+                            <option value="">-- Pilih Jenis --</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="izin-saldo-cuti-box" style="display: none; background: #f3e5f5; padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 0.8rem; color: #7b1fa2; font-weight: 600; justify-content: space-between; align-items: center;">
+                    <span><i class="fas fa-umbrella-beach"></i> Sisa Saldo Cuti Tahunan:</span>
+                    <span style="font-size: 0.92rem;"><strong id="izin-sisa-cuti-val"><?= $stats['sisa_cuti'] ?? 0; ?></strong> / <?= $stats['max_cuti'] ?? 12; ?> Hari</span>
+                </div>
+                <div id="izin-rule-info" style="display: none; margin-bottom: 12px; padding: 10px 12px; border-radius: 8px; font-size: 0.78rem; background: #f2fbf8; border: 1px solid #cce3df; color: #0d3b38;"></div>
+                <div class="form-grid" style="grid-template-columns: 1fr 1fr 0.85fr;">
                     <div class="form-group">
                         <label>Dari Tanggal</label>
-                        <input type="date" class="form-control" name="tgl_mulai" id="izin-tgl-mulai" min="<?= date('Y-m-d'); ?>" onchange="validateIzinDates()" required>
+                        <input type="date" class="form-control" name="tgl_mulai" id="izin-tgl-mulai" min="<?= date('Y-m-d'); ?>" onchange="validateIzinDates(); validateIzinWorkingDays();" required>
                     </div>
                     <div class="form-group">
                         <label>Sampai Tanggal</label>
-                        <input type="date" class="form-control" name="tgl_selesai" id="izin-tgl-selesai" min="<?= date('Y-m-d'); ?>" onchange="validateIzinDates()" required>
+                        <input type="date" class="form-control" name="tgl_selesai" id="izin-tgl-selesai" min="<?= date('Y-m-d'); ?>" onchange="validateIzinDates(); validateIzinWorkingDays();" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Jumlah Hari</label>
+                        <input type="text" class="form-control" id="izin-jumlah-hari" value="0 Hari" readonly style="background: #f8f9fa; font-weight: 700; color: #0d3b38; text-align: center;">
                     </div>
                 </div>
                 <div id="izin-date-conflict-alert" style="display: none; margin-top: 12px; padding: 10px 14px; border-radius: 8px; font-size: 0.8rem; background: #ffebee; border: 1px solid #ffcdd2; color: #c62828;"></div>
                 <div class="form-group" style="margin-top: 15px;">
                     <label>Alasan / Keterangan</label>
-                    <textarea class="form-control" name="keterangan" rows="3" placeholder="Jelaskan detail pengajuan Anda..." required></textarea>
+                    <textarea class="form-control" name="keterangan" id="izin-keterangan-input" rows="3" placeholder="Jelaskan detail pengajuan Anda..." oninput="updateIzinSubmitState()" required></textarea>
                 </div>
                 <div class="form-group" style="margin-top: 15px;">
-                    <label>Lampiran / File (Opsional)</label>
-                    <input type="file" class="form-control" name="file_lampiran">
-                    <small style="color: #888; font-size: 0.7rem;">Format: PDF/JPG/PNG (Maks 2MB). Contoh: Surat Keterangan Dokter.</small>
+                    <label id="izin-lampiran-label">Lampiran / File (Opsional)</label>
+                    <input type="file" class="form-control" name="file_lampiran" id="izin-file-lampiran" onchange="updateIzinSubmitState()">
+                    <small id="izin-lampiran-help" style="color: #888; font-size: 0.7rem;">Format: PDF/JPG/PNG (Maks 2MB).</small>
                 </div>
             </form>
         </div>
@@ -1325,7 +1366,7 @@
             <button class="btn-close-modal" onclick="closeIzinDetailModal()" style="color: #fff; opacity: 0.8; font-size: 1.4rem; background: none; border: none; cursor: pointer;">&times;</button>
         </div>
         <div class="modal-body" style="padding: 20px;">
-            <div style="display: flex; align-items: center; gap: 12px; padding-bottom: 15px; margin-bottom: 15px; border-bottom: 1px solid #eee;">
+            <div id="view-izin-user-row" style="display: flex; align-items: center; gap: 12px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid #eee;">
                 <div id="view-izin-avatar" class="avatar-circle" style="width: 44px; height: 44px; font-size: 1rem; font-weight: bold; background: #e4f1ef; color: #14544f; display: flex; align-items: center; justify-content: center; border-radius: 50%;">??</div>
                 <div style="flex: 1;">
                     <div id="view-izin-nama" style="font-weight: 700; font-size: 0.95rem; color: #333;">-</div>
@@ -1334,42 +1375,51 @@
                 <div id="view-izin-status-badge"></div>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 15px;">
-                <div style="background: #f8f9fa; padding: 10px 12px; border-radius: 8px; border: 1px solid #e9ecef;">
-                    <small style="color: #888; font-size: 0.7rem; display: block; margin-bottom: 3px;">Jenis Izin / Pengajuan</small>
-                    <span id="view-izin-jenis" style="font-weight: 600; font-size: 0.85rem; color: #14544f;">-</span>
+            <div id="view-izin-workflow" style="margin-bottom: 16px; background: #eef5f3; border: 1px solid #dce9e6; border-radius: 12px; padding: 5px;"></div>
+
+            <!-- Halaman 1: Diajukan -->
+            <div id="izin-page-diajukan">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
+                    <div style="background: #f8f9fa; padding: 10px 12px; border-radius: 8px; border: 1px solid #e9ecef;">
+                        <small style="color: #888; font-size: 0.7rem; display: block; margin-bottom: 3px;">Jenis Pengajuan</small>
+                        <span id="view-izin-jenis" style="font-weight: 600; font-size: 0.85rem; color: #14544f;">-</span>
+                    </div>
+                    <div style="background: #f8f9fa; padding: 10px 12px; border-radius: 8px; border: 1px solid #e9ecef;">
+                        <small style="color: #888; font-size: 0.7rem; display: block; margin-bottom: 3px;">Durasi</small>
+                        <span id="view-izin-durasi-hari" style="font-weight: 600; font-size: 0.85rem; color: #14544f;">-</span>
+                    </div>
                 </div>
-                <div style="background: #f8f9fa; padding: 10px 12px; border-radius: 8px; border: 1px solid #e9ecef;">
-                    <small style="color: #888; font-size: 0.7rem; display: block; margin-bottom: 3px;">Durasi Hari</small>
-                    <span id="view-izin-durasi-hari" style="font-weight: 600; font-size: 0.85rem; color: #14544f;">-</span>
+
+                <!-- Box Perhitungan Saldo Cuti (Khusus Cuti Tahunan) -->
+                <div id="view-cuti-saldo-box" style="display: none; margin-bottom: 14px;"></div>
+
+                <div style="margin-bottom: 14px;">
+                    <label style="font-size: 0.75rem; font-weight: 600; color: #555; display: block; margin-bottom: 5px;">
+                        <i class="fas fa-calendar-alt" style="color: #14544f; margin-right: 4px;"></i> Rentang Tanggal
+                    </label>
+                    <div id="view-izin-rentang" style="font-size: 0.85rem; font-weight: 600; color: #333; background: #f8f9fa; padding: 8px 12px; border-radius: 6px; border: 1px solid #e9ecef;">-</div>
+                </div>
+
+                <div style="margin-bottom: 14px;">
+                    <label style="font-size: 0.75rem; font-weight: 600; color: #555; display: block; margin-bottom: 5px;">
+                        <i class="fas fa-align-left" style="color: #14544f; margin-right: 4px;"></i> Keterangan
+                    </label>
+                    <div id="view-izin-keterangan" style="font-size: 0.85rem; color: #444; background: #f8f9fa; padding: 10px 12px; border-radius: 6px; border: 1px solid #e9ecef; min-height: 46px; line-height: 1.4; white-space: pre-wrap;">-</div>
+                </div>
+
+                <div style="margin-bottom: 4px;">
+                    <label style="font-size: 0.75rem; font-weight: 600; color: #555; display: block; margin-bottom: 5px;">
+                        <i class="fas fa-paperclip" style="color: #14544f; margin-right: 4px;"></i> Lampiran
+                    </label>
+                    <div id="view-izin-lampiran-container" style="background: #f8f9fa; padding: 10px 12px; border-radius: 6px; border: 1px solid #e9ecef;"></div>
                 </div>
             </div>
 
-            <!-- Box Perhitungan Saldo Cuti (Khusus Pengajuan Cuti) -->
-            <div id="view-cuti-saldo-box" style="display: none; margin-bottom: 15px;"></div>
+            <!-- Halaman 2: Atasan -->
+            <div id="izin-page-atasan" style="display: none;"></div>
 
-            <div style="margin-bottom: 15px;">
-                <label style="font-size: 0.75rem; font-weight: 600; color: #555; display: block; margin-bottom: 5px;">
-                    <i class="fas fa-calendar-alt" style="color: #14544f; margin-right: 4px;"></i> Rentang Tanggal
-                </label>
-                <div id="view-izin-rentang" style="font-size: 0.85rem; font-weight: 600; color: #333; background: #f8f9fa; padding: 8px 12px; border-radius: 6px; border: 1px solid #e9ecef;">-</div>
-            </div>
-
-            <div style="margin-bottom: 15px;">
-                <label style="font-size: 0.75rem; font-weight: 600; color: #555; display: block; margin-bottom: 5px;">
-                    <i class="fas fa-align-left" style="color: #14544f; margin-right: 4px;"></i> Keterangan / Alasan
-                </label>
-                <div id="view-izin-keterangan" style="font-size: 0.85rem; color: #444; background: #f8f9fa; padding: 10px 12px; border-radius: 6px; border: 1px solid #e9ecef; min-height: 50px; line-height: 1.4; white-space: pre-wrap;">-</div>
-            </div>
-
-            <div style="margin-bottom: 5px;">
-                <label style="font-size: 0.75rem; font-weight: 600; color: #555; display: block; margin-bottom: 5px;">
-                    <i class="fas fa-paperclip" style="color: #14544f; margin-right: 4px;"></i> Berkas Lampiran
-                </label>
-                <div id="view-izin-lampiran-container" style="background: #f8f9fa; padding: 10px 12px; border-radius: 6px; border: 1px solid #e9ecef;">
-                    <!-- Diisi lewat JS -->
-                </div>
-            </div>
+            <!-- Halaman 3: Ketua -->
+            <div id="izin-page-ketua" style="display: none;"></div>
         </div>
         <div class="modal-footer" style="padding: 12px 20px; background: #fafafa; border-top: 1px solid #eee; display: flex; justify-content: flex-end; align-items: center; gap: 10px;">
             <button type="button" class="btn-cancel" onclick="closeIzinDetailModal()" style="padding: 7px 16px; font-size: 0.8rem; border-radius: 6px;">Tutup</button>
@@ -2003,11 +2053,11 @@ function openQuickActionModal(dateStr) {
     const todayStr = '<?= date('Y-m-d'); ?>';
     if (btnIzin && subIzin) {
         const isPast = dateStr < todayStr;
-        if (window.hasPendingIzin || isPast) {
+        if (isPast) {
             btnIzin.disabled = true;
             btnIzin.style.opacity = '0.5';
             btnIzin.style.cursor = 'not-allowed';
-            subIzin.innerText = window.hasPendingIzin ? 'Masih ada pengajuan Izin berstatus Pending' : 'Pengajuan izin hanya untuk hari ini atau mendatang';
+            subIzin.innerText = 'Pengajuan izin hanya untuk hari ini atau mendatang';
         } else {
             btnIzin.disabled = false;
             btnIzin.style.opacity = '1';
@@ -2020,13 +2070,11 @@ function openQuickActionModal(dateStr) {
     const subCuti = document.getElementById('qa-cuti-sub');
     if (btnCuti && subCuti) {
         const isPast = dateStr < todayStr;
-        if (window.hasPendingCuti || window.userSisaCuti <= 0 || isPast) {
+        if (isPast) {
             btnCuti.disabled = true;
             btnCuti.style.opacity = '0.5';
             btnCuti.style.cursor = 'not-allowed';
-            if (isPast) subCuti.innerText = 'Pengajuan cuti hanya untuk hari ini atau mendatang';
-            else if (window.hasPendingCuti) subCuti.innerText = 'Masih ada pengajuan Cuti berstatus Pending';
-            else subCuti.innerText = 'Saldo cuti tahunan Anda sudah habis';
+            subCuti.innerText = 'Pengajuan cuti hanya untuk hari ini atau mendatang';
         } else {
             btnCuti.disabled = false;
             btnCuti.style.opacity = '1';
@@ -2079,17 +2127,171 @@ function quickActionCuti() {
     }
 }
 
-function openIzinModal() {
-    if (window.hasPendingIzin) {
-        if (typeof showAlert === 'function') {
-            showAlert('Pengajuan Dibatasi', 'Anda masih memiliki permohonan izin yang berstatus Pending. Tunggu keputusan admin terlebih dahulu.', 'warning');
+window.izinCutiRules = <?= json_encode($izin_cuti_rules ?? [], JSON_UNESCAPED_UNICODE); ?>;
+window.izinApprovers = <?= json_encode($izin_approvers ?? ['atasan' => 'Atasan Langsung', 'ketua' => 'Ketua'], JSON_UNESCAPED_UNICODE); ?>;
+window.userHariLibur = <?= json_encode(!empty($pegawai['hari_libur']) ? explode(',', $pegawai['hari_libur']) : ['Minggu']); ?>;
+
+function onIzinKategoriChange() {
+    const katEl = document.getElementById('izin-kategori-select');
+    const jenisEl = document.getElementById('izin-jenis-select');
+    if (!katEl || !jenisEl) return;
+    const kat = katEl.value || 'Izin';
+    const rules = window.izinCutiRules || {};
+
+    let opts = '<option value="">-- Pilih Jenis --</option>';
+    Object.keys(rules).forEach(nama => {
+        if (rules[nama].kelompok === kat) {
+            opts += `<option value="${nama}">${nama}</option>`;
+        }
+    });
+    jenisEl.innerHTML = opts;
+    onIzinJenisChange();
+}
+
+function onIzinJenisChange() {
+    const jenisEl = document.getElementById('izin-jenis-select');
+    const infoEl = document.getElementById('izin-rule-info');
+    const fileLabel = document.getElementById('izin-lampiran-label');
+    const fileInput = document.getElementById('izin-file-lampiran');
+    const fileHelp = document.getElementById('izin-lampiran-help');
+    if (!jenisEl) return;
+
+    const val = jenisEl.value;
+    const rule = (window.izinCutiRules || {})[val];
+
+    if (!rule) {
+        if (infoEl) infoEl.style.display = 'none';
+        if (fileLabel) fileLabel.innerText = 'Lampiran / File (Opsional)';
+        if (fileInput) fileInput.required = false;
+        if (fileHelp) fileHelp.innerText = 'Format: PDF/JPG/PNG (Maks 2MB).';
+        return;
+    }
+
+    if (fileInput) fileInput.required = Boolean(rule.wajib_lampiran);
+    if (fileLabel) {
+        fileLabel.innerHTML = rule.wajib_lampiran
+            ? `Lampiran (${rule.label_lampiran}) <span style="color:#d32f2f;">*</span>`
+            : `Lampiran / File (Opsional)`;
+    }
+    if (fileHelp) {
+        fileHelp.innerText = rule.wajib_lampiran
+            ? `Wajib unggah ${rule.label_lampiran} (PDF/JPG/PNG, Maks 2MB).`
+            : 'Format: PDF/JPG/PNG (Maks 2MB).';
+    }
+
+    const saldoBox = document.getElementById('izin-saldo-cuti-box');
+    const saldoVal = document.getElementById('izin-sisa-cuti-val');
+    if (saldoBox) {
+        saldoBox.style.display = (rule && rule.potong_saldo) ? 'flex' : 'none';
+        if (saldoVal) saldoVal.innerText = window.userSisaCuti || 0;
+    }
+
+    if (infoEl) {
+        if (rule.maks_hari_kerja) {
+            infoEl.innerHTML = `<i class="fas fa-circle-info"></i> Maksimal <strong>${rule.maks_hari_kerja} hari kerja</strong>`;
+            infoEl.style.display = 'block';
         } else {
-            alert('Anda masih memiliki permohonan izin yang berstatus Pending.');
+            infoEl.style.display = 'none';
+        }
+    }
+    validateIzinWorkingDays();
+}
+
+function countWorkingDays(startStr, endStr) {
+    if (!startStr || !endStr) return 0;
+    const s = new Date(startStr + 'T00:00:00');
+    const e = new Date(endStr + 'T00:00:00');
+    if (e < s) return 0;
+    const holidays = window.userHariLibur || ['Minggu'];
+    const dayMap = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    let count = 0;
+    for (let d = new Date(s); d <= e; d.setDate(d.getDate() + 1)) {
+        if (!holidays.includes(dayMap[d.getDay()])) count++;
+    }
+    return count;
+}
+
+function validateIzinWorkingDays() {
+    const jenisEl = document.getElementById('izin-jenis-select');
+    const startEl = document.getElementById('izin-tgl-mulai');
+    const endEl = document.getElementById('izin-tgl-selesai');
+    const alertEl = document.getElementById('izin-date-conflict-alert');
+    const btn = document.getElementById('btn-submit-izin');
+    if (!jenisEl || !startEl || !endEl) return true;
+
+    const val = jenisEl.value;
+    const rule = (window.izinCutiRules || {})[val];
+    const workDays = countWorkingDays(startEl.value, endEl.value);
+    const jmlEl = document.getElementById('izin-jumlah-hari');
+    if (jmlEl) jmlEl.value = workDays + ' Hari';
+    if (!rule || workDays <= 0) {
+        if (alertEl) alertEl.style.display = 'none';
+        if (btn) btn.disabled = false;
+        return true;
+    }
+
+    if (rule.maks_hari_kerja && workDays > rule.maks_hari_kerja) {
+        if (alertEl) {
+            alertEl.innerHTML = `<i class="fas fa-exclamation-circle"></i> Melebihi batas maksimal <strong>${rule.maks_hari_kerja} hari kerja</strong> (dipilih ${workDays} hari kerja).`;
+            alertEl.style.display = 'block';
+        }
+        if (btn) btn.disabled = true;
+        return false;
+    }
+    if (rule.potong_saldo && workDays > (window.userSisaCuti || 0)) {
+        if (alertEl) {
+            alertEl.innerHTML = `<i class="fas fa-exclamation-circle"></i> Sisa saldo Cuti Tahunan tidak mencukupi (${workDays} hari kerja > ${window.userSisaCuti || 0} hari).`;
+            alertEl.style.display = 'block';
+        }
+        if (btn) btn.disabled = true;
+        return false;
+    }
+    if (alertEl) alertEl.style.display = 'none';
+    if (typeof updateIzinSubmitState === 'function') updateIzinSubmitState();
+    return true;
+}
+
+function updateIzinSubmitState() {
+    const btn = document.getElementById('btn-submit-izin');
+    if (!btn) return;
+    const jenisEl = document.getElementById('izin-jenis-select');
+    const startEl = document.getElementById('izin-tgl-mulai');
+    const endEl = document.getElementById('izin-tgl-selesai');
+    const ketEl = document.getElementById('izin-keterangan-input');
+    const fileEl = document.getElementById('izin-file-lampiran');
+
+    const val = jenisEl ? jenisEl.value : '';
+    const rule = (window.izinCutiRules || {})[val];
+    const workDays = countWorkingDays(startEl?.value, endEl?.value);
+    const hasKet = Boolean(ketEl && ketEl.value.trim().length > 0);
+    const hasFile = Boolean(fileEl && fileEl.files && fileEl.files.length > 0);
+
+    let valid = Boolean(val && rule && startEl?.value && endEl?.value && workDays > 0 && hasKet);
+    if (valid && rule.wajib_lampiran && !hasFile) valid = false;
+    if (valid && rule.maks_hari_kerja && workDays > rule.maks_hari_kerja) valid = false;
+    if (valid && rule.potong_saldo && workDays > (window.userSisaCuti || 0)) valid = false;
+
+    btn.disabled = !valid;
+    btn.style.opacity = valid ? '1' : '0.55';
+    btn.style.cursor = valid ? 'pointer' : 'not-allowed';
+}
+
+function openIzinModal(defaultKategori = 'Izin') {
+    if (window.hasPendingIzin && false) {
+        if (typeof showAlert === 'function') {
+            showAlert('Pengajuan Dibatasi', 'Anda masih memiliki permohonan yang berstatus Pending. Tunggu keputusan admin terlebih dahulu.', 'warning');
+        } else {
+            alert('Anda masih memiliki permohonan yang berstatus Pending.');
         }
         return;
     }
     if (typeof updateIzinFormPendingState === 'function') {
         updateIzinFormPendingState();
+    }
+    const katEl = document.getElementById('izin-kategori-select');
+    if (katEl) {
+        katEl.value = (defaultKategori === 'Cuti') ? 'Cuti' : 'Izin';
+        onIzinKategoriChange();
     }
     var modal = document.getElementById('userIzinModal');
     if (modal) {
@@ -2097,6 +2299,7 @@ function openIzinModal() {
         modal.style.alignItems = 'center';
         modal.style.justifyContent = 'center';
         if (typeof validateIzinDates === 'function') validateIzinDates();
+        validateIzinWorkingDays();
     }
 }
 
@@ -2108,34 +2311,7 @@ function closeIzinModal() {
 }
 
 function openCutiModal() {
-    if (window.hasPendingCuti) {
-        if (typeof showAlert === 'function') {
-            showAlert('Pengajuan Dibatasi', 'Anda masih memiliki permohonan cuti yang berstatus Pending. Tunggu keputusan admin terlebih dahulu.', 'warning');
-        } else {
-            alert('Anda masih memiliki permohonan cuti yang berstatus Pending.');
-        }
-        return;
-    }
-    if (window.userSisaCuti <= 0) {
-        if (typeof showAlert === 'function') {
-            showAlert('Saldo Cuti Habis', 'Saldo cuti tahunan Anda telah habis (0 hari tersisa). Anda tidak dapat mengajukan permohonan cuti baru.', 'warning');
-        } else {
-            alert('Saldo cuti tahunan Anda telah habis (0 hari tersisa).');
-        }
-        return;
-    }
-    if (typeof updateCutiFormPendingState === 'function') {
-        updateCutiFormPendingState();
-    }
-    var modal = document.getElementById('userCutiModal');
-    if (modal) {
-        modal.style.display = 'flex';
-        modal.style.alignItems = 'center';
-        modal.style.justifyContent = 'center';
-        var infoBox = document.getElementById('cuti-duration-info');
-        if (infoBox) infoBox.style.display = 'none';
-        if (typeof calcCutiDays === 'function') calcCutiDays();
-    }
+    openIzinModal('Cuti');
 }
 
 function closeCutiModal() {
@@ -2944,6 +3120,218 @@ function submitUserAbsenForm() {
         } else {
             alert('Gagal: ' + err.message);
         }
+    });
+}
+</script>
+
+<!-- MODAL BARCODE IDENTITAS & SCAN ABSENSI -->
+<div id="modalUserBarcode" class="modal-overlay" style="display: none; z-index: 2100;">
+    <div class="modal-content" style="max-width: 420px; width: 92%; border-radius: 16px; overflow: hidden;">
+        <div class="modal-header" style="background: linear-gradient(135deg, #0d3b38, #14544f); color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center;">
+            <h4 style="margin: 0; font-size: 0.95rem; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+                <i class="fas fa-qrcode"></i> Barcode Pegawai
+            </h4>
+            <button type="button" class="btn-close-modal" onclick="closeUserBarcodeModal()" style="color: #fff; background: transparent; border: none; font-size: 1.3rem; cursor: pointer;">&times;</button>
+        </div>
+        <div class="modal-body" style="padding: 16px 18px;">
+            <div style="display: flex; gap: 8px; margin-bottom: 16px; background: #f1f5f4; padding: 4px; border-radius: 10px;">
+                <button type="button" id="btnTabQrIdentitas" onclick="switchBarcodeTab('identitas')" style="flex: 1; padding: 8px 10px; border: none; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; background: #008B5E; color: #fff;">
+                    <i class="fas fa-id-card"></i> QR Identitas
+                </button>
+                <button type="button" id="btnTabQrScan" onclick="switchBarcodeTab('scan')" style="flex: 1; padding: 8px 10px; border: none; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; background: transparent; color: #334e4c;">
+                    <i class="fas fa-camera"></i> Scan Absensi
+                </button>
+            </div>
+
+            <div id="tabQrIdentitas" style="text-align: center;">
+                <div id="userQrCodeBox" style="display: inline-flex; padding: 14px; background: #fff; border: 1.5px solid #dbe6e4; border-radius: 12px; margin-bottom: 12px;"></div>
+                <div style="font-weight: 700; font-size: 0.9rem; color: #143836;"><?= htmlspecialchars((string) ($user_name ?? 'Pengguna'), ENT_QUOTES, 'UTF-8'); ?></div>
+                <div style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">NIP: <?= htmlspecialchars((string) ($pegawai['nip'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?></div>
+            </div>
+
+            <div id="tabQrScan" style="display: none; text-align: center;">
+                <div id="userQrReader" style="width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid #dbe6e4;"></div>
+                <div id="userQrScanStatus" style="font-size: 0.78rem; color: #64748b; margin-top: 10px;">Arahkan kamera ke QR Code absensi.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+const userBarcodePayload = <?= json_encode([
+    'type'       => 'sitama_pegawai',
+    'id_pegawai' => (int) ($pegawai['id_pegawai'] ?? 0),
+    'nip'        => (string) ($pegawai['nip'] ?? ''),
+    'nama'       => (string) ($user_name ?? ''),
+    'email'      => (string) ($pegawai['email_institusi'] ?? ($_SESSION['user_email'] ?? '')),
+    'unit'       => !empty($list_jabatan_aktif) ? (string) ($list_jabatan_aktif[0]['nama_unit'] ?? '') : '',
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
+
+let userQrTimer = null;
+let userQrSecondsLeft = 30;
+let userHtml5QrScanner = null;
+
+function renderDynamicUserQr() {
+    if (typeof QRCode === 'undefined') return;
+    const box = document.getElementById('userQrCodeBox');
+    if (!box) return;
+
+    const ts = Math.floor(Date.now() / 1000);
+    const nonce = Math.random().toString(36).substring(2, 10);
+    const payload = {
+        ...userBarcodePayload,
+        ts: ts,
+        exp: ts + 30,
+        nonce: nonce
+    };
+
+    box.innerHTML = '';
+    new QRCode(box, {
+        text: JSON.stringify(payload),
+        width: 190,
+        height: 190,
+        colorDark: '#0d3b38',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+    });
+}
+
+function startUserQrTimer() {
+    stopUserQrTimer();
+    renderDynamicUserQr();
+    userQrTimer = setInterval(renderDynamicUserQr, 30000);
+}
+
+function stopUserQrTimer() {
+    if (userQrTimer) {
+        clearInterval(userQrTimer);
+        userQrTimer = null;
+    }
+}
+
+function openUserBarcodeModal() {
+    const modal = document.getElementById('modalUserBarcode');
+    if (!modal) return;
+    modal.style.display = 'flex';
+    switchBarcodeTab('identitas');
+}
+
+function closeUserBarcodeModal() {
+    stopUserQrScanner();
+    stopUserQrTimer();
+    const modal = document.getElementById('modalUserBarcode');
+    if (modal) modal.style.display = 'none';
+}
+
+function switchBarcodeTab(tab) {
+    const tabId = document.getElementById('tabQrIdentitas');
+    const tabScan = document.getElementById('tabQrScan');
+    const btnId = document.getElementById('btnTabQrIdentitas');
+    const btnScan = document.getElementById('btnTabQrScan');
+
+    if (tab === 'scan') {
+        stopUserQrTimer();
+        tabId.style.display = 'none';
+        tabScan.style.display = 'block';
+        btnId.style.background = 'transparent';
+        btnId.style.color = '#334e4c';
+        btnScan.style.background = '#008B5E';
+        btnScan.style.color = '#fff';
+        startUserQrScanner();
+    } else {
+        stopUserQrScanner();
+        tabId.style.display = 'block';
+        tabScan.style.display = 'none';
+        btnId.style.background = '#008B5E';
+        btnId.style.color = '#fff';
+        btnScan.style.background = 'transparent';
+        btnScan.style.color = '#334e4c';
+        startUserQrTimer();
+    }
+}
+
+function startUserQrScanner() {
+    const statusEl = document.getElementById('userQrScanStatus');
+    if (typeof Html5Qrcode === 'undefined') {
+        if (statusEl) statusEl.textContent = 'Library scanner belum siap. Periksa koneksi internet.';
+        return;
+    }
+    if (userHtml5QrScanner) return;
+
+    userHtml5QrScanner = new Html5Qrcode('userQrReader');
+    userHtml5QrScanner.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 220, height: 220 } },
+        (decodedText) => {
+            stopUserQrScanner();
+            handleScannedAbsensiQr(decodedText);
+        },
+        () => {}
+    ).catch((err) => {
+        userHtml5QrScanner = null;
+        if (statusEl) statusEl.textContent = 'Kamera tidak dapat diakses: ' + (err?.message || err);
+    });
+}
+
+function stopUserQrScanner() {
+    if (userHtml5QrScanner) {
+        const s = userHtml5QrScanner;
+        userHtml5QrScanner = null;
+        s.stop().then(() => s.clear()).catch(() => {});
+    }
+}
+
+function handleScannedAbsensiQr(decodedText) {
+    const statusEl = document.getElementById('userQrScanStatus');
+
+    try {
+        const parsed = JSON.parse(decodedText);
+        if (parsed && parsed.type === 'sitama_pegawai') {
+            const sameId = userBarcodePayload.id_pegawai && Number(parsed.id_pegawai) === Number(userBarcodePayload.id_pegawai);
+            const sameNip = userBarcodePayload.nip && parsed.nip && String(parsed.nip) === String(userBarcodePayload.nip);
+            if (sameId || sameNip) {
+                closeUserBarcodeModal();
+                if (typeof showAlert === 'function') showAlert('Presensi Ditolak', 'Tidak dapat memindai QR Code milik sendiri.', 'warning');
+                return;
+            }
+        }
+    } catch (e) {
+        // Bukan JSON identitas pegawai, lanjutkan proses scan
+    }
+
+    if (statusEl) statusEl.textContent = 'Memproses presensi QR...';
+
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const tgl = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    const waktu = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    const kategori = <?= !empty($hasMasukToday) ? "'pulang'" : "'masuk'"; ?>;
+
+    const formData = new FormData();
+    formData.append('tanggal', tgl);
+    formData.append('waktu', waktu);
+    formData.append('kategori', kategori);
+    formData.append('catatan', 'Scan QR: ' + decodedText);
+
+    fetch(getBaseUrl() + 'index.php?url=dashboard/submit_presensi_lokasi', {
+        method: 'POST',
+        body: formData,
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(r => r.json())
+    .then(res => {
+        closeUserBarcodeModal();
+        if (res && res.success) {
+            if (typeof showAlert === 'function') showAlert('Presensi Berhasil', res.message || 'Presensi QR berhasil dicatat.', 'success');
+            setTimeout(() => window.location.reload(), 1200);
+        } else {
+            if (typeof showAlert === 'function') showAlert('Presensi Ditolak', res?.message || 'QR absensi tidak dapat diproses.', 'warning');
+        }
+    })
+    .catch((err) => {
+        if (statusEl) statusEl.textContent = 'Gagal mengirim presensi: ' + (err?.message || 'Error');
     });
 }
 </script>

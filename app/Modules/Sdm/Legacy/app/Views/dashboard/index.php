@@ -975,7 +975,7 @@
 
 <!-- SECTION 3: IZIN & CUTI -->
 <div id="section-izin" class="view-section" style="display: none;">
-    <h2 class="page-title">Validasi Pengajuan Izin</h2>
+    <h2 class="page-title">Validasi Pengajuan Izin & Cuti</h2>
 
     <div class="card">
         <div class="izin-filter-bar" style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid #eef3f2;">
@@ -986,6 +986,11 @@
                     <span>s/d</span>
                     <input type="date" id="filter-izin-end" onchange="loadIzinList()">
                 </div>
+                <select id="filter-izin-jenis" onchange="loadIzinList()">
+                    <option value="">Semua Jenis</option>
+                    <option value="Izin">Izin</option>
+                    <option value="Cuti">Cuti</option>
+                </select>
                 <select id="filter-izin-status" onchange="loadIzinList()">
                     <option value="">Semua Status</option>
                     <option value="Pending">Pending</option>
@@ -1000,6 +1005,7 @@
                 <thead>
                     <tr>
                         <th>Pegawai</th>
+                        <th class="text-center">Jenis Pengajuan</th>
                         <th>Durasi</th>
                         <th class="text-center">Status</th>
                         <th class="text-center">Aksi</th>

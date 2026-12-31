@@ -35,7 +35,7 @@ return [
             'enabled' => true,
             'guard' => 'internal',
             'public' => false,
-            'roles' => ['superadmin', 'keu.admin', 'keu.staff'],
+            'roles' => ['superadmin', 'keuangan.admin', 'keuangan.staff', 'keuangan.pimpinan', 'keu.admin', 'keu.staff'],
             'entry' => '/keuangan',
             'permissions' => ['keu.transaksi.view', 'keu.transaksi.create', 'keu.transaksi.approve'],
         ],

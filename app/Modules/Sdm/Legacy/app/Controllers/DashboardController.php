@@ -551,8 +551,10 @@ class DashboardController extends Controller
             $fileUrl = $this->uploadToDriveOrLocal($_FILES['file_lampiran'], 'Izin_Cuti', 'izin') ?? '';
         }
 
-        $rawJenis = $_POST['jenis_izin'] ?? '';
-        $jenisIzin = (strpos(strtolower($rawJenis), 'cuti') !== false) ? 'Cuti' : $rawJenis;
+        $jenisIzin = trim($_POST['jenis_izin'] ?? '');
+        if ($jenisIzin === '') {
+            return $this->jsonResponse(['success' => false, 'message' => 'Jenis pengajuan wajib dipilih.'], 400);
+        }
 
         $tglMulai = $_POST['tgl_mulai'] ?? '';
         $tglSelesai = $_POST['tgl_selesai'] ?? '';
@@ -567,11 +569,62 @@ class DashboardController extends Controller
         // Validasi Anti-Mundur: Pengajuan cuti dan izin tidak boleh berlaku surut
         $today = date('Y-m-d');
         if ($tglMulai < $today) {
-            $label = ($jenisIzin === 'Cuti') ? 'cuti' : 'izin';
+            $label = (stripos($jenisIzin, 'cuti') !== false) ? 'cuti' : 'izin';
             return $this->jsonResponse([
                 'success' => false,
                 'message' => 'Pengajuan ' . $label . ' tidak boleh berlaku surut (mundur). Tanggal mulai harus hari ini (' . date('d-m-Y') . ') atau setelahnya.'
             ], 400);
+        }
+
+        $rules = $this->sdmModel::getIzinCutiRules();
+        if (isset($rules[$jenisIzin])) {
+            $rule = $rules[$jenisIzin];
+            if (!empty($rule['wajib_lampiran']) && $fileUrl === '') {
+                return $this->jsonResponse([
+                    'success' => false,
+                    'message' => 'Lampiran wajib diunggah untuk ' . $jenisIzin . ' (' . $rule['label_lampiran'] . ').'
+                ], 400);
+            }
+            if (!empty($rule['maks_hari_kerja'])) {
+                $pegawai = $this->sdmModel->getPegawaiById($idPegawai);
+                $holidays = !empty($pegawai['hari_libur']) ? explode(',', $pegawai['hari_libur']) : ['Minggu'];
+                $indoDays = ['Sunday' => 'Minggu', 'Monday' => 'Senin', 'Tuesday' => 'Selasa', 'Wednesday' => 'Rabu', 'Thursday' => 'Kamis', 'Friday' => 'Jumat', 'Saturday' => 'Sabtu'];
+                $workDays = 0;
+                $c = strtotime($tglMulai);
+                $e = strtotime($tglSelesai);
+                while ($c <= $e) {
+                    $dn = $indoDays[date('l', $c)] ?? '';
+                    if (!in_array($dn, $holidays)) $workDays++;
+                    $c = strtotime('+1 day', $c);
+                }
+                if ($workDays > (int)$rule['maks_hari_kerja']) {
+                    return $this->jsonResponse([
+                        'success' => false,
+                        'message' => 'Durasi ' . $jenisIzin . ' maksimal ' . $rule['maks_hari_kerja'] . ' hari kerja (Anda memilih ' . $workDays . ' hari kerja).'
+                    ], 400);
+                }
+            }
+            if (!empty($rule['potong_saldo'])) {
+                $pegawai = $pegawai ?? $this->sdmModel->getPegawaiById($idPegawai);
+                $holidays = !empty($pegawai['hari_libur']) ? explode(',', $pegawai['hari_libur']) : ['Minggu'];
+                $indoDays = ['Sunday' => 'Minggu', 'Monday' => 'Senin', 'Tuesday' => 'Selasa', 'Wednesday' => 'Rabu', 'Thursday' => 'Kamis', 'Friday' => 'Jumat', 'Saturday' => 'Sabtu'];
+                $workDays = 0;
+                $c = strtotime($tglMulai);
+                $e = strtotime($tglSelesai);
+                while ($c <= $e) {
+                    $dn = $indoDays[date('l', $c)] ?? '';
+                    if (!in_array($dn, $holidays)) $workDays++;
+                    $c = strtotime('+1 day', $c);
+                }
+                $uStats = $this->sdmModel->getUserStats($idPegawai);
+                $sisaCuti = (int)($uStats['sisa_cuti'] ?? 0);
+                if ($workDays > $sisaCuti) {
+                    return $this->jsonResponse([
+                        'success' => false,
+                        'message' => 'Sisa saldo Cuti Tahunan Anda (' . $sisaCuti . ' hari) tidak mencukupi untuk ' . $workDays . ' hari kerja.'
+                    ], 400);
+                }
+            }
         }
 
         $idIzin = $_POST['id_izin'] ?? null;
@@ -802,6 +855,8 @@ class DashboardController extends Controller
             'list_jabatan_riwayat' => $this->sdmModel->getRiwayatJabatan($id_pegawai),
             'list_presensi'   => $this->sdmModel->getPresensiHistory($id_pegawai, $filterMonth, $filterYear),
             'list_izin_user'  => $this->sdmModel->getIzinByPegawai($id_pegawai),
+            'izin_cuti_rules' => $this->sdmModel::getIzinCutiRules(),
+            'izin_approvers'  => $this->sdmModel->getIzinApprovers($id_pegawai),
             'filter_month'    => $filterMonth,
             'filter_year'     => $filterYear,
             'filter_status'   => $filterStatus,

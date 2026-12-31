@@ -99,10 +99,33 @@ if (!function_exists('legacy_sdm_sync_user')) {
         $stmt->execute([$user->email]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
+        if (!$row) {
+            // Fallback cocokkan via nama pegawai di sdm_pegawai (mis. Romy login dengan email keuangan@)
+            $stmtName = $pdo->prepare(
+                'SELECT u.id, u.id_pegawai, u.role, u.is_superadmin
+                 FROM sdm_users u
+                 JOIN sdm_pegawai p ON p.id_pegawai = u.id_pegawai
+                 WHERE LOWER(TRIM(p.nama_lengkap)) = LOWER(TRIM(?))
+                 LIMIT 1'
+            );
+            $stmtName->execute([$user->name]);
+            $row = $stmtName->fetch(PDO::FETCH_ASSOC);
+        }
+
         if (!$row && $user->isSuperadmin()) {
             $stmt = $pdo->prepare("SELECT id, id_pegawai, role, is_superadmin FROM sdm_users WHERE is_superadmin = 1 ORDER BY id LIMIT 1");
             $stmt->execute();
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        }
+
+        if (!$row && $user->hasModuleRole('sdm')) {
+            $defaultRole = $user->hasRole('sdm.admin') ? 'admin' : ($user->hasRole('sdm.pimpinan') ? 'viewer' : 'user');
+            $row = [
+                'id' => (int) $user->id,
+                'id_pegawai' => null,
+                'role' => $defaultRole,
+                'is_superadmin' => 0,
+            ];
         }
 
         if (!$row) {

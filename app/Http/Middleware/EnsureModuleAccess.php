@@ -35,13 +35,26 @@ class EnsureModuleAccess
 
         $allowedRoles = $module['roles'] ?? [];
 
-        if ($allowedRoles !== [] && ! $user->hasRole(...$allowedRoles)) {
-            Audit::log('access.denied', subject: null, properties: [
-                'module' => $moduleSlug,
-                'path' => $request->path(),
-            ]);
+        if ($allowedRoles !== [] && ! $user->hasRole(...$allowedRoles) && ! $user->hasModuleRole($moduleSlug)) {
+            $hasLegacyAssignment = false;
+            if ($moduleSlug === 'keuangan') {
+                try {
+                    $keuPdo = \App\Modules\Keuangan\Compat\LegacyDb::pdo();
+                    $kq = $keuPdo->prepare('SELECT COUNT(*) FROM users WHERE email = ? AND is_active = 1');
+                    $kq->execute([$user->email]);
+                    $hasLegacyAssignment = (int) $kq->fetchColumn() > 0;
+                } catch (\Throwable $e) {
+                    $hasLegacyAssignment = false;
+                }
+            }
+            if (! $hasLegacyAssignment) {
+                Audit::log('access.denied', subject: null, properties: [
+                    'module' => $moduleSlug,
+                    'path' => $request->path(),
+                ]);
 
-            abort(403, 'Anda tidak memiliki akses ke modul ini.');
+                abort(403, 'Anda tidak memiliki akses ke modul ini.');
+            }
         }
 
         return $next($request);

@@ -26,7 +26,7 @@ class ModulePortalController extends Controller
         // Role pengguna dikelompokkan per modul untuk halaman pemilihan modul & peran
         $rolesByModule = [];
         foreach ($user->roles as $role) {
-            $rolesByModule[$role->module_slug][] = ['id' => $role->id, 'name' => $role->name];
+            $rolesByModule[$role->module_slug][] = ['id' => $role->id, 'key' => $role->slug, 'name' => $role->name];
         }
 
         // Role asli dari sistem SDM legacy (sdm_users.role + is_superadmin).
@@ -43,6 +43,31 @@ class ModulePortalController extends Controller
                 $sdmRoles = $pdo->prepare('SELECT id, id_pegawai, role, is_superadmin FROM sdm_users WHERE is_superadmin = 1 ORDER BY id LIMIT 1');
                 $sdmRoles->execute();
                 $legacy = $sdmRoles->fetch();
+            }
+
+            if (!$legacy && $user->hasModuleRole('sdm')) {
+                // Fallback jika user punya role core SDM (mis. email akun portal berbeda dengan email di sdm_users)
+                $coreSdmChips = [];
+                foreach ($user->roles->where('module_slug', 'sdm') as $cr) {
+                    if ($cr->slug === 'sdm.admin') {
+                        $coreSdmChips[] = 'admin';
+                        $coreSdmChips[] = 'user';
+                    } elseif ($cr->slug === 'sdm.pimpinan') {
+                        $coreSdmChips[] = 'viewer';
+                    } else {
+                        $coreSdmChips[] = 'user';
+                    }
+                }
+                $coreSdmChips = array_values(array_unique($coreSdmChips));
+                if ($coreSdmChips !== []) {
+                    $rolesByModule['sdm'] = array_map(
+                        fn ($r) => ['key' => $r, 'name' => match ($r) {
+                            'admin' => 'Admin', 'user' => 'Pegawai', 'viewer' => 'Pimpinan',
+                            default => ucfirst($r),
+                        }],
+                        $coreSdmChips,
+                    );
+                }
             }
 
             if ($legacy) {
@@ -109,6 +134,51 @@ class ModulePortalController extends Controller
 
             if ($slug === 'cpanel' && $user->isSuperadmin()) {
                 $rolesByModule[$slug] = [['key' => 'superadmin', 'name' => 'Superadmin']];
+            } elseif ($slug === 'kontroling') {
+                $rolesByModule[$slug] = [['key' => 'viewer', 'name' => 'Pimpinan']];
+            } elseif ($slug === 'keuangan') {
+                $keuChips = [];
+                if ($user->isSuperadmin()) {
+                    $keuChips = ['admin', 'user', 'viewer'];
+                } else {
+                    foreach ($user->roles->where('module_slug', 'keuangan') as $coreRole) {
+                        if ($coreRole->slug === 'keuangan.admin' || $coreRole->slug === 'keu.admin') {
+                            $keuChips[] = 'admin';
+                        } elseif ($coreRole->slug === 'keuangan.pimpinan' || $coreRole->slug === 'keu.pimpinan') {
+                            $keuChips[] = 'viewer';
+                        } elseif ($coreRole->slug === 'keuangan.staff' || $coreRole->slug === 'keu.staff') {
+                            $keuChips[] = 'user';
+                        }
+                    }
+                    try {
+                        $keuPdo = \App\Modules\Keuangan\Compat\LegacyDb::pdo();
+                        $kq = $keuPdo->prepare('SELECT role FROM users WHERE email = ? AND is_active = 1 LIMIT 1');
+                        $kq->execute([$user->email]);
+                        $keuRow = $kq->fetch();
+                        if ($keuRow) {
+                            if ($keuRow['role'] === 'admin') {
+                                $keuChips[] = 'admin';
+                            } elseif ($keuRow['role'] === 'approver') {
+                                $keuChips[] = 'viewer';
+                            } else {
+                                $keuChips[] = 'user';
+                            }
+                        }
+                    } catch (\Throwable $e) {
+                        // ignore
+                    }
+                    if ($keuChips === []) {
+                        $keuChips = ['user'];
+                    }
+                }
+                $keuChips = array_values(array_unique($keuChips));
+                $rolesByModule['keuangan'] = array_map(
+                    fn ($r) => ['key' => $r, 'name' => match ($r) {
+                        'admin' => 'Admin', 'user' => 'Pegawai', 'viewer' => 'Pimpinan',
+                        default => ucfirst($r),
+                    }],
+                    $keuChips,
+                );
             } elseif ($slug === 'sarpras') {
                 $sarprasChips = [];
                 if ($user->isSuperadmin() || $user->hasRole('sarpras.admin')) {

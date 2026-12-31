@@ -50,15 +50,14 @@
                 <div id="nav-presensi" class="nav-item" onclick="switchPage('presensi', this)">
                     <i class="fas fa-clock"></i> <span>Kontrol Presensi</span>
                 </div>
-                <div id="nav-izin" class="nav-item" onclick="switchPage('izin', this)">
-                    <i class="fas fa-calendar-check"></i> <span>Pengajuan Izin</span>
-                    <?php $izinPendingCnt = (int) ($stats['izin_pending_only'] ?? 0); ?>
-                    <span id="nav-badge-izin" data-count="<?= $izinPendingCnt; ?>" title="Ada pengajuan izin baru belum dibaca" style="<?= $izinPendingCnt > 0 ? 'display: inline-block;' : 'display: none;' ?> width: 9px; height: 9px; border-radius: 50%; background: #ff3b30; margin-left: 8px; box-shadow: 0 0 0 2px rgba(255,59,48,0.28); flex-shrink: 0;"></span>
-                </div>
-                <div id="nav-cuti" class="nav-item" onclick="switchPage('cuti', this)">
-                    <i class="fas fa-umbrella-beach"></i> <span>Pengajuan Cuti</span>
-                    <?php $cutiPendingCnt = (int) ($stats['cuti_pending_only'] ?? 0); ?>
-                    <span id="nav-badge-cuti" data-count="<?= $cutiPendingCnt; ?>" title="Ada pengajuan cuti baru belum dibaca" style="<?= $cutiPendingCnt > 0 ? 'display: inline-block;' : 'display: none;' ?> width: 9px; height: 9px; border-radius: 50%; background: #ff3b30; margin-left: 8px; box-shadow: 0 0 0 2px rgba(255,59,48,0.28); flex-shrink: 0;"></span>
+                <?php
+                    $izinPendingCnt = (int) ($stats['izin_pending_only'] ?? 0);
+                    $cutiPendingCnt = (int) ($stats['cuti_pending_only'] ?? 0);
+                    $totalIzinCutiPending = $izinPendingCnt + $cutiPendingCnt;
+                ?>
+                <div id="nav-izin-cuti" class="nav-item" onclick="switchPage('izin', this)">
+                    <i class="fas fa-calendar-check"></i> <span>Izin & Cuti</span>
+                    <span id="nav-badge-izin-cuti" data-count="<?= $totalIzinCutiPending; ?>" title="Ada pengajuan izin/cuti baru belum dibaca" style="<?= $totalIzinCutiPending > 0 ? 'display: inline-block;' : 'display: none;' ?> width: 9px; height: 9px; border-radius: 50%; background: #ff3b30; margin-left: 8px; box-shadow: 0 0 0 2px rgba(255,59,48,0.28); flex-shrink: 0;"></span>
                 </div>
                 <?php if ($user_role !== 'viewer'): ?>
                 <div id="nav-penilaian" class="nav-item" onclick="switchPage('penilaian', this)">
@@ -89,10 +88,7 @@
                     <i class="fas fa-clock-rotate-left"></i> <span>Riwayat Presensi</span>
                 </div>
                 <div id="nav-user-izin" class="nav-item" onclick="switchPage('user-izin', this)">
-                    <i class="fas fa-paper-plane"></i> <span>Pengajuan Izin</span>
-                </div>
-                <div id="nav-user-cuti" class="nav-item" onclick="switchPage('user-cuti', this)">
-                    <i class="fas fa-umbrella-beach"></i> <span>Pengajuan Cuti</span>
+                    <i class="fas fa-paper-plane"></i> <span>Pengajuan Izin & Cuti</span>
                 </div>
                 <div class="menu-label">Kepegawaian</div>
                 <div id="nav-user-profil" class="nav-item" onclick="switchPage('user-profil', this)">

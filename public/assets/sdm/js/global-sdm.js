@@ -3065,15 +3065,18 @@ function loadIzinList() {
     const start = document.getElementById('filter-izin-start')?.value || '';
     const end = document.getElementById('filter-izin-end')?.value || '';
     const statusAdmin = document.getElementById('filter-izin-status')?.value || '';
+    const jenisAdmin = document.getElementById('filter-izin-jenis')?.value || '';
     const search = document.getElementById('filter-izin-search')?.value || '';
 
     // Collect User specific filters (if exists)
     const statusUser = document.getElementById('user-filter-izin-status')?.value || '';
+    const jenisUser = document.getElementById('user-filter-izin-jenis')?.value || '';
 
     // Final Status: prefer User filter if we're on user page, else Admin filter
     const status = statusUser || statusAdmin;
+    const jenisParam = document.getElementById('user-filter-izin-jenis') ? jenisUser : jenisAdmin;
 
-    const query = `&start_date=${start}&end_date=${end}&status=${status}&search=${search}&jenis_izin=Izin`;
+    const query = `&start_date=${start}&end_date=${end}&status=${status}&search=${encodeURIComponent(search)}&jenis_izin=${encodeURIComponent(jenisParam)}`;
 
     fetch(getBaseUrl() + 'index.php?url=dashboard/get_izin_list' + query)
         .then(res => res.json())
@@ -3196,7 +3199,7 @@ function renderIzinTable(data) {
     if (!tbody) return;
 
     if (data.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" class="text-center">Belum ada pengajuan izin.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center">Belum ada pengajuan izin atau cuti.</td></tr>';
         return;
     }
 
@@ -3211,6 +3214,12 @@ function renderIzinTable(data) {
         if (item.status === 'Approved') statusBadge = 'bg-green';
         if (item.status === 'Rejected') statusBadge = 'bg-red';
 
+        const isCuti = (item.jenis_izin || '').toLowerCase().includes('cuti');
+        const jenisLabel = isCuti ? 'Cuti' : 'Izin';
+        const jenisStyle = isCuti
+            ? 'background: #f3e8ff; color: #7e22ce; border: 1px solid #e9d5ff;'
+            : 'background: #dbeafe; color: #0369a1; border: 1px solid #bfdbfe;';
+
         return `
             <tr>
                 <td>
@@ -3221,6 +3230,9 @@ function renderIzinTable(data) {
                             <div style="font-size: 0.65rem; color: #888;">NIP: ${item.nip}</div>
                         </div>
                     </div>
+                </td>
+                <td class="text-center" data-label="Jenis Pengajuan">
+                    <span class="badge" style="${jenisStyle}">${jenisLabel}</span>
                 </td>
                 <td>
                     <div style="font-weight: 600; font-size: 0.8rem;">${item.tgl_mulai} s/d ${item.tgl_selesai}</div>
@@ -3262,7 +3274,22 @@ function getPublicAssetUrl(relativePath) {
     return encodeURI(base + 'public/' + cleanPath);
 }
 
-function openIzinDetailModal(idIzin, listType = 'izin', isUser = false) {
+function switchIzinModalPage(page) {
+    ['diajukan', 'atasan', 'ketua'].forEach(p => {
+        const pageEl = document.getElementById('izin-page-' + p);
+        const tabEl = document.getElementById('izin-tab-' + p);
+        const isActive = (p === page);
+        if (pageEl) pageEl.style.display = isActive ? 'block' : 'none';
+        if (tabEl) {
+            tabEl.style.background = isActive ? '#ffffff' : 'transparent';
+            tabEl.style.boxShadow = isActive ? '0 3px 10px rgba(13,59,56,0.10)' : 'none';
+            tabEl.style.borderRadius = '9px';
+            tabEl.style.transform = isActive ? 'translateY(-1px)' : 'none';
+        }
+    });
+}
+
+function openIzinDetailModal(idIzin, listType = 'izin', isUser = false, initialPage = null) {
     if (!window.izinDataMap || !window.izinDataMap[idIzin]) return;
     const item = window.izinDataMap[idIzin];
 
@@ -3285,21 +3312,30 @@ function openIzinDetailModal(idIzin, listType = 'izin', isUser = false) {
         }
     }
 
-    // 1. Avatar, Nama & NIP
+    // 1. Avatar, Nama & NIP (sembunyikan di role user agar ringkas)
     const avatar = document.getElementById('view-izin-avatar');
-    if (avatar) avatar.innerText = (item.nama_lengkap || '??').substring(0, 2).toUpperCase();
     const nama = document.getElementById('view-izin-nama');
-    if (nama) nama.innerText = item.nama_lengkap || '-';
     const nip = document.getElementById('view-izin-nip');
-    if (nip) {
-        let nipText = 'NIP: ' + (item.nip || '-');
-        if (isCuti && item.sisa_cuti !== undefined) {
-            nipText += ` &bull; Sisa Saldo: <strong>${item.sisa_cuti}</strong> / 12 Hari`;
+    const userHeaderRow = avatar ? avatar.parentElement : null;
+    const userRow = document.getElementById('view-izin-user-row');
+    if (isUserView) {
+        if (userRow) userRow.style.display = 'none';
+    } else {
+        if (userRow) userRow.style.display = 'flex';
+        if (avatar) { avatar.style.display = 'flex'; avatar.innerText = (item.nama_lengkap || '??').substring(0, 2).toUpperCase(); }
+        if (nama) { nama.style.display = 'block'; nama.innerText = item.nama_lengkap || '-'; }
+        if (nip) {
+            nip.style.display = 'block';
+            let nipText = 'NIP: ' + (item.nip || '-');
+            if (isCuti && item.sisa_cuti !== undefined) {
+                nipText += ` &bull; Sisa Saldo: <strong>${item.sisa_cuti}</strong> / 12 Hari`;
+            }
+            nip.innerHTML = nipText;
         }
-        nip.innerHTML = nipText;
+        if (userHeaderRow) userHeaderRow.style.justifyContent = 'flex-start';
     }
 
-    // 2. Status Badge
+    // 2. Status Badge & 3-Page Workflow Tabs
     const statusContainer = document.getElementById('view-izin-status-badge');
     if (statusContainer) {
         let badgeClass = 'bg-yellow';
@@ -3307,6 +3343,93 @@ function openIzinDetailModal(idIzin, listType = 'izin', isUser = false) {
         if (item.status === 'Rejected') badgeClass = 'bg-red';
         statusContainer.innerHTML = `<span class="badge ${badgeClass}" style="font-size: 0.75rem; padding: 4px 10px;">${item.status}</span>`;
     }
+
+    const step = parseInt(item.approval_step || 1);
+    const isDone = item.status === 'Approved';
+    const isRej = item.status === 'Rejected';
+    const atasanName = (window.izinApprovers && window.izinApprovers.atasan) ? window.izinApprovers.atasan : 'Atasan Langsung';
+    const ketuaName = (window.izinApprovers && window.izinApprovers.ketua) ? window.izinApprovers.ketua : 'Ketua';
+
+    const s1Bg = '#0d3b38';
+    const s2Bg = isDone || step >= 2 ? '#0d3b38' : (isRej ? '#c62828' : '#e4f1ef');
+    const s2Col = (isDone || step >= 2 || isRej) ? '#fff' : '#0d3b38';
+    const s3Bg = isDone ? '#0d3b38' : (isRej && step >= 2 ? '#c62828' : '#e4f1ef');
+    const s3Col = (isDone || (isRej && step >= 2)) ? '#fff' : '#0d3b38';
+
+    const wfEl = document.getElementById('view-izin-workflow');
+    if (wfEl) {
+        wfEl.style.display = 'grid';
+        wfEl.style.gridTemplateColumns = 'repeat(3, 1fr)';
+        wfEl.style.gap = '6px';
+        wfEl.innerHTML = `
+            <button type="button" id="izin-tab-diajukan" onclick="switchIzinModalPage('diajukan')" style="border:none;cursor:pointer;text-align:center;padding:6px 4px;background:transparent;">
+                <div style="width:20px;height:20px;border-radius:50%;background:${s1Bg};color:#fff;font-size:0.65rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;"><i class="fas fa-check"></i></div>
+                <div style="font-size:0.68rem;font-weight:700;color:#0d3b38;margin-top:3px;">Diajukan</div>
+            </button>
+            <button type="button" id="izin-tab-atasan" onclick="switchIzinModalPage('atasan')" style="border:none;cursor:pointer;text-align:center;padding:6px 4px;background:transparent;">
+                <div style="width:20px;height:20px;border-radius:50%;background:${s2Bg};color:${s2Col};font-size:0.65rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;">${(isDone || step >= 2) ? '<i class="fas fa-check"></i>' : '2'}</div>
+                <div style="font-size:0.68rem;font-weight:700;color:#334;margin-top:3px;">Atasan</div>
+            </button>
+            <button type="button" id="izin-tab-ketua" onclick="switchIzinModalPage('ketua')" style="border:none;cursor:pointer;text-align:center;padding:6px 4px;background:transparent;">
+                <div style="width:20px;height:20px;border-radius:50%;background:${s3Bg};color:${s3Col};font-size:0.65rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;">${isDone ? '<i class="fas fa-check"></i>' : '3'}</div>
+                <div style="font-size:0.68rem;font-weight:700;color:#334;margin-top:3px;">Ketua</div>
+            </button>
+        `;
+    }
+
+    const renderStagePage = (roleTitle, personName, stageStatus, statusTone, iconCls) => {
+        const toneMap = {
+            done: { bg: '#dcf5e6', color: '#146c43', border: '#bbf7d0', icon: 'fa-circle-check' },
+            wait: { bg: '#fef3c7', color: '#b45309', border: '#fde68a', icon: 'fa-clock' },
+            rej:  { bg: '#fee2e2', color: '#b91c1c', border: '#fecaca', icon: 'fa-circle-xmark' },
+            idle: { bg: '#f1f5f9', color: '#64748b', border: '#e2e8f0', icon: 'fa-hourglass-start' }
+        };
+        const t = toneMap[statusTone] || toneMap.idle;
+        return `
+        <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="background:linear-gradient(135deg,#f4fbf9 0%,#ffffff 100%);padding:14px;border-radius:12px;border:1px solid #d9ebe6;display:flex;align-items:center;gap:12px;">
+                <div style="width:42px;height:42px;border-radius:11px;background:#0d3b38;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;">
+                    <i class="fas ${iconCls}"></i>
+                </div>
+                <div style="min-width:0;flex:1;">
+                    <div style="color:#5f7a76;font-size:0.7rem;font-weight:600;margin-bottom:2px;">${roleTitle}</div>
+                    <div style="font-weight:700;font-size:0.95rem;color:#0d3b38;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${personName}</div>
+                </div>
+            </div>
+
+            <div style="background:#f8fbfa;padding:13px 14px;border-radius:12px;border:1px solid #e6efed;">
+                <div style="color:#6b7b79;font-size:0.7rem;font-weight:600;margin-bottom:4px;">Info Perizinan</div>
+                <div style="font-weight:700;font-size:0.88rem;color:#14544f;">${item.jenis_izin || '-'}</div>
+                <div style="font-size:0.78rem;color:#546e6a;margin-top:4px;display:flex;align-items:center;gap:6px;">
+                    <i class="fas fa-calendar-day" style="color:#14544f;"></i>
+                    <span>${item.tgl_mulai || '-'} s/d ${item.tgl_selesai || '-'}</span>
+                </div>
+            </div>
+
+            <div style="background:#fff;padding:13px 14px;border-radius:12px;border:1px solid #e6efed;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                <span style="color:#6b7b79;font-size:0.76rem;font-weight:600;">Status</span>
+                <span style="display:inline-flex;align-items:center;gap:6px;background:${t.bg};color:${t.color};border:1px solid ${t.border};padding:5px 12px;border-radius:999px;font-size:0.76rem;font-weight:700;">
+                    <i class="fas ${t.icon}"></i> ${stageStatus}
+                </span>
+            </div>
+        </div>
+        `;
+    };
+
+    const atasanStatusText = isDone || step >= 2 ? 'Disetujui' : (isRej ? 'Ditolak' : 'Menunggu Persetujuan');
+    const atasanTone = (isDone || step >= 2) ? 'done' : (isRej ? 'rej' : 'wait');
+
+    const ketuaStatusText = isDone ? 'Disetujui' : (isRej && step >= 2 ? 'Ditolak' : (step >= 2 ? 'Menunggu Persetujuan' : 'Menunggu Atasan'));
+    const ketuaTone = isDone ? 'done' : ((isRej && step >= 2) ? 'rej' : (step >= 2 ? 'wait' : 'idle'));
+
+    const pageAtasan = document.getElementById('izin-page-atasan');
+    if (pageAtasan) pageAtasan.innerHTML = renderStagePage('Atasan Langsung', item.approved_atasan_by || atasanName, atasanStatusText, atasanTone, 'fa-user-tie');
+
+    const pageKetua = document.getElementById('izin-page-ketua');
+    if (pageKetua) pageKetua.innerHTML = renderStagePage('Ketua STITMA', item.approved_ketua_by || ketuaName, ketuaStatusText, ketuaTone, 'fa-user-shield');
+
+    const defaultNextPage = isDone ? 'ketua' : (step >= 2 ? 'ketua' : 'atasan');
+    switchIzinModalPage(initialPage || defaultNextPage);
 
     // 3. Jenis Izin
     const jenis = document.getElementById('view-izin-jenis');
@@ -3812,10 +3935,27 @@ function submitIzinForm() {
         .then(res => {
             if (res.success) {
                 notify(res.message, 'success');
+                const submittedJenis = form.querySelector('[name="jenis_izin"]')?.value || '';
+                const submittedMulai = form.querySelector('[name="tgl_mulai"]')?.value || '';
+                const submittedSelesai = form.querySelector('[name="tgl_selesai"]')?.value || '';
+                const submittedKet = form.querySelector('[name="keterangan"]')?.value || '';
                 form.reset();
                 loadUserIzinList();
                 if (typeof closeIzinModal === 'function') {
                     closeIzinModal();
+                }
+                if (!window.izinDataMap) window.izinDataMap = {};
+                window.izinDataMap['latest'] = {
+                    id_izin: 'latest',
+                    jenis_izin: submittedJenis,
+                    tgl_mulai: submittedMulai,
+                    tgl_selesai: submittedSelesai,
+                    keterangan: submittedKet,
+                    status: 'Pending',
+                    approval_step: 1
+                };
+                if (typeof openIzinDetailModal === 'function') {
+                    openIzinDetailModal('latest', 'izin', true, 'atasan');
                 }
             } else {
                 notify(res.message, 'error');

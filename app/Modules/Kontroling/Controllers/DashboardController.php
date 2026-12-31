@@ -5,6 +5,7 @@ namespace App\Modules\Kontroling\Controllers;
 use App\Core\Audit\Audit;
 use App\Http\Controllers\Controller;
 use App\Modules\Kontroling\Models\Tugas;
+use App\Modules\Sarpras\Models\Aduan;
 use App\Modules\Sarpras\Models\Aset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -43,6 +44,21 @@ class DashboardController extends Controller
             'statusList' => Tugas::STATUS,
             'filters' => $request->only(['status', 'modul', 'q']),
             'editing' => $request->filled('edit') ? Tugas::findOrFail($request->edit) : null,
+        ]);
+    }
+
+    public function modulStats(string $slug)
+    {
+        $detail = match ($slug) {
+            'sdm' => $this->sdmDetailStats(),
+            'keuangan' => $this->keuanganDetailStats(),
+            'sarpras' => $this->sarprasDetailStats(),
+            default => abort(404),
+        };
+
+        return view('modules.kontroling.modul', [
+            'slug' => $slug,
+            'detail' => $detail,
         ]);
     }
 
@@ -122,12 +138,128 @@ class DashboardController extends Controller
 
     private function keuanganStats(): array
     {
+        try {
+            $pdo = \App\Modules\Keuangan\Compat\LegacyDb::pdo();
+            $pagu = (float) $pdo->query("SELECT COALESCE(SUM(pagu_anggaran), 0) FROM unit_kerja")->fetchColumn();
+            $anggaran = (float) $pdo->query("SELECT COALESCE(SUM(nominal), 0) FROM pengajuan WHERE status IN ('approved', 'completed')")->fetchColumn();
+            $realisasi = (float) $pdo->query("SELECT COALESCE(SUM(total_realisasi), 0) FROM laporan WHERE status IN ('approved', 'completed')")->fetchColumn();
+            $pengajuanBaru = (int) $pdo->query("SELECT COUNT(*) FROM pengajuan WHERE status = 'submitted'")->fetchColumn();
+            $lpjMenunggu = (int) $pdo->query("SELECT COUNT(*) FROM laporan WHERE status = 'submitted'")->fetchColumn();
+
+            return [
+                'tersedia' => true,
+                'pagu' => $pagu,
+                'anggaran' => $anggaran > 0 ? $anggaran : $pagu,
+                'realisasi' => $realisasi,
+                'pengajuan_baru' => $pengajuanBaru,
+                'menunggu_persetujuan' => $pengajuanBaru + $lpjMenunggu,
+            ];
+        } catch (\Throwable $e) {
+            return [
+                'tersedia' => false,
+                'pagu' => 0,
+                'anggaran' => 0,
+                'realisasi' => 0,
+                'pengajuan_baru' => 0,
+                'menunggu_persetujuan' => 0,
+            ];
+        }
+    }
+
+    private function sdmDetailStats(): array
+    {
+        $pdo = \App\Modules\Sdm\Compat\LegacyDb::pdo();
+        $summary = $this->sdmStats();
+
+        $izinBulan = (int) $pdo->query("SELECT COUNT(*) FROM sdm_presensi_log WHERE MONTH(tgl_presensi) = MONTH(CURDATE()) AND YEAR(tgl_presensi) = YEAR(CURDATE()) AND status_kehadiran IN ('Izin','Sakit')")->fetchColumn();
+        $cutiBulan = (int) $pdo->query("SELECT COUNT(*) FROM sdm_presensi_log WHERE MONTH(tgl_presensi) = MONTH(CURDATE()) AND YEAR(tgl_presensi) = YEAR(CURDATE()) AND status_kehadiran = 'Cuti'")->fetchColumn();
+        $alphaBulan = (int) $pdo->query("SELECT COUNT(*) FROM sdm_presensi_log WHERE MONTH(tgl_presensi) = MONTH(CURDATE()) AND YEAR(tgl_presensi) = YEAR(CURDATE()) AND status_kehadiran = 'Alpha'")->fetchColumn();
+
+        $pendingList = $pdo->query(
+            "SELECT i.jenis_izin, i.tgl_mulai, i.tgl_selesai, i.status, p.nama_lengkap, p.nip
+             FROM sdm_izin i
+             JOIN sdm_pegawai p ON p.id_pegawai = i.id_pegawai
+             WHERE i.status = 'Pending'
+             ORDER BY i.id_izin DESC LIMIT 10"
+        )->fetchAll();
+
+        $byStatus = $pdo->query(
+            "SELECT COALESCE(NULLIF(status_pegawai, ''), 'Lainnya') AS label, COUNT(*) AS total
+             FROM sdm_pegawai WHERE is_active = 1 GROUP BY status_pegawai"
+        )->fetchAll();
+
         return [
-            'tersedia' => false, // modul keuangan belum dibangun — degradasi halus (tanpa angka dummy)
-            'anggaran' => 0,
-            'realisasi' => 0,
-            'pengajuan_baru' => 0,
-            'menunggu_persetujuan' => 0,
+            'title' => 'Statistik Modul SDM',
+            'summary' => $summary + [
+                'izin_bulan' => $izinBulan,
+                'cuti_bulan' => $cutiBulan,
+                'alpha_bulan' => $alphaBulan,
+            ],
+            'tren' => $this->trenKehadiran(),
+            'by_status' => $byStatus,
+            'pending_list' => $pendingList,
+        ];
+    }
+
+    private function keuanganDetailStats(): array
+    {
+        $pdo = \App\Modules\Keuangan\Compat\LegacyDb::pdo();
+        $summary = $this->keuanganStats();
+
+        $unitBreakdown = $pdo->query(
+            "SELECT u.kode, u.nama, u.pagu_anggaran,
+                    COALESCE((SELECT SUM(p.nominal) FROM pengajuan p WHERE p.unit_kerja_id = u.id AND p.status IN ('approved','completed')), 0) AS total_disetujui,
+                    COALESCE((SELECT SUM(l.total_realisasi) FROM laporan l WHERE l.unit_kerja_id = u.id AND l.status IN ('approved','completed')), 0) AS total_realisasi
+             FROM unit_kerja u ORDER BY u.pagu_anggaran DESC"
+        )->fetchAll();
+
+        $kategoriBreakdown = $pdo->query(
+            "SELECT k.kode, k.nama, COALESCE(SUM(li.jumlah), 0) AS total
+             FROM kategori_pengeluaran k
+             LEFT JOIN laporan_item li ON li.kategori_id = k.id
+             GROUP BY k.id, k.kode, k.nama ORDER BY total DESC"
+        )->fetchAll();
+
+        $recentPengajuan = $pdo->query(
+            "SELECT p.no_pengajuan, p.judul, p.nominal, p.status, p.tanggal_pengajuan, u.nama AS nama_unit
+             FROM pengajuan p
+             LEFT JOIN unit_kerja u ON u.id = p.unit_kerja_id
+             ORDER BY p.id DESC LIMIT 10"
+        )->fetchAll();
+
+        return [
+            'title' => 'Statistik Modul Keuangan',
+            'summary' => $summary,
+            'unit_breakdown' => $unitBreakdown,
+            'kategori_breakdown' => $kategoriBreakdown,
+            'recent_pengajuan' => $recentPengajuan,
+        ];
+    }
+
+    private function sarprasDetailStats(): array
+    {
+        $summary = $this->sarprasStats() + [
+            'tersedia' => Aset::where('status', 'tersedia')->count(),
+            'rusak_ringan' => Aset::where('kondisi', 'rusak_ringan')->count(),
+            'rusak_berat' => Aset::where('kondisi', 'rusak_berat')->count(),
+            'diperbaiki' => Aset::where('status', 'diperbaiki')->count(),
+            'aduan_total' => Aduan::count(),
+            'aduan_aktif' => Aduan::whereNotIn('status', ['Selesai', 'Ditolak', 'selesai', 'ditolak'])->count(),
+        ];
+
+        $byKategori = Aset::query()
+            ->selectRaw('kategori, COUNT(*) AS total')
+            ->groupBy('kategori')
+            ->orderByDesc('total')
+            ->get();
+
+        $recentAduan = Aduan::query()->latest()->limit(8)->get();
+
+        return [
+            'title' => 'Statistik Modul Sarana & Prasarana',
+            'summary' => $summary,
+            'by_kategori' => $byKategori,
+            'recent_aduan' => $recentAduan,
         ];
     }
 
