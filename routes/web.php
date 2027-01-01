@@ -12,9 +12,10 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Area publik (tanpa login)
+| Area publik (tanpa login) — hanya aktif jika modul aduan enabled
 |--------------------------------------------------------------------------
 */
+if (Modules::find('aduan')['enabled'] ?? false) {
 Route::get('/aduan', function () {
     $portal = Modules::find('aduan');
     $kawasans = \App\Modules\Sarpras\Models\Kawasan::where('is_active', true)
@@ -181,6 +182,7 @@ Route::get('/aduan/kawasan/{kawasan}/foto', function (\App\Modules\Sarpras\Model
     abort_unless($kawasan->foto && \Illuminate\Support\Facades\Storage::disk('local')->exists($kawasan->foto), 404);
     return \Illuminate\Support\Facades\Storage::disk('local')->response($kawasan->foto);
 })->name('portal.aduan.kawasan.foto');
+}
 
 Route::middleware('guest')->group(function () {
     Route::get('/', fn () => redirect()->route('login'));
