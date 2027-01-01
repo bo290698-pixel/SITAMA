@@ -177,6 +177,18 @@ Route::post('/aduan', function (\Illuminate\Http\Request $request) {
         'status' => 'Kirim Laporan',
     ]);
 
+    \App\Core\Audit\Audit::log(
+        'aduan.submitted',
+        subject: $aduan,
+        properties: [
+            'nama_pengaju' => $aduan->nama_pelapor,
+            'kode_tiket' => $aduan->kode_tiket,
+            'kawasan' => $aduan->kawasan,
+            'jenis' => $aduan->jenis,
+        ],
+        moduleSlug: 'aduan'
+    );
+
     return response()->json([
         'ok' => true,
         'ticket' => [
