@@ -23,8 +23,27 @@ if (!function_exists('verify_csrf')) {
     function verify_csrf() {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $sessionToken = $_SESSION['csrf_token'] ?? '';
-            $postToken    = $_POST['csrf_token'] ?? '';
-            if (empty($sessionToken) || empty($postToken) || !hash_equals($sessionToken, $postToken)) {
+            $requestToken = $_POST['csrf_token'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
+
+            $valid = false;
+            if (is_string($requestToken) && $requestToken !== '') {
+                if ($sessionToken !== '' && hash_equals($sessionToken, $requestToken)) {
+                    $valid = true;
+                } elseif (function_exists('csrf_token') && csrf_token() && hash_equals(csrf_token(), $requestToken)) {
+                    $valid = true;
+                }
+            }
+
+            if (!$valid) {
+                $isAjax = (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && $_SERVER['HTTP_X_REQUESTED_WITH'] === 'XMLHttpRequest')
+                    || (isset($_SERVER['HTTP_ACCEPT']) && strpos($_SERVER['HTTP_ACCEPT'], 'application/json') !== false)
+                    || isset($_SERVER['HTTP_X_CSRF_TOKEN']);
+                if ($isAjax) {
+                    http_response_code(403);
+                    header('Content-Type: application/json');
+                    echo json_encode(['success' => false, 'message' => 'Sesi keamanan (CSRF) tidak valid. Silakan muat ulang halaman.']);
+                    exit;
+                }
                 http_response_code(403);
                 die('CSRF Validation Failed.');
             }

@@ -36,6 +36,27 @@ class SdmBridgeController extends Controller
             $baseUploads = realpath(dirname(__DIR__, 3) . '/Modules/Sdm/Legacy/public/uploads');
             $candidate   = $baseUploads ? realpath($baseUploads . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $m[1])) : false;
             if ($baseUploads && $candidate && strpos($candidate, $baseUploads . DIRECTORY_SEPARATOR) === 0 && is_file($candidate)) {
+                $relPath = 'uploads/' . ltrim(str_replace('\\', '/', $m[1]), '/');
+                $isPrivileged = $user->isSuperadmin()
+                    || $user->hasRole('sdm.admin', 'sdm.pimpinan')
+                    || in_array(session('module_role_sdm'), ['admin', 'viewer'], true);
+
+                if (! $isPrivileged) {
+                    $pdo = \App\Modules\Sdm\Compat\LegacyDb::pdo();
+                    $idPeg = (int) ($user->id_pegawai ?? 0);
+                    $owns = false;
+                    if ($idPeg > 0) {
+                        $q1 = $pdo->prepare('SELECT COUNT(*) FROM sdm_izin WHERE id_pegawai = ? AND file_lampiran LIKE ?');
+                        $q1->execute([$idPeg, '%' . $relPath]);
+                        $q2 = $pdo->prepare('SELECT COUNT(*) FROM sdm_presensi_log WHERE id_pegawai = ? AND (foto_masuk LIKE ? OR foto_pulang LIKE ?)');
+                        $q2->execute([$idPeg, '%' . $relPath, '%' . $relPath]);
+                        $q3 = $pdo->prepare('SELECT COUNT(*) FROM sdm_pegawai WHERE id_pegawai = ? AND foto_profil LIKE ?');
+                        $q3->execute([$idPeg, '%' . $relPath]);
+                        $owns = ((int) $q1->fetchColumn() > 0) || ((int) $q2->fetchColumn() > 0) || ((int) $q3->fetchColumn() > 0);
+                    }
+                    abort_unless($owns, 403, 'Anda tidak memiliki akses ke berkas ini.');
+                }
+
                 return response()->file($candidate);
             }
             abort(404, 'File tidak ditemukan.');

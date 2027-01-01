@@ -18,8 +18,6 @@ class User extends Authenticatable
         'email',
         'password',
         'google_id',
-        'is_superadmin',
-        'role',
         'is_active',
     ];
 

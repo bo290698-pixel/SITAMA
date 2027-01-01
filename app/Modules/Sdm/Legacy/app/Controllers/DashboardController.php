@@ -105,7 +105,7 @@ class DashboardController extends Controller
         // Tentukan direktori log di root aplikasi/storage/logs
         $logDir = dirname(__DIR__, 2) . '/storage/logs/';
         if (!is_dir($logDir)) {
-            mkdir($logDir, 0777, true);
+            mkdir($logDir, 0755, true);
             // Tambahkan proteksi agar folder storage tidak bisa dibuka lewat browser
             file_put_contents(dirname($logDir) . '/.htaccess', "Deny from all");
         }
@@ -117,11 +117,13 @@ class DashboardController extends Controller
         // Tulis ke file log aplikasi
         file_put_contents($logFile, $errorMessage, FILE_APPEND);
 
-        // Jika error mengandung SQLSTATE (Database Error), sembunyikan detail teknis
-        if (strpos($e->getMessage(), 'SQLSTATE') !== false || $e instanceof \PDOException) {
+        $isDebug = function_exists('config') ? (bool) config('app.debug', false) : false;
+
+        // Jika error mengandung SQLSTATE (Database Error) atau mode non-debug, sembunyikan detail teknis
+        if (!$isDebug || strpos($e->getMessage(), 'SQLSTATE') !== false || $e instanceof \PDOException) {
             $this->jsonResponse(['success' => false, 'message' => $defaultMsg], 200);
         } else {
-            // Tampilkan pesan error non-teknis
+            // Tampilkan pesan error non-teknis saat debug lokal
             $this->jsonResponse(['success' => false, 'message' => $e->getMessage()], 200);
         }
     }
@@ -1049,6 +1051,7 @@ class DashboardController extends Controller
      */
     public function get_module_akses($idPegawai = null)
     {
+        $this->checkAdminOnly();
         $this->requirePostMethod();
         if (!$idPegawai) {
             $this->jsonResponse(['success' => false, 'message' => 'ID pegawai tidak ada.'], 400);
@@ -1368,6 +1371,7 @@ class DashboardController extends Controller
      */
     public function get_stats()
     {
+        $this->checkAdminOrViewer();
         try {
             $stats = $this->sdmModel->getStats();
             $this->jsonResponse(['success' => true, 'data' => $stats]);
@@ -2022,6 +2026,7 @@ class DashboardController extends Controller
 
 public function check_uniqueness()
     {
+        $this->checkAdminOnly();
         $type = $_GET['type'] ?? '';
         $value = $_GET['value'] ?? '';
         $excludeNip = $_GET['exclude_nip'] ?? null;
@@ -2568,6 +2573,14 @@ public function check_uniqueness()
             }
 
             $idPegawai = (int) ($parsed['id_pegawai'] ?? 0);
+            $sig       = (string) ($parsed['sig'] ?? '');
+            $appKey    = function_exists('config') ? (string) config('app.key', '') : '';
+            if ($appKey !== '' && $idPegawai > 0) {
+                $expectedSig = hash_hmac('sha256', "sitama_pegawai:{$idPegawai}", $appKey);
+                if ($sig === '' || !hash_equals($expectedSig, $sig)) {
+                    $this->jsonResponse(['success' => false, 'message' => 'Signature QR pegawai tidak valid.'], 422);
+                }
+            }
             $nip       = trim((string) ($parsed['nip'] ?? ''));
             $emailQr   = trim((string) ($parsed['email'] ?? ''));
             $namaQr    = trim((string) ($parsed['nama'] ?? ''));
@@ -2653,19 +2666,26 @@ public function check_uniqueness()
 
             $ts  = (int) ($parsed['ts'] ?? 0);
             $exp = (int) ($parsed['exp'] ?? 0);
-            if ($ts > 0 && $exp > 0) {
-                $now = time();
-                if (($exp - $ts) > 35 || $now > ($exp + 2)) {
-                    $this->jsonResponse([
-                        'success' => false,
-                        'message' => 'QR Sesi sudah kadaluarsa. Silakan scan QR terbaru.',
-                    ], 422);
-                }
+            $now = time();
+            if ($ts <= 0 || $exp <= 0 || ($exp - $ts) > 35 || $now > ($exp + 2)) {
+                $this->jsonResponse([
+                    'success' => false,
+                    'message' => 'QR Sesi sudah kadaluarsa. Silakan scan QR terbaru.',
+                ], 422);
             }
 
             $idSesi = (int) ($parsed['id_sesi'] ?? 0);
             if ($idSesi <= 0) {
                 $this->jsonResponse(['success' => false, 'message' => 'ID sesi pada QR tidak valid.'], 422);
+            }
+
+            $sig    = (string) ($parsed['sig'] ?? '');
+            $appKey = function_exists('config') ? (string) config('app.key', '') : '';
+            if ($appKey !== '') {
+                $expectedSig = hash_hmac('sha256', "sitama_sesi:{$idSesi}", $appKey);
+                if ($sig === '' || !hash_equals($expectedSig, $sig)) {
+                    $this->jsonResponse(['success' => false, 'message' => 'Signature QR sesi tidak valid.'], 422);
+                }
             }
 
             $sStmt = $pdo->prepare("SELECT id_sesi, judul, tanggal, waktu FROM sdm_monitoring_sesi WHERE id_sesi = ? LIMIT 1");

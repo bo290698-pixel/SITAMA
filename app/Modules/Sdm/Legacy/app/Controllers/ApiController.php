@@ -53,9 +53,9 @@ class ApiController extends Controller
             }
         }
 
-        // Cari Authorization Header, Query Parameter, atau Body Parameter
+        // Cari Authorization Header atau Body Parameter (hindari query string agar token tidak tercatat di access log)
         $authHeader = $headers['Authorization'] ?? $headers['authorization'] ?? $_SERVER['HTTP_AUTHORIZATION'] ?? '';
-        $token = $_GET['token'] ?? $_POST['token'] ?? $payload['token'] ?? '';
+        $token = $_POST['token'] ?? $payload['token'] ?? '';
         
         if (empty($token) && preg_match('/Bearer\s+(\S+)/i', $authHeader, $matches)) {
             $token = $matches[1];
@@ -64,21 +64,7 @@ class ApiController extends Controller
         $expectedToken = trim(Env::get('FINGERSPOT_WEBHOOK_TOKEN') ?? '');
         $cloudId = $payload['cloud_id'] ?? ($payload['data']['cloud_id'] ?? null);
 
-        // Verifikasi mesin terdaftar jika request datang tanpa token
-        $registeredMachine = null;
-        if (!empty($cloudId)) {
-            $registeredMachine = $this->sdmModel->getMesinByCloudId($cloudId);
-        }
-
-        $isAuthorized = false;
-        if (!empty($expectedToken)) {
-            if (!empty($token) && hash_equals($expectedToken, $token)) {
-                $isAuthorized = true;
-            }
-        } elseif ($registeredMachine) {
-            // Fallback hanya jika token belum dikonfigurasi dan cloud_id mesin terdaftar
-            $isAuthorized = true;
-        }
+        $isAuthorized = ($expectedToken !== '' && !empty($token) && hash_equals($expectedToken, $token));
 
         if (!$isAuthorized) {
             if (is_dir($logDir)) {

@@ -190,7 +190,7 @@ class LoginController extends Controller
 
         return redirect()->route('login')
             ->withoutCookie('SDM_SESSION_ID')
-            ->withoutCookie('SIMAKU_SESSION_ID');
+            ->withoutCookie('KEU_SESSION_ID');
     }
 
     private function resolveGoogleRedirectUri(Request $request): string

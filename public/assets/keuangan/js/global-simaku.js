@@ -2,6 +2,27 @@
  * Global SIMAKU JavaScript Logic
  */
 
+// Otomatis sisipkan X-CSRF-Token pada seluruh request POST same-origin via fetch()
+(function () {
+    const origFetch = window.fetch;
+    if (typeof origFetch !== 'function') return;
+    window.fetch = function (resource, init = {}) {
+        const method = (init && init.method ? String(init.method) : 'GET').toUpperCase();
+        if (method === 'POST') {
+            const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+            const token = csrfMeta ? csrfMeta.getAttribute('content') : '';
+            if (token) {
+                const headers = new Headers(init.headers || {});
+                if (!headers.has('X-CSRF-Token')) {
+                    headers.set('X-CSRF-Token', token);
+                }
+                init = Object.assign({}, init, { headers });
+            }
+        }
+        return origFetch.call(this, resource, init);
+    };
+})();
+
 // --- 1. CORE UTILITIES ---
 
 function getBaseUrl() {

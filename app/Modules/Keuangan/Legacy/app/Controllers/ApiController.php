@@ -6,6 +6,13 @@ use Core\Controller;
 
 class ApiController extends Controller
 {
+    public function __construct()
+    {
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && function_exists('verify_csrf')) {
+            verify_csrf();
+        }
+    }
+
     private function jsonResponse($data, $statusCode = 200)
     {
         http_response_code($statusCode);
@@ -52,6 +59,11 @@ class ApiController extends Controller
             $this->jsonResponse(['success' => false, 'message' => 'Pengajuan tidak ditemukan.'], 404);
         }
 
+        $role = $_SESSION['user_role'] ?? 'pengaju';
+        if ($role !== 'admin' && $role !== 'approver' && (int)$p['user_id'] !== (int)$_SESSION['user_id']) {
+            $this->jsonResponse(['success' => false, 'message' => 'Akses ditolak.'], 403);
+        }
+
         $items = $model->getRincian($p['id']);
         $p['items'] = $items;
 
@@ -95,7 +107,10 @@ class ApiController extends Controller
         $nominal = (float)($input['nominal'] ?? 0);
         $items = $input['items'] ?? [];
         $status = strtolower($input['status'] ?? 'draft');
-        if (!in_array($status, ['draft', 'submitted', 'approved', 'rejected', 'completed', 'revision'])) {
+        $allowedStatuses = (($_SESSION['user_role'] ?? 'pengaju') === 'pengaju')
+            ? ['draft', 'submitted']
+            : ['draft', 'submitted', 'approved', 'rejected', 'completed', 'revision'];
+        if (!in_array($status, $allowedStatuses, true)) {
             $status = 'draft';
         }
 
@@ -277,6 +292,10 @@ class ApiController extends Controller
     public function pengajuan_update_status()
     {
         $this->checkAuth();
+        $role = $_SESSION['user_role'] ?? 'pengaju';
+        if (!in_array($role, ['admin', 'approver'], true)) {
+            $this->jsonResponse(['success' => false, 'message' => 'Akses ditolak. Hanya Admin atau Pimpinan yang dapat mengubah status pengajuan.'], 403);
+        }
         $input = json_decode(file_get_contents('php://input'), true) ?? $_POST;
 
         $idOrNo  = $input['id'] ?? $input['no_pengajuan'] ?? '';
@@ -312,6 +331,18 @@ class ApiController extends Controller
         }
 
         $model = $this->model('PengajuanModel');
+        $existing = is_numeric($idOrNo) ? $model->getById($idOrNo) : $model->getByNo($idOrNo);
+        if (!$existing) {
+            $this->jsonResponse(['success' => false, 'message' => 'Pengajuan tidak ditemukan.'], 404);
+        }
+        if (($_SESSION['user_role'] ?? 'pengaju') !== 'admin') {
+            if ((int)$existing['user_id'] !== (int)$_SESSION['user_id']) {
+                $this->jsonResponse(['success' => false, 'message' => 'Akses ditolak.'], 403);
+            }
+            if (!in_array($existing['status'], ['draft', 'submitted'], true)) {
+                $this->jsonResponse(['success' => false, 'message' => 'Pengajuan yang sudah diproses tidak dapat dihapus.'], 403);
+            }
+        }
         if ($model->delete($idOrNo)) {
             $this->jsonResponse(['success' => true, 'message' => 'Pengajuan berhasil dihapus.']);
         }
@@ -664,7 +695,10 @@ class ApiController extends Controller
         $items   = $input['items'] ?? [];
         $nominal = (float)($input['total_realisasi'] ?? $input['nominal'] ?? 0);
         $status  = strtolower($input['status'] ?? 'draft');
-        if (!in_array($status, ['draft', 'submitted', 'approved', 'rejected', 'completed', 'revision'])) {
+        $allowedLapStatuses = (($_SESSION['user_role'] ?? 'pengaju') === 'pengaju')
+            ? ['draft', 'submitted']
+            : ['draft', 'submitted', 'approved', 'rejected', 'completed', 'revision'];
+        if (!in_array($status, $allowedLapStatuses, true)) {
             $status = 'draft';
         }
 
@@ -801,6 +835,10 @@ class ApiController extends Controller
     public function laporan_update_status()
     {
         $this->checkAuth();
+        $role = $_SESSION['user_role'] ?? 'pengaju';
+        if (!in_array($role, ['admin', 'approver'], true)) {
+            $this->jsonResponse(['success' => false, 'message' => 'Akses ditolak. Hanya Admin atau Pimpinan yang dapat mengubah status LPJ.'], 403);
+        }
         $input = json_decode(file_get_contents('php://input'), true) ?? $_POST;
 
         $idOrNo  = $input['id'] ?? $input['no_lpj'] ?? '';
@@ -836,6 +874,18 @@ class ApiController extends Controller
         }
 
         $model = $this->model('LaporanModel');
+        $existing = is_numeric($idOrNo) ? $model->getById($idOrNo) : $model->getByNo($idOrNo);
+        if (!$existing) {
+            $this->jsonResponse(['success' => false, 'message' => 'Laporan tidak ditemukan.'], 404);
+        }
+        if (($_SESSION['user_role'] ?? 'pengaju') !== 'admin') {
+            if ((int)$existing['user_id'] !== (int)$_SESSION['user_id']) {
+                $this->jsonResponse(['success' => false, 'message' => 'Akses ditolak.'], 403);
+            }
+            if (!in_array($existing['status'], ['draft', 'submitted'], true)) {
+                $this->jsonResponse(['success' => false, 'message' => 'Laporan yang sudah diproses tidak dapat dihapus.'], 403);
+            }
+        }
         if ($model->delete($idOrNo)) {
             $this->jsonResponse(['success' => true, 'message' => 'Laporan berhasil dihapus.']);
         }

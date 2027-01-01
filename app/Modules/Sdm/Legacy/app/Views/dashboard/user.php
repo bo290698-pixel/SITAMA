@@ -3251,6 +3251,7 @@ const userBarcodePayload = <?= json_encode([
     'id_pegawai' => $qrPegawaiId,
     'nip'        => $qrPegawaiNip,
     'nama'       => $qrPegawaiNama,
+    'sig'        => hash_hmac('sha256', "sitama_pegawai:{$qrPegawaiId}", (string) config('app.key', '')),
 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
 
 let userQrTimer = null;

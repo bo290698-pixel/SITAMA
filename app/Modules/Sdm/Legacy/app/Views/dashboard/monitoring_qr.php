@@ -174,6 +174,7 @@
 
     <script>
         const idSesi = <?= (int) ($sesi['id_sesi'] ?? 0); ?>;
+        const sesiSig = <?= json_encode(hash_hmac('sha256', 'sitama_sesi:' . (int) ($sesi['id_sesi'] ?? 0), (string) config('app.key', ''))); ?>;
         const serverClockOffset = <?= time(); ?> - Math.floor(Date.now() / 1000);
 
         function escHtml(str) {
@@ -188,6 +189,7 @@
             const payload = {
                 type: 'sitama_sesi',
                 id_sesi: idSesi,
+                sig: sesiSig,
                 ts: ts,
                 exp: ts + 6,
                 nonce: Math.random().toString(36).substring(2, 8)

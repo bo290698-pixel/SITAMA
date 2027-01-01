@@ -27,6 +27,21 @@ class KeuanganBridgeController extends Controller
             $baseUploads = realpath(dirname(__DIR__, 3) . '/Modules/Keuangan/Legacy/public/uploads');
             $candidate   = $baseUploads ? realpath($baseUploads . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $m[1])) : false;
             if ($baseUploads && $candidate && strpos($candidate, $baseUploads . DIRECTORY_SEPARATOR) === 0 && is_file($candidate)) {
+                $relPath = 'uploads/' . ltrim(str_replace('\\', '/', $m[1]), '/');
+                $isPrivileged = $user->isSuperadmin()
+                    || $user->hasRole('keuangan.admin', 'keu.admin', 'keuangan.pimpinan', 'keu.pimpinan')
+                    || in_array(session('module_role_keuangan'), ['admin', 'viewer'], true);
+
+                if (! $isPrivileged) {
+                    $pdo = \App\Modules\Keuangan\Compat\LegacyDb::pdo();
+                    $q1 = $pdo->prepare('SELECT COUNT(*) FROM keu_pengajuan WHERE user_id = ? AND file_pendukung LIKE ?');
+                    $q1->execute([$user->id, '%' . $relPath]);
+                    $q2 = $pdo->prepare('SELECT COUNT(*) FROM keu_laporan WHERE user_id = ? AND file_bukti LIKE ?');
+                    $q2->execute([$user->id, '%' . $relPath]);
+                    $owns = ((int) $q1->fetchColumn() > 0) || ((int) $q2->fetchColumn() > 0);
+                    abort_unless($owns, 403, 'Anda tidak memiliki akses ke berkas ini.');
+                }
+
                 return response()->file($candidate);
             }
             abort(404, 'File tidak ditemukan.');
