@@ -36,6 +36,11 @@ class Audit
             'user_agent' => $request ? Str::limit((string) $request->userAgent(), 256) : null,
             'created_at' => now(),
         ]);
+
+        // Bersihkan log yang lebih dari 7 hari secara berkala
+        if (random_int(1, 50) === 1) {
+            AuditLog::where('created_at', '<', now()->subDays(7))->delete();
+        }
     }
 
     private static function sanitize(array $properties): array
