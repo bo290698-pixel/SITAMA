@@ -16,6 +16,21 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 if (Modules::find('aduan')['enabled'] ?? false) {
+Route::domain('aduan.stitmadani.ac.id')->group(function () {
+    Route::get('/', function () {
+        $portal = Modules::find('aduan');
+        $kawasans = \App\Modules\Sarpras\Models\Kawasan::where('is_active', true)
+            ->withCount('ruangs')
+            ->orderBy('kode')
+            ->get();
+
+        return view('portal.aduan-mockup', [
+            'portal' => $portal,
+            'kawasans' => $kawasans,
+        ]);
+    })->name('aduan.domain.home');
+});
+
 Route::get('/aduan', function () {
     $portal = Modules::find('aduan');
     $kawasans = \App\Modules\Sarpras\Models\Kawasan::where('is_active', true)
