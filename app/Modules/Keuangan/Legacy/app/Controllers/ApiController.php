@@ -58,6 +58,34 @@ class ApiController extends Controller
         $this->jsonResponse(['success' => true, 'data' => $p]);
     }
 
+    private function resolveUnitPengajuUserId($db, int $unitKerjaId, int $fallbackUserId): int
+    {
+        $db->query("SELECT u.id
+                    FROM users u
+                    LEFT JOIN sdm_users su ON LOWER(su.email) COLLATE utf8mb4_unicode_ci = LOWER(u.email)
+                    LEFT JOIN sdm_pegawai p ON p.id_pegawai = COALESCE(u.id_pegawai, su.id_pegawai)
+                    LEFT JOIN sdm_riwayat_jabatan rj ON rj.id_pegawai = p.id_pegawai AND rj.status_aktif = 1
+                    LEFT JOIN sdm_master_unit mu ON mu.id_unit = COALESCE(rj.id_unit, p.id_unit)
+                    JOIN keu_unit_kerja ku ON ku.kode = mu.kode_unit COLLATE utf8mb4_unicode_ci
+                    WHERE ku.id = :uid AND u.is_active = 1
+                    ORDER BY u.id ASC LIMIT 1");
+        $db->bind(':uid', $unitKerjaId);
+        $uRow = $db->single();
+        return $uRow ? (int)$uRow['id'] : $fallbackUserId;
+    }
+
+    private function resolveDefaultUnitId($db, int $userId): int
+    {
+        $uModel = $this->model('UserModel');
+        $targetUser = $uModel->getById($userId);
+        if ($targetUser && !empty($targetUser['unit_kerja_id'])) {
+            return (int)$targetUser['unit_kerja_id'];
+        }
+        $db->query("SELECT id FROM keu_unit_kerja ORDER BY id ASC LIMIT 1");
+        $first = $db->single();
+        return $first ? (int)$first['id'] : 1;
+    }
+
     public function pengajuan_create()
     {
         $this->checkAuth();
@@ -159,11 +187,10 @@ class ApiController extends Controller
         }
 
         // CREATE NEW PENGAJUAN
-        $userUnitId = $_SESSION['user_unit'] ?? 2;
-        $userId     = $_SESSION['user_id'];
-        $unitKode   = !empty($_SESSION['unit_kode']) ? $_SESSION['unit_kode'] : 'PBA';
-
         $db = \Core\Database::getInstance();
+        $userId     = (int)$_SESSION['user_id'];
+        $userUnitId = !empty($_SESSION['user_unit']) ? (int)$_SESSION['user_unit'] : $this->resolveDefaultUnitId($db, $userId);
+        $unitKode   = !empty($_SESSION['unit_kode']) ? $_SESSION['unit_kode'] : 'UMUM';
 
         if (($_SESSION['user_role'] ?? '') === 'admin') {
             // 1. Sesuaikan unit dari data user atau sebaliknya
@@ -177,24 +204,14 @@ class ApiController extends Controller
             }
             if (!empty($input['unit_kerja_id'])) {
                 $userUnitId = (int)$input['unit_kerja_id'];
-                // Jika user_id belum diset atau masih admin, cari user yang terdaftar pada unit tersebut
+                // Jika user_id belum diset atau masih admin, cari user terpusat pada unit tersebut
                 if (empty($input['user_id']) || $userId == $_SESSION['user_id']) {
-                    $db->query("SELECT id FROM users WHERE unit_kerja_id = :uid AND role = 'pengaju' ORDER BY id ASC LIMIT 1");
-                    $db->bind(':uid', $userUnitId);
-                    $uRow = $db->single();
-                    if (!$uRow) {
-                        $db->query("SELECT id FROM users WHERE unit_kerja_id = :uid ORDER BY id ASC LIMIT 1");
-                        $db->bind(':uid', $userUnitId);
-                        $uRow = $db->single();
-                    }
-                    if ($uRow) {
-                        $userId = (int)$uRow['id'];
-                    }
+                    $userId = $this->resolveUnitPengajuUserId($db, $userUnitId, $userId);
                 }
             }
 
             // Ambil kode unit yang sesuai
-            $db->query("SELECT kode FROM unit_kerja WHERE id = :uid LIMIT 1");
+            $db->query("SELECT kode FROM keu_unit_kerja WHERE id = :uid LIMIT 1");
             $db->bind(':uid', $userUnitId);
             $ukRow = $db->single();
             if ($ukRow && !empty($ukRow['kode'])) {
@@ -543,7 +560,7 @@ class ApiController extends Controller
             foreach ($groups as $grp) {
                 $unitKerjaId = null;
                 if (!empty($grp['unit_val'])) {
-                    $db->query("SELECT id, kode FROM unit_kerja WHERE kode = :u OR nama LIKE :n LIMIT 1");
+                    $db->query("SELECT id, kode FROM keu_unit_kerja WHERE kode = :u OR nama LIKE :n LIMIT 1");
                     $db->bind(':u', $grp['unit_val']);
                     $db->bind(':n', '%' . $grp['unit_val'] . '%');
                     $uFound = $db->single();
@@ -552,24 +569,16 @@ class ApiController extends Controller
                     }
                 }
                 if (!$unitKerjaId) {
-                    $unitKerjaId = 2; // Default PBA
+                    $unitKerjaId = $this->resolveDefaultUnitId($db, (int)$_SESSION['user_id']);
                 }
 
-                $db->query("SELECT kode, nama FROM unit_kerja WHERE id = :uid LIMIT 1");
+                $db->query("SELECT kode, nama FROM keu_unit_kerja WHERE id = :uid LIMIT 1");
                 $db->bind(':uid', $unitKerjaId);
                 $ukRow = $db->single();
                 $unitKode = $ukRow ? $ukRow['kode'] : 'UMUM';
                 $unitNama = $ukRow ? $ukRow['nama'] : 'Unit Kerja';
 
-                $db->query("SELECT id FROM users WHERE unit_kerja_id = :uid AND role = 'pengaju' ORDER BY id ASC LIMIT 1");
-                $db->bind(':uid', $unitKerjaId);
-                $uRow = $db->single();
-                if (!$uRow) {
-                    $db->query("SELECT id FROM users WHERE unit_kerja_id = :uid ORDER BY id ASC LIMIT 1");
-                    $db->bind(':uid', $unitKerjaId);
-                    $uRow = $db->single();
-                }
-                $userId = $uRow ? (int)$uRow['id'] : $_SESSION['user_id'];
+                $userId = $this->resolveUnitPengajuUserId($db, $unitKerjaId, (int)$_SESSION['user_id']);
 
                 $judul = !empty($_POST['judul'])
                     ? trim($_POST['judul'])
@@ -753,11 +762,13 @@ class ApiController extends Controller
 
         $fileBukti = $input['file_bukti'] ?? ($input['file'] ?? null);
 
+        $db = \Core\Database::getInstance();
+        $userUnitId = !empty($_SESSION['user_unit']) ? (int)$_SESSION['user_unit'] : $this->resolveDefaultUnitId($db, (int)$_SESSION['user_id']);
         $data = [
             'no_lpj'          => $noLpj,
             'pengajuan_id'    => $pengajuanId,
             'user_id'         => $_SESSION['user_id'],
-            'unit_kerja_id'   => $_SESSION['user_unit'] ?? 2,
+            'unit_kerja_id'   => $userUnitId,
             'total_realisasi' => $nominal,
             'status'          => $status,
             'catatan'         => $input['catatan'] ?? null,
@@ -864,30 +875,15 @@ class ApiController extends Controller
         $roleIdsToSync = $roles->pluck('id')->all();
         $validSlugs    = $roles->pluck('slug')->all();
 
-        $simakuRole = 'pengaju';
-        if (in_array('keuangan.admin', $validSlugs, true)) {
-            $simakuRole = 'admin';
-        } elseif (in_array('keuangan.pimpinan', $validSlugs, true)) {
-            $simakuRole = 'approver';
-        }
-
         $sdmPdo = \App\Modules\Sdm\Compat\LegacyDb::pdo();
         $placeholders = implode(',', array_fill(0, count($pegawaiIds), '?'));
         $stmt = $sdmPdo->prepare("
             SELECT p.id_pegawai AS id,
                    p.nama_lengkap,
-                   COALESCE(NULLIF(u.email, ''), p.email_institusi) AS email,
-                   MAX(CASE WHEN rj.is_utama = 1 THEN mj.nama_jabatan ELSE NULL END) AS nama_jabatan_utama,
-                   MAX(mj.nama_jabatan) AS nama_jabatan_any,
-                   MAX(CASE WHEN rj.is_utama = 1 THEN mu.nama_unit ELSE NULL END) AS nama_unit_utama,
-                   MAX(mu.nama_unit) AS nama_unit_any
+                   COALESCE(NULLIF(u.email, ''), p.email_institusi) AS email
             FROM sdm_pegawai p
             LEFT JOIN sdm_users u ON u.id_pegawai = p.id_pegawai
-            LEFT JOIN sdm_riwayat_jabatan rj ON rj.id_pegawai = p.id_pegawai AND rj.status_aktif = 1
-            LEFT JOIN sdm_master_jabatan mj ON mj.id_jabatan = rj.id_jabatan
-            LEFT JOIN sdm_master_unit mu ON mu.id_unit = rj.id_unit
             WHERE p.id_pegawai IN ({$placeholders})
-            GROUP BY p.id_pegawai, p.nama_lengkap, u.email, p.email_institusi
         ");
         $stmt->execute($pegawaiIds);
         $employees = $stmt->fetchAll(\PDO::FETCH_ASSOC);
@@ -896,8 +892,6 @@ class ApiController extends Controller
             $this->jsonResponse(['success' => false, 'message' => 'Data pegawai SDM tidak ditemukan.'], 404);
         }
 
-        $keuPdo    = \App\Modules\Keuangan\Compat\LegacyDb::pdo();
-        $simakuUnits = $keuPdo->query("SELECT id, kode, nama FROM unit_kerja")->fetchAll(\PDO::FETCH_ASSOC);
         $processed = 0;
 
         foreach ($employees as $emp) {
@@ -907,18 +901,24 @@ class ApiController extends Controller
             }
 
             $nama = trim((string)($emp['nama_lengkap'] ?? 'User'));
-            $user = \App\Models\User::firstOrCreate(
-                ['email' => $email],
-                [
-                    'name'      => $nama,
-                    'password'  => bcrypt(\Illuminate\Support\Str::random(24)),
-                    'is_active' => true,
-                ]
-            );
+            $user = \App\Models\User::whereRaw('LOWER(email) = LOWER(?)', [$email])->first();
+            if (!$user) {
+                $user = \App\Models\User::create([
+                    'id_pegawai' => (int)$emp['id'],
+                    'name'       => $nama,
+                    'email'      => $email,
+                    'password'   => bcrypt(\Illuminate\Support\Str::random(24)),
+                    'is_active'  => true,
+                ]);
+            }
 
             $dirty = false;
             if (!$user->is_active) {
                 $user->is_active = true;
+                $dirty = true;
+            }
+            if (empty($user->id_pegawai)) {
+                $user->id_pegawai = (int)$emp['id'];
                 $dirty = true;
             }
             if (empty($user->name) && $nama !== '') {
@@ -933,39 +933,6 @@ class ApiController extends Controller
                 $user->roles()->detach($keuRoleIdsAll);
             }
             $user->roles()->attach($roleIdsToSync);
-
-            $jabatanText = trim((string)($emp['nama_jabatan_utama'] ?: ($emp['nama_jabatan_any'] ?? '')));
-            $unitText    = trim((string)($emp['nama_unit_utama'] ?: ($emp['nama_unit_any'] ?? '')));
-            $simakuJabatan = $jabatanText !== '' ? $jabatanText : ($unitText !== '' ? $unitText : 'Pegawai');
-
-            $matchedUnitId = null;
-            if ($unitText !== '') {
-                foreach ($simakuUnits as $su) {
-                    if (stripos($su['nama'], $unitText) !== false || stripos($unitText, $su['nama']) !== false || (!empty($su['kode']) && stripos($unitText, $su['kode']) !== false)) {
-                        $matchedUnitId = (int)$su['id'];
-                        break;
-                    }
-                }
-            }
-
-            $findSimaku = $keuPdo->prepare("SELECT id FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1");
-            $findSimaku->execute([$email]);
-            $simakuId = $findSimaku->fetchColumn();
-
-            if ($simakuId) {
-                $upd = $keuPdo->prepare("UPDATE users SET nama_lengkap = ?, role = ?, jabatan = COALESCE(NULLIF(?, ''), jabatan), unit_kerja_id = COALESCE(?, unit_kerja_id), is_active = 1 WHERE id = ?");
-                $upd->execute([$nama, $simakuRole, $simakuJabatan, $matchedUnitId, (int)$simakuId]);
-            } else {
-                $ins = $keuPdo->prepare("INSERT INTO users (nama_lengkap, email, password, role, unit_kerja_id, jabatan, is_active) VALUES (?, ?, ?, ?, ?, ?, 1)");
-                $ins->execute([
-                    $nama,
-                    $email,
-                    password_hash(\Illuminate\Support\Str::random(24), PASSWORD_BCRYPT),
-                    $simakuRole,
-                    $matchedUnitId,
-                    $simakuJabatan,
-                ]);
-            }
 
             $processed++;
         }
@@ -998,45 +965,24 @@ class ApiController extends Controller
         }
 
         $input      = json_decode(file_get_contents('php://input'), true) ?? $_POST;
-        $coreUserId = (int)($input['core_user_id'] ?? 0);
-        $simakuId   = (int)($input['id'] ?? 0);
+        $coreUserId = (int)($input['core_user_id'] ?? $input['id'] ?? 0);
         $authUserId = (int)(function_exists('auth') ? (auth()->id() ?? 0) : 0);
 
-        if ($coreUserId > 0 && $coreUserId === $authUserId) {
+        if ($coreUserId <= 0) {
+            $this->jsonResponse(['success' => false, 'message' => 'ID pengguna tidak valid.'], 422);
+        }
+
+        if ($coreUserId === $authUserId) {
             $this->jsonResponse(['success' => false, 'message' => 'Tidak dapat mencabut akses akun sendiri.'], 400);
         }
 
         $targetEmail = '';
-        if ($coreUserId > 0) {
-            $coreUser = \App\Models\User::find($coreUserId);
-            if ($coreUser) {
-                $targetEmail = (string)$coreUser->email;
-                $keuRoleIds = \App\Core\Authorization\Role::where('module_slug', 'keuangan')->pluck('id')->all();
-                if (!empty($keuRoleIds)) {
-                    $coreUser->roles()->detach($keuRoleIds);
-                }
-            }
-        }
-
-        $keuPdo = \App\Modules\Keuangan\Compat\LegacyDb::pdo();
-        if ($simakuId <= 0 && $targetEmail !== '') {
-            $find = $keuPdo->prepare("SELECT id FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1");
-            $find->execute([$targetEmail]);
-            $simakuId = (int)$find->fetchColumn();
-        }
-
-        if ($simakuId > 0 && $simakuId !== (int)($_SESSION['user_id'] ?? 0)) {
-            $cntP = $keuPdo->prepare("SELECT COUNT(*) FROM pengajuan WHERE user_id = ?");
-            $cntP->execute([$simakuId]);
-            $cntL = $keuPdo->prepare("SELECT COUNT(*) FROM laporan WHERE user_id = ?");
-            $cntL->execute([$simakuId]);
-
-            if ((int)$cntP->fetchColumn() > 0 || (int)$cntL->fetchColumn() > 0) {
-                $deact = $keuPdo->prepare("UPDATE users SET is_active = 0 WHERE id = ?");
-                $deact->execute([$simakuId]);
-            } else {
-                $del = $keuPdo->prepare("DELETE FROM users WHERE id = ?");
-                $del->execute([$simakuId]);
+        $coreUser = \App\Models\User::find($coreUserId);
+        if ($coreUser) {
+            $targetEmail = (string)$coreUser->email;
+            $keuRoleIds = \App\Core\Authorization\Role::where('module_slug', 'keuangan')->pluck('id')->all();
+            if (!empty($keuRoleIds)) {
+                $coreUser->roles()->detach($keuRoleIds);
             }
         }
 

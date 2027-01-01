@@ -140,11 +140,11 @@ class DashboardController extends Controller
     {
         try {
             $pdo = \App\Modules\Keuangan\Compat\LegacyDb::pdo();
-            $pagu = (float) $pdo->query("SELECT COALESCE(SUM(pagu_anggaran), 0) FROM unit_kerja")->fetchColumn();
-            $anggaran = (float) $pdo->query("SELECT COALESCE(SUM(nominal), 0) FROM pengajuan WHERE status IN ('approved', 'completed')")->fetchColumn();
-            $realisasi = (float) $pdo->query("SELECT COALESCE(SUM(total_realisasi), 0) FROM laporan WHERE status IN ('approved', 'completed')")->fetchColumn();
-            $pengajuanBaru = (int) $pdo->query("SELECT COUNT(*) FROM pengajuan WHERE status = 'submitted'")->fetchColumn();
-            $lpjMenunggu = (int) $pdo->query("SELECT COUNT(*) FROM laporan WHERE status = 'submitted'")->fetchColumn();
+            $pagu = (float) $pdo->query("SELECT COALESCE(SUM(pagu_anggaran), 0) FROM keu_unit_kerja")->fetchColumn();
+            $anggaran = (float) $pdo->query("SELECT COALESCE(SUM(nominal), 0) FROM keu_pengajuan WHERE status IN ('approved', 'completed')")->fetchColumn();
+            $realisasi = (float) $pdo->query("SELECT COALESCE(SUM(total_realisasi), 0) FROM keu_laporan WHERE status IN ('approved', 'completed')")->fetchColumn();
+            $pengajuanBaru = (int) $pdo->query("SELECT COUNT(*) FROM keu_pengajuan WHERE status = 'submitted'")->fetchColumn();
+            $lpjMenunggu = (int) $pdo->query("SELECT COUNT(*) FROM keu_laporan WHERE status = 'submitted'")->fetchColumn();
 
             return [
                 'tersedia' => true,
@@ -208,22 +208,22 @@ class DashboardController extends Controller
 
         $unitBreakdown = $pdo->query(
             "SELECT u.kode, u.nama, u.pagu_anggaran,
-                    COALESCE((SELECT SUM(p.nominal) FROM pengajuan p WHERE p.unit_kerja_id = u.id AND p.status IN ('approved','completed')), 0) AS total_disetujui,
-                    COALESCE((SELECT SUM(l.total_realisasi) FROM laporan l WHERE l.unit_kerja_id = u.id AND l.status IN ('approved','completed')), 0) AS total_realisasi
-             FROM unit_kerja u ORDER BY u.pagu_anggaran DESC"
+                    COALESCE((SELECT SUM(p.nominal) FROM keu_pengajuan p WHERE p.unit_kerja_id = u.id AND p.status IN ('approved','completed')), 0) AS total_disetujui,
+                    COALESCE((SELECT SUM(l.total_realisasi) FROM keu_laporan l WHERE l.unit_kerja_id = u.id AND l.status IN ('approved','completed')), 0) AS total_realisasi
+             FROM keu_unit_kerja u ORDER BY u.pagu_anggaran DESC"
         )->fetchAll();
 
         $kategoriBreakdown = $pdo->query(
             "SELECT k.kode, k.nama, COALESCE(SUM(li.jumlah), 0) AS total
-             FROM kategori_pengeluaran k
-             LEFT JOIN laporan_item li ON li.kategori_id = k.id
+             FROM keu_kategori_pengeluaran k
+             LEFT JOIN keu_laporan_item li ON li.kategori_id = k.id
              GROUP BY k.id, k.kode, k.nama ORDER BY total DESC"
         )->fetchAll();
 
         $recentPengajuan = $pdo->query(
             "SELECT p.no_pengajuan, p.judul, p.nominal, p.status, p.tanggal_pengajuan, u.nama AS nama_unit
-             FROM pengajuan p
-             LEFT JOIN unit_kerja u ON u.id = p.unit_kerja_id
+             FROM keu_pengajuan p
+             LEFT JOIN keu_unit_kerja u ON u.id = p.unit_kerja_id
              ORDER BY p.id DESC LIMIT 10"
         )->fetchAll();
 

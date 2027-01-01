@@ -150,23 +150,6 @@ class ModulePortalController extends Controller
                             $keuChips[] = 'user';
                         }
                     }
-                    try {
-                        $keuPdo = \App\Modules\Keuangan\Compat\LegacyDb::pdo();
-                        $kq = $keuPdo->prepare('SELECT role FROM users WHERE email = ? AND is_active = 1 LIMIT 1');
-                        $kq->execute([$user->email]);
-                        $keuRow = $kq->fetch();
-                        if ($keuRow) {
-                            if ($keuRow['role'] === 'admin') {
-                                $keuChips[] = 'admin';
-                            } elseif ($keuRow['role'] === 'approver') {
-                                $keuChips[] = 'viewer';
-                            } else {
-                                $keuChips[] = 'user';
-                            }
-                        }
-                    } catch (\Throwable $e) {
-                        // ignore
-                    }
                     if ($keuChips === []) {
                         $keuChips = ['user'];
                     }

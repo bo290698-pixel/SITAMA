@@ -12,8 +12,8 @@ class Database
 
     public static function init()
     {
-        self::$host = Env::get('DB_HOST', 'localhost');
-        self::$db_name = Env::get('DB_NAME', 'sistem_simaku_stitma');
+        self::$host = Env::get('DB_HOST', '127.0.0.1');
+        self::$db_name = Env::get('DB_NAME', 'sitama');
         self::$username = Env::get('DB_USER', 'root');
         self::$password = Env::get('DB_PASS', '');
     }

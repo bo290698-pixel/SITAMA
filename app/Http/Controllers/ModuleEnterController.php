@@ -87,27 +87,12 @@ class ModuleEnterController extends Controller
                 if (! $user->isSuperadmin()) {
                     $allowed = false;
                     foreach ($user->roles->where('module_slug', 'keuangan') as $coreRole) {
-                        if (($coreRole->slug === 'keuangan.admin' || $coreRole->slug === 'keu.admin') && in_array($role, ['admin', 'user'], true)) {
+                        if (($coreRole->slug === 'keuangan.admin' || $coreRole->slug === 'keu.admin') && in_array($role, ['admin', 'user', 'viewer'], true)) {
                             $allowed = true;
-                        } elseif (($coreRole->slug === 'keuangan.pimpinan' || $coreRole->slug === 'keu.pimpinan') && $role === 'viewer') {
+                        } elseif (($coreRole->slug === 'keuangan.pimpinan' || $coreRole->slug === 'keu.pimpinan') && in_array($role, ['viewer', 'user'], true)) {
                             $allowed = true;
                         } elseif (($coreRole->slug === 'keuangan.staff' || $coreRole->slug === 'keu.staff') && $role === 'user') {
                             $allowed = true;
-                        }
-                    }
-                    if (! $allowed) {
-                        try {
-                            $keuPdo = \App\Modules\Keuangan\Compat\LegacyDb::pdo();
-                            $kq = $keuPdo->prepare('SELECT role FROM users WHERE email = ? AND is_active = 1 LIMIT 1');
-                            $kq->execute([$user->email]);
-                            $keuRow = $kq->fetch();
-                            if ($keuRow) {
-                                $allowed = ($keuRow['role'] === 'admin' && in_array($role, ['admin', 'user'], true))
-                                    || ($keuRow['role'] === 'approver' && in_array($role, ['viewer', 'user'], true))
-                                    || ($keuRow['role'] === 'pengaju' && $role === 'user');
-                            }
-                        } catch (\Throwable $e) {
-                            // fallback
                         }
                     }
                     if (! $allowed) {

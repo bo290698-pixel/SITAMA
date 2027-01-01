@@ -83,20 +83,7 @@ class Modules
                     return true;
                 }
                 if ($required !== []) {
-                    if (count(array_intersect($required, $roleSlugs)) > 0) {
-                        return true;
-                    }
-                    if ($slug === 'keuangan') {
-                        try {
-                            $keuPdo = \App\Modules\Keuangan\Compat\LegacyDb::pdo();
-                            $kq = $keuPdo->prepare('SELECT COUNT(*) FROM users WHERE email = ? AND is_active = 1');
-                            $kq->execute([$user->email]);
-                            return (int) $kq->fetchColumn() > 0;
-                        } catch (\Throwable $e) {
-                            return false;
-                        }
-                    }
-                    return false;
+                    return count(array_intersect($required, $roleSlugs)) > 0;
                 }
 
                 // Default-deny: user wajib memiliki minimal 1 role di modul ini

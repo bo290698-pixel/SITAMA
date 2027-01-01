@@ -21,18 +21,18 @@ class SettingModel
 
     private function ensureTable()
     {
-        $this->db->query("CREATE TABLE IF NOT EXISTS settings (
+        $this->db->query("CREATE TABLE IF NOT EXISTS keu_settings (
             setting_key VARCHAR(100) NOT NULL PRIMARY KEY,
             setting_value VARCHAR(255) NOT NULL DEFAULT '1',
             updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
         $this->db->execute();
     }
 
     public function getAll()
     {
         $result = $this->defaults;
-        $this->db->query("SELECT setting_key, setting_value FROM settings");
+        $this->db->query("SELECT setting_key, setting_value FROM keu_settings");
         $rows = $this->db->resultSet();
         if (!empty($rows)) {
             foreach ($rows as $r) {
@@ -44,7 +44,7 @@ class SettingModel
 
     public function set($key, $value)
     {
-        $this->db->query("INSERT INTO settings (setting_key, setting_value)
+        $this->db->query("INSERT INTO keu_settings (setting_key, setting_value)
                           VALUES (:k, :v)
                           ON DUPLICATE KEY UPDATE setting_value = :v2");
         $this->db->bind(':k', $key);

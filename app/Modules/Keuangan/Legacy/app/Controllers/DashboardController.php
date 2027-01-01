@@ -197,11 +197,10 @@ class DashboardController extends Controller
             $emKey  = strtolower(trim((string)$u->email));
             $nameKey = strtoupper(trim((string)$u->name));
             $sdm    = $sdmByEmail[$emKey] ?? ($sdmByName[$nameKey] ?? null);
-            $simaku = $simakuByEmail[$emKey] ?? null;
 
             $unitJabParts = array_filter([
-                $sdm['jabatan'] ?? ($simaku['jabatan'] ?? ''),
-                $sdm['unit'] ?? ($simaku['unit_nama'] ?? ''),
+                $sdm['jabatan'] ?? '',
+                $sdm['unit'] ?? '',
             ]);
 
             $rolesDisplay = [];
@@ -214,7 +213,7 @@ class DashboardController extends Controller
             $keuanganAccounts[] = [
                 'core_user_id' => (int)$u->id,
                 'sdm_id'       => $sdm['id'] ?? 0,
-                'simaku_id'    => (int)($simaku['id'] ?? 0),
+                'simaku_id'    => (int)$u->id,
                 'nama_lengkap' => (string)$u->name,
                 'email'        => (string)$u->email,
                 'nip'          => (string)($sdm['nip'] ?? ''),

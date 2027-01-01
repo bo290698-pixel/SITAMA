@@ -15,12 +15,12 @@ class LaporanModel
 
     public function getAll($status = null)
     {
-        $sql = "SELECT l.*, u.nama_lengkap as pengaju_nama, uk.nama as unit_nama, uk.kode as unit_kode, 
-                       p.no_pengajuan, p.judul as pengajuan_judul, v.nama_lengkap as verifier_nama 
-                FROM laporan l 
+        $sql = "SELECT l.*, u.name as pengaju_nama, uk.nama as unit_nama, uk.kode as unit_kode, 
+                       p.no_pengajuan, p.judul as pengajuan_judul, v.name as verifier_nama 
+                FROM keu_laporan l 
                 LEFT JOIN users u ON l.user_id = u.id 
-                LEFT JOIN unit_kerja uk ON l.unit_kerja_id = uk.id 
-                LEFT JOIN pengajuan p ON l.pengajuan_id = p.id 
+                LEFT JOIN keu_unit_kerja uk ON l.unit_kerja_id = uk.id 
+                LEFT JOIN keu_pengajuan p ON l.pengajuan_id = p.id 
                 LEFT JOIN users v ON l.verified_by = v.id ";
 
         if ($status !== null && $status !== '') {
@@ -37,12 +37,12 @@ class LaporanModel
 
     public function getByUserId($user_id)
     {
-        $this->db->query("SELECT l.*, u.nama_lengkap as pengaju_nama, uk.nama as unit_nama, uk.kode as unit_kode, 
-                                 p.no_pengajuan, p.judul as pengajuan_judul, v.nama_lengkap as verifier_nama 
-                          FROM laporan l 
+        $this->db->query("SELECT l.*, u.name as pengaju_nama, uk.nama as unit_nama, uk.kode as unit_kode, 
+                                 p.no_pengajuan, p.judul as pengajuan_judul, v.name as verifier_nama 
+                          FROM keu_laporan l 
                           LEFT JOIN users u ON l.user_id = u.id 
-                          LEFT JOIN unit_kerja uk ON l.unit_kerja_id = uk.id 
-                          LEFT JOIN pengajuan p ON l.pengajuan_id = p.id 
+                          LEFT JOIN keu_unit_kerja uk ON l.unit_kerja_id = uk.id 
+                          LEFT JOIN keu_pengajuan p ON l.pengajuan_id = p.id 
                           LEFT JOIN users v ON l.verified_by = v.id 
                           WHERE l.user_id = :user_id 
                           ORDER BY l.tanggal_lapor DESC, l.created_at DESC");
@@ -52,12 +52,12 @@ class LaporanModel
 
     public function getById($id)
     {
-        $this->db->query("SELECT l.*, u.nama_lengkap as pengaju_nama, uk.nama as unit_nama, uk.kode as unit_kode, 
-                                 p.no_pengajuan, p.judul as pengajuan_judul, v.nama_lengkap as verifier_nama 
-                          FROM laporan l 
+        $this->db->query("SELECT l.*, u.name as pengaju_nama, uk.nama as unit_nama, uk.kode as unit_kode, 
+                                 p.no_pengajuan, p.judul as pengajuan_judul, v.name as verifier_nama 
+                          FROM keu_laporan l 
                           LEFT JOIN users u ON l.user_id = u.id 
-                          LEFT JOIN unit_kerja uk ON l.unit_kerja_id = uk.id 
-                          LEFT JOIN pengajuan p ON l.pengajuan_id = p.id 
+                          LEFT JOIN keu_unit_kerja uk ON l.unit_kerja_id = uk.id 
+                          LEFT JOIN keu_pengajuan p ON l.pengajuan_id = p.id 
                           LEFT JOIN users v ON l.verified_by = v.id 
                           WHERE l.id = :id");
         $this->db->bind(':id', $id);
@@ -66,12 +66,12 @@ class LaporanModel
 
     public function getByNo($no_lpj)
     {
-        $this->db->query("SELECT l.*, u.nama_lengkap as pengaju_nama, uk.nama as unit_nama, uk.kode as unit_kode, 
+        $this->db->query("SELECT l.*, u.name as pengaju_nama, uk.nama as unit_nama, uk.kode as unit_kode, 
                                  p.no_pengajuan, p.judul as pengajuan_judul 
-                          FROM laporan l 
+                          FROM keu_laporan l 
                           LEFT JOIN users u ON l.user_id = u.id 
-                          LEFT JOIN unit_kerja uk ON l.unit_kerja_id = uk.id 
-                          LEFT JOIN pengajuan p ON l.pengajuan_id = p.id 
+                          LEFT JOIN keu_unit_kerja uk ON l.unit_kerja_id = uk.id 
+                          LEFT JOIN keu_pengajuan p ON l.pengajuan_id = p.id 
                           WHERE l.no_lpj = :no");
         $this->db->bind(':no', $no_lpj);
         return $this->db->single();
@@ -80,8 +80,8 @@ class LaporanModel
     public function getItems($laporan_id)
     {
         $this->db->query("SELECT li.*, kp.nama as kategori_nama, kp.kode as kategori_kode 
-                          FROM laporan_item li 
-                          LEFT JOIN kategori_pengeluaran kp ON li.kategori_id = kp.id 
+                          FROM keu_laporan_item li 
+                          LEFT JOIN keu_kategori_pengeluaran kp ON li.kategori_id = kp.id 
                           WHERE li.laporan_id = :id 
                           ORDER BY li.id ASC");
         $this->db->bind(':id', $laporan_id);
@@ -90,14 +90,14 @@ class LaporanModel
 
     public function getTotalRealisasi()
     {
-        $this->db->query("SELECT SUM(total_realisasi) as total FROM laporan WHERE status IN ('approved', 'completed')");
+        $this->db->query("SELECT SUM(total_realisasi) as total FROM keu_laporan WHERE status IN ('approved', 'completed')");
         $row = $this->db->single();
         return (float) ($row['total'] ?? 0);
     }
 
     public function countByStatus($status)
     {
-        $this->db->query("SELECT COUNT(*) as cnt FROM laporan WHERE status = :status");
+        $this->db->query("SELECT COUNT(*) as cnt FROM keu_laporan WHERE status = :status");
         $this->db->bind(':status', $status);
         $row = $this->db->single();
         return (int) ($row['cnt'] ?? 0);
@@ -105,7 +105,7 @@ class LaporanModel
 
     public function create($data)
     {
-        $this->db->query("INSERT INTO laporan (no_lpj, pengajuan_id, user_id, unit_kerja_id, total_realisasi, status, catatan, tanggal_lapor, file_bukti) 
+        $this->db->query("INSERT INTO keu_laporan (no_lpj, pengajuan_id, user_id, unit_kerja_id, total_realisasi, status, catatan, tanggal_lapor, file_bukti) 
                           VALUES (:no, :pid, :uid, :ukid, :nominal, :status, :catatan, :tanggal, :file)");
         $this->db->bind(':no', $data['no_lpj']);
         $this->db->bind(':pid', !empty($data['pengajuan_id']) ? $data['pengajuan_id'] : null);
@@ -127,7 +127,7 @@ class LaporanModel
     {
         $kategoriId = !empty($item['kategori_id']) ? $item['kategori_id'] : null;
         if (!$kategoriId && !empty($item['kategori'])) {
-            $this->db->query("SELECT id FROM kategori_pengeluaran WHERE nama = :nama OR kode = :nama LIMIT 1");
+            $this->db->query("SELECT id FROM keu_kategori_pengeluaran WHERE nama = :nama OR kode = :nama LIMIT 1");
             $this->db->bind(':nama', $item['kategori']);
             $kRow = $this->db->single();
             if ($kRow) {
@@ -135,7 +135,7 @@ class LaporanModel
             }
         }
 
-        $this->db->query("INSERT INTO laporan_item (laporan_id, uraian, jumlah, kategori_id) 
+        $this->db->query("INSERT INTO keu_laporan_item (laporan_id, uraian, jumlah, kategori_id) 
                           VALUES (:lid, :uraian, :jumlah, :kid)");
         $this->db->bind(':lid', $laporan_id);
         $this->db->bind(':uraian', $item['uraian']);
@@ -178,7 +178,7 @@ class LaporanModel
             return false;
         }
 
-        $sql = "UPDATE laporan SET " . implode(', ', $fields) . " WHERE id = :id";
+        $sql = "UPDATE keu_laporan SET " . implode(', ', $fields) . " WHERE id = :id";
         $this->db->query($sql);
         foreach ($params as $key => $val) {
             $this->db->bind($key, $val);
@@ -188,7 +188,7 @@ class LaporanModel
 
     public function deleteItemsByLaporanId($laporan_id)
     {
-        $this->db->query("DELETE FROM laporan_item WHERE laporan_id = :lid");
+        $this->db->query("DELETE FROM keu_laporan_item WHERE laporan_id = :lid");
         $this->db->bind(':lid', $laporan_id);
         return $this->db->execute();
     }
@@ -199,7 +199,7 @@ class LaporanModel
         $month = date('m');
         $prefix = "LPJ/{$year}/{$month}/";
 
-        $this->db->query("SELECT no_lpj FROM laporan WHERE no_lpj LIKE :prefix ORDER BY id DESC LIMIT 1");
+        $this->db->query("SELECT no_lpj FROM keu_laporan WHERE no_lpj LIKE :prefix ORDER BY id DESC LIMIT 1");
         $this->db->bind(':prefix', $prefix . '%');
         $row = $this->db->single();
 
@@ -216,7 +216,7 @@ class LaporanModel
 
     public function updateStatus($id, $status, $catatan_reviewer = null, $verified_by = null)
     {
-        $sql = "UPDATE laporan SET status = :status, catatan_reviewer = :catatan ";
+        $sql = "UPDATE keu_laporan SET status = :status, catatan_reviewer = :catatan ";
         if ($status === 'approved' || $status === 'completed') {
             $sql .= ", verified_by = :verified_by ";
         }
@@ -235,7 +235,7 @@ class LaporanModel
 
     public function delete($id)
     {
-        $this->db->query("DELETE FROM laporan WHERE id = :id OR no_lpj = :id_or_no");
+        $this->db->query("DELETE FROM keu_laporan WHERE id = :id OR no_lpj = :id_or_no");
         $this->db->bind(':id', is_numeric($id) ? $id : 0);
         $this->db->bind(':id_or_no', $id);
         return $this->db->execute();

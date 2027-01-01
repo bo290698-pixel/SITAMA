@@ -63,7 +63,7 @@ class UnitKerjaModel
             }
 
             $keuPdo = \App\Modules\Keuangan\Compat\LegacyDb::pdo();
-            $existingRows = $keuPdo->query("SELECT id, kode, nama FROM unit_kerja ORDER BY id ASC")->fetchAll(\PDO::FETCH_ASSOC);
+            $existingRows = $keuPdo->query("SELECT id, kode, nama FROM keu_unit_kerja ORDER BY id ASC")->fetchAll(\PDO::FETCH_ASSOC);
             $byKode = [];
             $byNama = [];
             foreach ($existingRows as $er) {
@@ -78,8 +78,8 @@ class UnitKerjaModel
                 'PUS'       => 'PERP',
             ];
 
-            $updStmt = $keuPdo->prepare("UPDATE unit_kerja SET kode = ?, nama = ?, kepala = COALESCE(?, kepala) WHERE id = ?");
-            $insStmt = $keuPdo->prepare("INSERT INTO unit_kerja (kode, nama, kepala, pagu_anggaran) VALUES (?, ?, ?, 0)");
+            $updStmt = $keuPdo->prepare("UPDATE keu_unit_kerja SET kode = ?, nama = ?, kepala = COALESCE(?, kepala) WHERE id = ?");
+            $insStmt = $keuPdo->prepare("INSERT INTO keu_unit_kerja (kode, nama, kepala, pagu_anggaran) VALUES (?, ?, ?, 0)");
 
             foreach ($sdmUnits as $su) {
                 $idUnit = (int)$su['id_unit'];
@@ -122,18 +122,18 @@ class UnitKerjaModel
         if (!empty($sdmKodes)) {
             $keuPdo = \App\Modules\Keuangan\Compat\LegacyDb::pdo();
             $placeholders = implode(',', array_fill(0, count($sdmKodes), '?'));
-            $stmt = $keuPdo->prepare("SELECT * FROM unit_kerja WHERE kode IN ({$placeholders}) ORDER BY nama ASC");
+            $stmt = $keuPdo->prepare("SELECT * FROM keu_unit_kerja WHERE kode IN ({$placeholders}) ORDER BY nama ASC");
             $stmt->execute($sdmKodes);
             return $stmt->fetchAll(\PDO::FETCH_ASSOC);
         }
 
-        $this->db->query("SELECT * FROM unit_kerja ORDER BY nama ASC");
+        $this->db->query("SELECT * FROM keu_unit_kerja ORDER BY nama ASC");
         return $this->db->resultSet();
     }
 
     public function getById($id)
     {
-        $this->db->query("SELECT * FROM unit_kerja WHERE id = :id");
+        $this->db->query("SELECT * FROM keu_unit_kerja WHERE id = :id");
         $this->db->bind(':id', $id);
         return $this->db->single();
     }
@@ -157,15 +157,15 @@ class UnitKerjaModel
                     uk.pagu_anggaran,
                     COALESCE((
                         SELECT SUM(p.nominal) 
-                        FROM pengajuan p 
+                        FROM keu_pengajuan p 
                         WHERE p.unit_kerja_id = uk.id AND p.status = 'completed'
                     ), 0) AS total_anggaran,
                     COALESCE((
                         SELECT SUM(l.total_realisasi) 
-                        FROM laporan l 
+                        FROM keu_laporan l 
                         WHERE l.unit_kerja_id = uk.id AND l.status IN ('approved', 'completed')
                     ), 0) AS total_realisasi
-                FROM unit_kerja uk
+                FROM keu_unit_kerja uk
                 {$whereSql}
                 ORDER BY uk.nama ASC";
 
@@ -177,7 +177,7 @@ class UnitKerjaModel
 
     public function create($data)
     {
-        $this->db->query("INSERT INTO unit_kerja (kode, nama, kepala, pagu_anggaran) 
+        $this->db->query("INSERT INTO keu_unit_kerja (kode, nama, kepala, pagu_anggaran) 
                           VALUES (:kode, :nama, :kepala, :pagu)");
         $this->db->bind(':kode', $data['kode']);
         $this->db->bind(':nama', $data['nama']);
@@ -188,7 +188,7 @@ class UnitKerjaModel
 
     public function update($id, $data)
     {
-        $this->db->query("UPDATE unit_kerja 
+        $this->db->query("UPDATE keu_unit_kerja 
                           SET kode = :kode, nama = :nama, kepala = :kepala, pagu_anggaran = :pagu 
                           WHERE id = :id");
         $this->db->bind(':kode', $data['kode']);
@@ -201,7 +201,7 @@ class UnitKerjaModel
 
     public function delete($id)
     {
-        $this->db->query("DELETE FROM unit_kerja WHERE id = :id");
+        $this->db->query("DELETE FROM keu_unit_kerja WHERE id = :id");
         $this->db->bind(':id', $id);
         return $this->db->execute();
     }

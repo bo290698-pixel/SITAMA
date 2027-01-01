@@ -71,54 +71,27 @@ if (!function_exists('legacy_keu_boot_session')) {
 if (!function_exists('legacy_keu_sync_user')) {
     function legacy_keu_sync_user(\App\Models\User $user): void
     {
-        $pdo = \App\Modules\Keuangan\Compat\LegacyDb::pdo();
-
-        $stmt = $pdo->prepare('SELECT id, nama_lengkap, email, role, unit_kerja_id, jabatan, foto, is_active FROM users WHERE email = ? LIMIT 1');
-        $stmt->execute([$user->email]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
-
-        if (!$row && $user->isSuperadmin()) {
-            $stmt = $pdo->prepare("SELECT id, nama_lengkap, email, role, unit_kerja_id, jabatan, foto, is_active FROM users WHERE role = 'admin' ORDER BY id LIMIT 1");
-            $stmt->execute();
-            $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        }
-
-        if (!$row) {
-            $defaultRole = $user->hasRole('keu.admin') ? 'admin' : 'pengaju';
-            $ins = $pdo->prepare('INSERT INTO users (nama_lengkap, email, password, role, jabatan, is_active) VALUES (?, ?, ?, ?, ?, 1)');
-            $ins->execute([
-                $user->name,
-                $user->email,
-                password_hash(bin2hex(random_bytes(16)), PASSWORD_BCRYPT),
-                $defaultRole,
-                'Pegawai STITMA',
-            ]);
-            $newId = (int) $pdo->lastInsertId();
-            $row = [
-                'id' => $newId,
-                'nama_lengkap' => $user->name,
-                'email' => $user->email,
-                'role' => $defaultRole,
-                'unit_kerja_id' => null,
-                'jabatan' => 'Pegawai STITMA',
-                'foto' => null,
-                'is_active' => 1,
-            ];
+        $role = 'pengaju';
+        if ($user->isSuperadmin() || $user->hasRole('keuangan.admin', 'keu.admin')) {
+            $role = 'admin';
+        } elseif ($user->hasRole('keuangan.pimpinan', 'keu.pimpinan')) {
+            $role = 'approver';
+        } elseif ($user->hasRole('keuangan.staff', 'keu.staff')) {
+            $role = 'pengaju';
         }
 
         $effectiveRole = session('module_role_keuangan');
-        $role = $row['role'];
-        if ($effectiveRole === 'admin') {
+        if ($effectiveRole === 'admin' && ($user->isSuperadmin() || $user->hasRole('keuangan.admin', 'keu.admin'))) {
             $role = 'admin';
-        } elseif ($effectiveRole === 'viewer') {
+        } elseif ($effectiveRole === 'viewer' && ($user->isSuperadmin() || $user->hasRole('keuangan.pimpinan', 'keu.pimpinan', 'keuangan.admin', 'keu.admin'))) {
             $role = 'approver';
         } elseif ($effectiveRole === 'user') {
             $role = 'pengaju';
         }
 
-        $_SESSION['user_id'] = (int) $row['id'];
+        $_SESSION['user_id'] = (int) $user->id;
         $_SESSION['user_role'] = $role;
         $_SESSION['user_email'] = $user->email;
-        $_SESSION['user_name'] = $user->name ?: ($row['nama_lengkap'] ?? 'Pengguna');
+        $_SESSION['user_name'] = $user->name ?: 'Pengguna';
     }
 }

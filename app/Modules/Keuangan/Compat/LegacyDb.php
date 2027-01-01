@@ -9,10 +9,19 @@ class LegacyDb
     public static function pdo(): \PDO
     {
         if (self::$pdo === null) {
+            if (class_exists(\Illuminate\Support\Facades\DB::class)) {
+                try {
+                    self::$pdo = \Illuminate\Support\Facades\DB::connection()->getPdo();
+                    return self::$pdo;
+                } catch (\Throwable $e) {
+                    // Fallback ke konfigurasi eksplisit
+                }
+            }
+
             $dsn = sprintf(
                 'mysql:host=%s;dbname=%s;charset=utf8mb4',
                 config('keuangan.db.host', '127.0.0.1'),
-                config('keuangan.db.name', 'simaku'),
+                config('keuangan.db.name', 'sitama'),
             );
 
             self::$pdo = new \PDO(
