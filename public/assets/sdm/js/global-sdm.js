@@ -367,7 +367,12 @@ function updateClock() {
     }
 }
 
-const dateOptions = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
+const dateOptions = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric', timeZone: 'Asia/Jakarta' };
+const hijriMonths = [
+    'Muharram', 'Safar', 'Rabiul Awal', 'Rabiul Akhir',
+    'Jumadil Awal', 'Jumadil Akhir', 'Rajab', "Sya'ban",
+    'Ramadan', 'Syawal', "Dzulqa'dah", 'Dzulhijjah'
+];
 function initDate() {
     const dateEl = document.getElementById('current-date');
     if (dateEl) {
@@ -375,15 +380,17 @@ function initDate() {
         const masehi = now.toLocaleDateString('id-ID', dateOptions);
         let hijri = '';
         try {
-            const parts = new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura', {
+            const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
                 day: 'numeric',
-                month: 'long',
-                year: 'numeric'
+                month: 'numeric',
+                year: 'numeric',
+                timeZone: 'Asia/Jakarta'
             }).formatToParts(now);
             const d = parts.find(p => p.type === 'day')?.value || '';
-            const m = parts.find(p => p.type === 'month')?.value || '';
-            const y = parts.find(p => p.type === 'year')?.value || '';
-            if (d && m && y) hijri = `${d} ${m} ${y} H`;
+            const mNum = parseInt(parts.find(p => p.type === 'month')?.value || '', 10);
+            const y = (parts.find(p => p.type === 'year')?.value || '').replace(/\D/g, '');
+            const mName = hijriMonths[mNum - 1] || '';
+            if (d && mName && y) hijri = `${d} ${mName} ${y} H`;
         } catch (e) {
             hijri = '';
         }

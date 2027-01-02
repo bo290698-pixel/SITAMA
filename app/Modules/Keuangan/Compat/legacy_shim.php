@@ -56,6 +56,7 @@ if (!function_exists('legacy_keu_boot_session')) {
                 unset($_COOKIE['KEU_SESSION_ID']);
             }
 
+            ini_set('session.gc_maxlifetime', '1800');
             session_set_cookie_params([
                 'lifetime' => 0,
                 'path'     => '/',

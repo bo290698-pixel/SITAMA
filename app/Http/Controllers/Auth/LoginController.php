@@ -59,7 +59,7 @@ class LoginController extends Controller
             ]);
         }
 
-        $remember = $request->boolean('remember');
+        $remember = false;
 
         if (! Auth::attempt(['email' => $email, 'password' => $credentials['password'], 'is_active' => true], $remember)) {
             RateLimiter::hit($this->throttleKey($request, $email), 900);
@@ -76,6 +76,7 @@ class LoginController extends Controller
         RateLimiter::clear($this->ipThrottleKey($request));
 
         $request->session()->regenerate();
+        $request->session()->put('last_activity_at', time());
 
         $user = $request->user();
         $user->forceFill(['last_login_at' => now()])->save();
@@ -171,8 +172,9 @@ class LoginController extends Controller
         }
         $user->forceFill($updates)->save();
 
-        Auth::login($user, true);
+        Auth::login($user, false);
         $request->session()->regenerate();
+        $request->session()->put('last_activity_at', time());
 
         Audit::log('auth.login.google', subject: $user);
 

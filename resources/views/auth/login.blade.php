@@ -6,11 +6,25 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Login — MadaniONE</title>
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/stitma-theme.css') }}?v={{ filemtime(public_path('css/stitma-theme.css')) }}">
     <style>
+        :root {
+            --primary: #008F72;
+            --secondary: #08758A;
+            --text-primary: #153B37;
+            --text-secondary: #64748B;
+            --surface: #FFFFFF;
+            --border: #D5DEDC;
+            --danger: #DC2626;
+            --radius-card: 24px;
+            --radius-input: 12px;
+            --radius-btn: 12px;
+        }
         *, *::before, *::after {
             box-sizing: border-box;
         }
@@ -59,6 +73,7 @@
         .h4 { font-size: 1.5rem; margin-top: 0; line-height: 1.25; }
         .btn { cursor: pointer; font-family: inherit; }
 
+        /* Desktop Default (Original Split Layout) */
         body {
             font-family: 'Poppins', sans-serif;
             background:
@@ -66,6 +81,7 @@
                 url("{{ asset('images/background.jpg') }}") center center / cover no-repeat fixed;
             min-height: 100vh;
             margin: 0;
+            overflow-x: hidden;
         }
         .auth-shell {
             zoom: 0.9;
@@ -94,8 +110,7 @@
             padding: 3rem 2.5rem;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
-            justify-content: center;
+            justify-content: flex-start;
             overflow: hidden;
         }
         .auth-brand::before,
@@ -126,18 +141,16 @@
             border: 2px solid rgba(255, 255, 255, 0.25);
             background: #ffffff;
             box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+            flex-shrink: 0;
         }
-        .auth-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: .45rem;
-            padding: .4rem .8rem;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.11);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            font-size: .75rem;
-            color: #e8f5f3;
-            backdrop-filter: blur(4px);
+        .auth-brand-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: .4px;
+        }
+        .auth-brand-sub {
+            font-size: .78rem;
+            color: #c9e3e0;
         }
         .auth-form-pane {
             padding: 3rem 2.75rem;
@@ -166,6 +179,7 @@
             transition: border-color .2s, box-shadow .2s, background-color .2s;
         }
         .auth-input:focus {
+            outline: none;
             border-color: var(--primary-dark, #096781);
             background-color: #ffffff;
             box-shadow: 0 0 0 4px rgba(20, 84, 79, 0.1);
@@ -241,44 +255,117 @@
             height: 1px;
             background: #e5eeec;
         }
+
+        /* Mobile Refined UI (<= 767.98px) */
         @media (max-width: 767.98px) {
+            html, body {
+                font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+                background:
+                    linear-gradient(180deg, rgba(5, 36, 40, 0.84) 0%, rgba(8, 74, 88, 0.90) 100%),
+                    url("{{ asset('images/background.jpg') }}") center center / cover no-repeat;
+                min-height: 100dvh;
+            }
             .auth-shell {
                 zoom: 1;
                 min-height: 100dvh;
-                padding: .85rem;
+                padding: 16px;
             }
             .auth-card {
+                max-width: calc(100vw - 32px);
                 min-height: auto;
                 grid-template-columns: 1fr;
-                border-radius: 18px;
+                border-radius: 24px;
+                box-shadow: 0 24px 56px rgba(3, 20, 24, 0.34), 0 4px 16px rgba(3, 20, 24, 0.14);
             }
             .auth-brand {
-                padding: 1.1rem 1.25rem;
+                padding: 20px;
             }
             .auth-brand-top {
+                gap: 14px !important;
                 margin-bottom: 0 !important;
             }
             .auth-brand-logo {
-                width: 44px;
-                height: 44px;
-                border-radius: 12px;
+                width: 52px;
+                height: 52px;
+                border-radius: 16px;
             }
-            .auth-brand-mid,
-            .auth-brand-title,
-            .auth-brand-desc,
-            .auth-brand-features,
-            .auth-brand-footer {
+            .auth-brand-name {
+                font-size: 22px;
+                line-height: 1.25;
+            }
+            .auth-brand-sub {
+                font-size: 12px;
+                line-height: 1.4;
+                overflow-wrap: break-word;
+            }
+            .auth-brand-mid {
                 display: none !important;
             }
             .auth-form-pane {
-                padding: 1.35rem 1.25rem;
+                padding: 20px;
             }
             .auth-welcome-title {
-                font-size: 1.25rem !important;
+                font-size: 24px !important;
+                font-weight: 700 !important;
+                color: var(--text-primary) !important;
             }
             .auth-welcome-desc {
-                font-size: .78rem !important;
+                font-size: 14px !important;
                 line-height: 1.5;
+                color: var(--text-secondary) !important;
+            }
+            .form-label {
+                font-size: 14px !important;
+                font-weight: 600 !important;
+                color: var(--text-primary) !important;
+                margin-bottom: 8px !important;
+            }
+            .auth-input {
+                height: 50px;
+                padding: 0 14px 0 46px;
+                font-size: 16px;
+                border: 1px solid var(--border);
+                border-radius: var(--radius-input);
+            }
+            .auth-input-pw {
+                padding-right: 48px;
+            }
+            .auth-input:focus {
+                border: 2px solid var(--primary);
+                box-shadow: 0 0 0 3px rgba(0, 143, 114, 0.12);
+            }
+            .auth-input-icon {
+                font-size: 20px;
+                left: 14px;
+            }
+            .auth-toggle-pw {
+                width: 44px;
+                height: 44px;
+                right: 4px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .auth-google-btn {
+                height: 50px;
+                font-size: 15px;
+                border: 1px solid var(--border);
+                border-radius: var(--radius-btn);
+            }
+            .auth-divider {
+                margin: 16px 0;
+                font-size: 13px;
+            }
+            .auth-submit {
+                height: 50px;
+                margin-top: 20px;
+                font-size: 16px;
+                font-weight: 700;
+                border-radius: var(--radius-btn);
+            }
+            .auth-footer {
+                margin-top: 20px !important;
+                font-size: 12px !important;
             }
         }
     </style>
@@ -287,12 +374,12 @@
 <div class="auth-shell">
     <div class="auth-card">
         {{-- Panel Kiri: Branding --}}
-        <section class="auth-brand" style="justify-content:flex-start;">
+        <section class="auth-brand">
             <div class="auth-brand-top position-relative d-flex align-items-center gap-3" style="z-index:1;">
                 <img src="{{ asset('images/logo-stitma.jpg') }}" alt="Logo STITMA" class="auth-brand-logo">
-                <div>
-                    <div class="fw-bold" style="font-size:1.2rem;letter-spacing:.4px">Madani ONE</div>
-                    <div style="font-size:.78rem;color:#c9e3e0">Sistem Informasi Administrasi Terpadu</div>
+                <div style="min-width:0;">
+                    <div class="auth-brand-name">Madani ONE</div>
+                    <div class="auth-brand-sub">Sistem Informasi Administrasi Terpadu</div>
                 </div>
             </div>
 
@@ -312,6 +399,13 @@
                 <h1 class="h4 fw-semibold mb-1 auth-welcome-title" style="color:var(--primary-dark, #096781)">Selamat Datang</h1>
                 <p class="small text-muted mb-0 auth-welcome-desc">Masuk dengan akun terdaftar untuk melanjutkan ke portal modul.</p>
             </div>
+
+            @if ($errors->any())
+                <div class="alert alert-danger d-flex align-items-center gap-2 py-2 px-3 rounded-3 mb-3" style="font-size:.82rem" role="alert">
+                    <i class="bi bi-exclamation-circle-fill flex-shrink-0"></i>
+                    <span>{{ $errors->first() }}</span>
+                </div>
+            @endif
 
             @php
                 $allowPassword = (bool) config('auth.methods.password', true);
@@ -334,7 +428,7 @@
                 @endif
 
                 <a href="{{ route('login.google') }}" class="auth-google-btn w-100">
-                    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
                         <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.6 32.6 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
                         <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
                         <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
@@ -369,7 +463,7 @@
                         <div class="auth-input-group">
                             <i class="bi bi-envelope auth-input-icon"></i>
                             <input type="email" name="email" id="email" value="{{ old('email') }}"
-                                   class="form-control auth-input" required autofocus autocomplete="username"
+                                   class="form-control auth-input" required autocomplete="username"
                                    placeholder="Masukkan email">
                         </div>
                     </div>
@@ -379,7 +473,7 @@
                         <div class="auth-input-group">
                             <i class="bi bi-lock auth-input-icon"></i>
                             <input type="password" name="password" id="password"
-                                   class="form-control auth-input" required autocomplete="current-password"
+                                   class="form-control auth-input auth-input-pw" required autocomplete="current-password"
                                    placeholder="Masukkan kata sandi">
                             <button type="button" class="auth-toggle-pw" id="togglePassword"
                                     aria-label="Tampilkan atau sembunyikan kata sandi">
@@ -415,7 +509,7 @@
                 </div>
             @endif
 
-            <p class="text-center text-muted mt-4 mb-0" style="font-size:.72rem">
+            <p class="text-center text-muted mt-4 mb-0 auth-footer" style="font-size:.72rem">
                 &copy; {{ date('Y') }} STIT Madani Yogyakarta
             </p>
         </section>

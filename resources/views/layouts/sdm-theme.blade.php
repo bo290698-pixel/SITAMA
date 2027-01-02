@@ -109,7 +109,12 @@
     (function () {
         const dateEl = document.getElementById('current-date');
         const clockEl = document.getElementById('digital-clock');
-        const dateOptions = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
+        const dateOptions = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric', timeZone: 'Asia/Jakarta' };
+        const hijriMonths = [
+            'Muharram', 'Safar', 'Rabiul Awal', 'Rabiul Akhir',
+            'Jumadil Awal', 'Jumadil Akhir', 'Rajab', "Sya'ban",
+            'Ramadan', 'Syawal', "Dzulqa'dah", 'Dzulhijjah'
+        ];
 
         function updateDate() {
             if (!dateEl) return;
@@ -117,13 +122,14 @@
             const masehi = now.toLocaleDateString('id-ID', dateOptions);
             let hijri = '';
             try {
-                const parts = new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura', {
-                    day: 'numeric', month: 'long', year: 'numeric'
+                const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
+                    day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'Asia/Jakarta'
                 }).formatToParts(now);
                 const d = parts.find(p => p.type === 'day')?.value || '';
-                const m = parts.find(p => p.type === 'month')?.value || '';
-                const y = parts.find(p => p.type === 'year')?.value || '';
-                if (d && m && y) hijri = `${d} ${m} ${y} H`;
+                const mNum = parseInt(parts.find(p => p.type === 'month')?.value || '', 10);
+                const y = (parts.find(p => p.type === 'year')?.value || '').replace(/\D/g, '');
+                const mName = hijriMonths[mNum - 1] || '';
+                if (d && mName && y) hijri = `${d} ${mName} ${y} H`;
             } catch (_) {}
             dateEl.innerText = hijri ? `${masehi}  \u00B7  ${hijri}` : masehi;
         }
@@ -132,7 +138,7 @@
             if (!clockEl) return;
             const now = new Date();
             clockEl.innerText = now.toLocaleTimeString('id-ID', {
-                hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+                hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'Asia/Jakarta'
             }).replace(/\./g, ':');
         }
 

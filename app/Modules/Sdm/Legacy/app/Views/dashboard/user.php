@@ -29,12 +29,25 @@
             line-height: 1.35 !important;
         }
         .sdm-status-grid {
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
+            display: grid;
+            grid-template-columns: 1fr 1px 1fr;
+            align-items: start;
+            gap: 12px;
             margin-top: 12px;
         }
-        .sdm-status-divider { height: 34px; width: 1px; background: #dce5e2; }
+        .sdm-status-grid > div:not(.sdm-status-divider) {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .sdm-status-divider {
+            width: 1px;
+            min-height: 44px;
+            height: 100%;
+            align-self: stretch;
+            background: #dce5e2;
+        }
         .sdm-status-label { color: #6b7b79; margin-bottom: 2px; }
         .sdm-status-time { color: #1b2e2b; }
         .sdm-status-loc { color: #5f7a76; margin-top: 3px; }
@@ -1587,7 +1600,8 @@
                 <div class="m-grid-3" style="margin-bottom: 14px;">
                     <div class="form-group" style="margin-bottom: 0;">
                         <label style="display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.72rem; color: #4c6462;">Tanggal</label>
-                        <input type="date" class="form-control" id="absen-tanggal" name="tanggal" value="<?= date('Y-m-d'); ?>" min="<?= date('Y-m-d'); ?>" max="<?= date('Y-m-d'); ?>" readonly required style="height: 39px; padding: 0 12px; border-radius: 10px; font-size: 0.82rem; border: 1.5px solid #dbe6e4; background: #f2f6f5; font-weight: 600; color: #096781; width: 100%; box-sizing: border-box; cursor: not-allowed;">
+                        <input type="text" class="form-control" id="absen-tanggal-display" value="<?= date('d-m-Y'); ?>" readonly style="height: 39px; padding: 0 12px; border-radius: 10px; font-size: 0.82rem; border: 1.5px solid #dbe6e4; background: #f2f6f5; font-weight: 600; color: #096781; width: 100%; box-sizing: border-box; cursor: not-allowed;">
+                        <input type="hidden" id="absen-tanggal" name="tanggal" value="<?= date('Y-m-d'); ?>" required>
                     </div>
                     <div class="form-group" style="margin-bottom: 0;">
                         <label style="display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.72rem; color: #4c6462;">Waktu</label>
@@ -2459,10 +2473,20 @@ function openUserAbsenModal() {
 
     try { startAbsenLiveClock(); } catch (e) {}
 
+    const wibYmd = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Jakarta',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+    }).format(new Date());
+    const [wibY, wibM, wibD] = wibYmd.split('-');
     const tglInput = document.getElementById('absen-tanggal');
     if (tglInput) {
-        const todayStr = new Date().toISOString().split('T')[0];
-        tglInput.value = todayStr;
+        tglInput.value = wibYmd;
+    }
+    const tglDisplay = document.getElementById('absen-tanggal-display');
+    if (tglDisplay) {
+        tglDisplay.value = `${wibD}-${wibM}-${wibY}`;
     }
 
     // Inisialisasi peta Leaflet & picu deteksi GPS perangkat

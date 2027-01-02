@@ -1802,40 +1802,359 @@
 </div>
 
 <!-- MODAL 2: SDM SCAN & DAFTAR PEGAWAI (2 TABULASI) -->
+<style>
+    #modalScanMonitoring .mon-sheet-handle,
+    #modalScanMonitoring .mon-scan-intro,
+    #modalScanMonitoring .mon-mobile-only {
+        display: none;
+    }
+    @media (max-width: 767px) {
+        body.mon-scan-open {
+            overflow: hidden !important;
+            touch-action: none;
+        }
+        #modalScanMonitoring {
+            background: rgba(0, 0, 0, 0.5) !important;
+            align-items: flex-end !important;
+            justify-content: center !important;
+            padding: 0 !important;
+        }
+        #modalScanMonitoring .mon-scan-dialog {
+            position: fixed !important;
+            bottom: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            height: auto !important;
+            max-height: 90dvh !important;
+            margin: 0 !important;
+            border-radius: 24px 24px 0 0 !important;
+            background: #FFFFFF !important;
+            box-shadow: 0 -12px 36px rgba(3, 20, 24, 0.22) !important;
+            overflow: hidden !important;
+            animation: monSheetSlideUp 250ms cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        @keyframes monSheetSlideUp {
+            from { transform: translateY(100%); opacity: 0.92; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        #modalScanMonitoring .mon-sheet-handle {
+            display: block;
+            width: 38px;
+            height: 4px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.45);
+            margin: 0 auto 10px;
+            flex-shrink: 0;
+        }
+        #modalScanMonitoring .mon-scan-header {
+            background: linear-gradient(135deg, #008F72 0%, #08758A 100%) !important;
+            color: #FFFFFF !important;
+            border-bottom: none !important;
+            padding: 10px 16px 14px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
+            flex-shrink: 0;
+        }
+        #modalScanMonitoring .mon-scan-header-row {
+            display: flex !important;
+            align-items: flex-start !important;
+            justify-content: space-between !important;
+            gap: 12px !important;
+            width: 100%;
+        }
+        #modalScanMonitoring #monScanModalTitle {
+            font-size: 18px !important;
+            font-weight: 700 !important;
+            line-height: 1.3 !important;
+            color: #FFFFFF !important;
+            white-space: normal !important;
+            word-break: break-word !important;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        #modalScanMonitoring #monScanModalTitle i {
+            color: #FFFFFF !important;
+            margin-top: 3px;
+            flex-shrink: 0;
+        }
+        #modalScanMonitoring #monScanModalMeta {
+            font-size: 13px !important;
+            color: rgba(255, 255, 255, 0.86) !important;
+            margin-top: 3px !important;
+            padding-left: 24px;
+        }
+        #modalScanMonitoring .mon-scan-header .btn-close-modal {
+            width: 36px !important;
+            height: 36px !important;
+            min-width: 36px !important;
+            border-radius: 50% !important;
+            background: rgba(255, 255, 255, 0.18) !important;
+            color: #FFFFFF !important;
+            font-size: 20px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 0 !important;
+            line-height: 1 !important;
+            flex-shrink: 0;
+        }
+        #modalScanMonitoring .mon-scan-body {
+            padding: 14px 16px 12px !important;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            touch-action: pan-y;
+            flex: 1 1 auto;
+        }
+        #modalScanMonitoring .mon-scan-tabs {
+            display: flex !important;
+            gap: 4px !important;
+            background: #F1F5F4 !important;
+            padding: 4px !important;
+            border-radius: 12px !important;
+            margin-bottom: 14px !important;
+        }
+        #modalScanMonitoring .mon-scan-tab-btn {
+            width: 50% !important;
+            flex: 1 1 50% !important;
+            height: 44px !important;
+            padding: 0 10px !important;
+            border-radius: 12px !important;
+            font-size: 14px !important;
+            font-weight: 600 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 7px !important;
+            white-space: nowrap;
+        }
+        #modalScanMonitoring .mon-scan-tab-btn i {
+            font-size: 18px !important;
+        }
+        #modalScanMonitoring #monMainPanelScan {
+            padding: 6px 0 4px !important;
+            text-align: center !important;
+        }
+        #modalScanMonitoring .mon-scan-intro {
+            display: block !important;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        #modalScanMonitoring .mon-scan-icon-circle {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: #E6F4F1;
+            color: #008F72;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-size: 32px;
+        }
+        #modalScanMonitoring .mon-scan-intro-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #153B37;
+            margin: 0 0 4px;
+            line-height: 1.3;
+        }
+        #modalScanMonitoring .mon-scan-intro-desc {
+            font-size: 14px;
+            color: #64748B;
+            margin: 0;
+            line-height: 1.45;
+        }
+        #modalScanMonitoring .mon-scan-actions {
+            flex-direction: column !important;
+            gap: 10px !important;
+            width: 100%;
+        }
+        #modalScanMonitoring #btnToggleMonQr {
+            width: 100% !important;
+            height: 48px !important;
+            padding: 0 16px !important;
+            border-radius: 12px !important;
+            font-size: 15px !important;
+            font-weight: 600 !important;
+            background: linear-gradient(135deg, #008F72 0%, #08758A 100%) !important;
+            color: #FFFFFF !important;
+            justify-content: center !important;
+            box-shadow: 0 6px 16px rgba(0, 143, 114, 0.22) !important;
+        }
+        #modalScanMonitoring #btnToggleMonQr i {
+            font-size: 20px !important;
+        }
+        #modalScanMonitoring .mon-btn-qr-sesi {
+            width: 100% !important;
+            height: 48px !important;
+            padding: 0 16px !important;
+            border-radius: 12px !important;
+            font-size: 15px !important;
+            font-weight: 600 !important;
+            background: #FFFFFF !important;
+            color: #008F72 !important;
+            border: 1.5px solid #008F72 !important;
+            justify-content: center !important;
+        }
+        #modalScanMonitoring .mon-desktop-only {
+            display: none !important;
+        }
+        #modalScanMonitoring .mon-mobile-only {
+            display: inline !important;
+        }
+        #modalScanMonitoring .mon-pegawai-toolbar {
+            gap: 8px !important;
+            margin-bottom: 10px !important;
+        }
+        #modalScanMonitoring #monPegawaiFilter {
+            min-width: 126px !important;
+            height: 38px;
+            font-size: 13px !important;
+        }
+        #modalScanMonitoring .mon-pegawai-scroll {
+            max-height: 44dvh !important;
+            border-radius: 12px !important;
+            border: 1px solid #E5EEEC !important;
+            background: #F8FAFC !important;
+            padding: 8px !important;
+            touch-action: pan-y;
+        }
+        #modalScanMonitoring #monPegawaiTable,
+        #modalScanMonitoring #monPegawaiTable tbody {
+            display: block !important;
+            width: 100% !important;
+            background: transparent !important;
+        }
+        #modalScanMonitoring #monPegawaiTable thead {
+            display: none !important;
+        }
+        #modalScanMonitoring #monPegawaiTable tbody tr {
+            display: grid !important;
+            grid-template-columns: 1fr auto !important;
+            grid-template-areas:
+                "nama status"
+                "meta waktu" !important;
+            gap: 6px 12px !important;
+            padding: 12px 14px !important;
+            border: 1px solid #E5EEEC !important;
+            background: #FFFFFF !important;
+            margin: 0 0 8px 0 !important;
+            border-radius: 12px !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+        }
+        #modalScanMonitoring #monPegawaiTable tbody tr:last-child {
+            margin-bottom: 0 !important;
+        }
+        #modalScanMonitoring #monPegawaiTable tbody td,
+        #modalScanMonitoring #monPegawaiTable tbody td[data-card-head="1"] {
+            border: none !important;
+            background: transparent !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            display: block !important;
+            text-align: left !important;
+            font-size: 13px !important;
+            min-width: 0 !important;
+            box-shadow: none !important;
+        }
+        #modalScanMonitoring #monPegawaiTable tbody td::before {
+            display: none !important;
+            content: none !important;
+        }
+        #modalScanMonitoring #monPegawaiTable tbody td[data-label="Nama Pegawai"] {
+            grid-area: nama;
+            font-size: 14px;
+            color: #153B37;
+            overflow-wrap: break-word;
+        }
+        #modalScanMonitoring #monPegawaiTable tbody td[data-label="NIP"] {
+            grid-area: meta;
+            font-size: 12px;
+            color: #64748B;
+        }
+        #modalScanMonitoring #monPegawaiTable tbody td[data-label="Waktu"] {
+            grid-area: waktu;
+            font-size: 12px;
+            color: #64748B;
+            text-align: right !important;
+        }
+        #modalScanMonitoring #monPegawaiTable tbody td[data-label="Status"] {
+            grid-area: status;
+            text-align: right !important;
+            align-self: center;
+        }
+        #modalScanMonitoring #monPegawaiTable tbody td[data-label="Status"] .badge {
+            font-size: 12px !important;
+            padding: 4px 10px !important;
+            border-radius: 999px !important;
+            display: inline-block;
+        }
+        #modalScanMonitoring .mon-scan-footer {
+            background: #FFFFFF !important;
+            border-top: 1px solid #EEF3F2 !important;
+            padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+            flex-shrink: 0;
+        }
+        #modalScanMonitoring .mon-scan-close-btn {
+            width: 100% !important;
+            height: 44px !important;
+            background: #F1F5F4 !important;
+            color: #475569 !important;
+            border: none !important;
+            border-radius: 12px !important;
+            font-size: 14px !important;
+            font-weight: 600 !important;
+            box-shadow: none !important;
+        }
+    }
+</style>
 <div id="modalScanMonitoring" class="modal-overlay" style="display: none; z-index: 2110;">
-    <div class="modal-content" style="max-width: 720px; width: 95%; max-height: 90vh; display: flex; flex-direction: column;">
-        <div class="modal-header">
-            <div>
-                <h4 id="monScanModalTitle" style="margin: 0; font-size: 0.95rem;"><i class="fas fa-qrcode"></i> Monitoring SDM</h4>
-                <div id="monScanModalMeta" style="font-size: 0.74rem; color: rgba(255,255,255,0.82); margin-top: 2px;"></div>
+    <div class="modal-content mon-scan-dialog" style="max-width: 720px; width: 95%; max-height: 90vh; display: flex; flex-direction: column;">
+        <div class="modal-header mon-scan-header">
+            <div class="mon-sheet-handle" aria-hidden="true"></div>
+            <div class="mon-scan-header-row">
+                <div style="min-width: 0; flex: 1;">
+                    <h4 id="monScanModalTitle" style="margin: 0; font-size: 0.95rem;"><i class="fas fa-qrcode"></i> Monitoring SDM</h4>
+                    <div id="monScanModalMeta" style="font-size: 0.74rem; color: rgba(255,255,255,0.82); margin-top: 2px;"></div>
+                </div>
+                <button type="button" class="btn-close-modal" onclick="closeMonitoringScanModal()" aria-label="Tutup">&times;</button>
             </div>
-            <button type="button" class="btn-close-modal" onclick="closeMonitoringScanModal()">&times;</button>
         </div>
-        <div class="modal-body" style="overflow-y: auto; padding: 16px 20px;">
-            <div style="display: flex; gap: 6px; background: #f1f5f4; padding: 4px; border-radius: 10px; margin-bottom: 16px;">
-                <button type="button" id="btnMonMainTabScan" onclick="switchMonitoringMainTab('scan')" style="flex: 1; padding: 8px 12px; border: none; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer; background: #008B5E; color: #fff;">
+        <div class="modal-body mon-scan-body" style="overflow-y: auto; padding: 16px 20px;">
+            <div class="mon-scan-tabs" style="display: flex; gap: 6px; background: #f1f5f4; padding: 4px; border-radius: 10px; margin-bottom: 16px;">
+                <button type="button" id="btnMonMainTabScan" class="mon-scan-tab-btn" onclick="switchMonitoringMainTab('scan')" style="flex: 1; padding: 8px 12px; border: none; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer; background: #008F72; color: #fff;">
                     <i class="fas fa-qrcode"></i> Scan
                 </button>
-                <button type="button" id="btnMonMainTabPegawai" onclick="switchMonitoringMainTab('pegawai')" style="flex: 1; padding: 8px 12px; border: none; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer; background: transparent; color: #334e4c;">
+                <button type="button" id="btnMonMainTabPegawai" class="mon-scan-tab-btn" onclick="switchMonitoringMainTab('pegawai')" style="flex: 1; padding: 8px 12px; border: none; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer; background: transparent; color: #334e4c;">
                     <i class="fas fa-users"></i> Daftar Pegawai
                 </button>
             </div>
 
             <!-- TAB 1: SCAN (BUKA KAMERA) -->
             <div id="monMainPanelScan" style="text-align: center; padding: 28px 10px;">
-                <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+                <div class="mon-scan-intro">
+                    <div class="mon-scan-icon-circle"><i class="fas fa-qrcode"></i></div>
+                    <h5 class="mon-scan-intro-title">Scan Kehadiran</h5>
+                    <p class="mon-scan-intro-desc">Pindai QR pegawai dengan kamera atau tampilkan QR sesi untuk dipindai.</p>
+                </div>
+                <div class="mon-scan-actions" style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
                     <button type="button" class="btn-save" id="btnToggleMonQr" style="padding: 12px 24px; font-size: 0.86rem; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px;" onclick="openMonitoringCameraModal()">
                         <i class="fas fa-camera"></i> Buka Kamera
                     </button>
-                    <button type="button" class="btn-cancel" style="padding: 12px 20px; font-size: 0.86rem; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px;" onclick="openMonitoringSessionQrTab()">
-                        <i class="fas fa-qrcode"></i> QR Sesi
+                    <button type="button" class="btn-cancel mon-btn-qr-sesi" style="padding: 12px 20px; font-size: 0.86rem; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px;" onclick="openMonitoringSessionQrTab()">
+                        <i class="fas fa-qrcode"></i>
+                        <span class="mon-desktop-only">QR Sesi</span>
+                        <span class="mon-mobile-only">Tampilkan QR Sesi</span>
                     </button>
                 </div>
             </div>
 
             <!-- TAB 2: DAFTAR PEGAWAI -->
             <div id="monMainPanelPegawai" style="display: none;">
-                <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+                <div class="mon-pegawai-toolbar" style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
                     <div style="display: flex; align-items: center; gap: 10px; font-size: 0.78rem; color: #475569; font-weight: 600;">
                         <span>Sudah Scan: <strong id="monCountSudah" style="color: #008B5E;">0</strong></span>
                         <span>&middot;</span>
@@ -1847,7 +2166,7 @@
                         <option value="belum">Belum Scan</option>
                     </select>
                 </div>
-                <div class="table-container" style="border: 1px solid #e2e8f0; border-radius: 12px; max-height: 310px; overflow-y: auto;">
+                <div class="table-container mon-pegawai-scroll" style="border: 1px solid #e2e8f0; border-radius: 12px; max-height: 310px; overflow-y: auto;">
                     <table class="custom-table table-to-cards" id="monPegawaiTable" style="margin: 0;">
                         <thead>
                             <tr>
@@ -1862,8 +2181,11 @@
                 </div>
             </div>
         </div>
-        <div class="modal-footer">
-            <button type="button" class="btn-save" onclick="closeMonitoringScanModal()">Selesai</button>
+        <div class="modal-footer mon-scan-footer">
+            <button type="button" class="btn-save mon-scan-close-btn" onclick="closeMonitoringScanModal()">
+                <span class="mon-desktop-only">Selesai</span>
+                <span class="mon-mobile-only">Tutup Monitoring</span>
+            </button>
         </div>
     </div>
 </div>
@@ -2107,12 +2429,14 @@ function openMonitoringScanModal(sessionIdx) {
     renderMonitoringPegawaiList();
     switchMonitoringMainTab('scan');
     document.getElementById('modalScanMonitoring').style.display = 'flex';
+    document.body.classList.add('mon-scan-open');
 }
 
 function closeMonitoringScanModal() {
     stopMonitoringQrScanner();
     activeMonScanIdx = null;
     document.getElementById('modalScanMonitoring').style.display = 'none';
+    document.body.classList.remove('mon-scan-open');
     renderMonitoringTable();
 }
 
@@ -2126,13 +2450,13 @@ function switchMonitoringMainTab(tab) {
         stopMonitoringQrScanner();
         panelScan.style.display = 'none';
         panelPegawai.style.display = 'block';
-        btnPegawai.style.background = '#008B5E'; btnPegawai.style.color = '#fff';
+        btnPegawai.style.background = '#008F72'; btnPegawai.style.color = '#fff';
         btnScan.style.background = 'transparent'; btnScan.style.color = '#334e4c';
         renderMonitoringPegawaiList();
     } else {
         panelScan.style.display = 'block';
         panelPegawai.style.display = 'none';
-        btnScan.style.background = '#008B5E'; btnScan.style.color = '#fff';
+        btnScan.style.background = '#008F72'; btnScan.style.color = '#fff';
         btnPegawai.style.background = 'transparent'; btnPegawai.style.color = '#334e4c';
     }
 }
